@@ -282,7 +282,7 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     version = manifest["version"]
     assert re.fullmatch(r"\d{4}\.\d{2}\.\d{2}(?:\.\d+)?", version)
     assert hacs["homeassistant"]
-    assert hacs["homeassistant"] == "2021.10.7"
+    assert hacs["homeassistant"] == "2021.10.0"
     assert hacs["zip_release"] is True
     assert hacs["filename"] == f"{COMPONENT.name}.zip"
 
@@ -295,8 +295,11 @@ def test_readme_identifies_the_current_stable_release() -> None:
 
     for readme in (english, german):
         assert version in readme
+    hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))
     assert f"Stable release: `{version}`" in english
     assert f"Stabile Version: `{version}`" in german
+    assert f"Home Assistant **{hacs['homeassistant']} or newer**" in english
+    assert f"Home Assistant **{hacs['homeassistant']} oder neuer**" in german
     assert "Pre-release · dev build 33:" not in english
     assert "Vorabversion · Dev-Build 33:" not in german
 

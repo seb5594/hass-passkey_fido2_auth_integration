@@ -1,7 +1,7 @@
 # Home Assistant Passkey Auth
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2021.10.7%2B-18BCF2.svg)](https://www.home-assistant.io/)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2021.10.0%2B-18BCF2.svg)](https://www.home-assistant.io/)
 [![WebAuthn](https://img.shields.io/badge/Authentifizierung-WebAuthn%20%2F%20FIDO2-84bd00.svg)](https://www.w3.org/TR/webauthn-2/)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
 [![Stabile Version 2026.12.06.9](https://img.shields.io/badge/Stabil-2026.12.06.9-1877A5.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.06.9)
@@ -28,7 +28,7 @@ Der Einrichtungsablauf der Integration, Dienste, Passkey-Verwaltung und Passkey-
 
 ## Voraussetzungen
 
-- Home Assistant **2021.10.7 oder neuer** (ältester bestätigter Release der rückwärts gerichteten Kompatibilitätsprüfung; 2021.9.7 kann die WebAuthn-Abhängigkeit der Integration nicht auflösen).
+- Home Assistant **2021.10.0 oder neuer** (niedrigster bestätigter Patch-Release der verfeinerten Rückwärtsprüfung; 2021.9.7 kann die WebAuthn-Abhängigkeit der Integration nicht auflösen).
 - Die Übergabe von S256-PKCE über die dedizierte Passkey-Seite erfordert Home Assistant Core **2026.10.0 oder neuer**. Die Einschränkung bei der Auswahl des Providers auf `/auth/authorize` unter Core 2026.12.0 wird weiter unten beschrieben.
 - Ein Browser mit WebAuthn-Unterstützung.
 - Ein sicherer Browserkontext: Home Assistant muss über HTTPS mit einem vertrauenswürdigen Zertifikat aufgerufen werden. `http://localhost` ist für lokale Entwicklung zulässig; eine unverschlüsselte LAN-Adresse ist kein sicherer WebAuthn-Kontext.
