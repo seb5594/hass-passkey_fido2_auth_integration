@@ -4,9 +4,9 @@
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2021.10.0%2B-18BCF2.svg)](https://www.home-assistant.io/)
 [![WebAuthn](https://img.shields.io/badge/Authentifizierung-WebAuthn%20%2F%20FIDO2-84bd00.svg)](https://www.w3.org/TR/webauthn-2/)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
-[![Vorabversion Dev-Build 33](https://img.shields.io/badge/Vorabversion-Dev--Build%2033%20%7C%202026.12.06.8-E69500.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases)
+[![Stabile Version 2026.12.06.9](https://img.shields.io/badge/Stabil-2026.12.06.9-1877A5.svg)](https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.06.9)
 
-> **Vorabversion · Dev-Build 33: `2026.12.06.8`**
+> **Stabile Version: `2026.12.06.9`**
 
 > Passwortloses Anmelden bei Home Assistant mit WebAuthn-Passkeys und FIDO2-Sicherheitsschlüsseln. Die Integration ergänzt einen nativen Home-Assistant-Authentifizierungsanbieter. Der eingebaute Anbieter für Benutzername und Passwort bleibt als Fallback erhalten.
 
@@ -49,6 +49,14 @@ Für eine manuelle Installation kopierst du `custom_components/passkey_fido2_aut
 Öffne in der Integration **Optionen**, um zwischen **Alle Passkeys und Sicherheitsschlüssel** und **Nur externe Sicherheitsschlüssel** zu wählen. Standardmäßig sind alle Passkeys erlaubt. Bei der Registrierung werden auffindbare Anmeldedaten verlangt. Die Anmeldung verwendet eine Passkey-Abfrage, über die Browser und Betriebssysteme Bitwarden und andere Passkey-Anbieter anbieten können. Registriere dafür einen eigenen Passkey in Bitwarden für deine Home-Assistant-Domain. Ein YubiKey-Credential kann nicht von Bitwarden verwendet werden, sofern es nicht dort registriert wurde.
 
 Die Option für externe Schlüssel fordert plattformübergreifende Authenticatoren an und lehnt Antworten ab, die der Browser als Plattform-Authenticator meldet. Ältere, nicht auffindbare Sicherheitsschlüssel bleiben in diesem Modus nutzbar. Ein Smartphone mit QR-Übergabe kann ebenfalls als plattformübergreifend gelten. Der vom Browser gemeldete Typ ist keine kryptografische Hardwareattestierung. Welche Anbieter im WebAuthn-Dialog erscheinen, hängt weiterhin von Browser und Betriebssystem ab.
+
+## FIDO2.0- und FIDO2.1-Kompatibilität
+
+FIDO2 verbindet die WebAuthn-Schnittstelle mit CTAP, dem Protokoll zwischen Browser beziehungsweise Plattform und Authenticator. Diese Integration arbeitet als WebAuthn-Relying-Party: Sie erstellt Registrierungs- und Anmeldeoptionen und prüft die kryptografischen Antworten serverseitig. Browser oder Betriebssystem sprechen mit dem Schlüssel über dessen verfügbare Schnittstelle. Die Integration selbst implementiert weder CTAP-Transport über USB/NFC/BLE noch CTAP-Geräteverwaltung und kann die ausgehandelte CTAP-Version nicht auslesen. [FIDO Alliance: FIDO2 und CTAP](https://fidoalliance.org/specifications/)
+
+Die Integration verwendet die standardisierten WebAuthn-Abläufe, die Authenticatoren mit CTAP2.0 und CTAP2.1 bereitstellen können. Sie fordert keine CTAP2.1-spezifischen Verwaltungsfunktionen oder WebAuthn-Erweiterungen an. Ob ein bestimmter Schlüssel funktioniert, hängt davon ab, ob Browser, Betriebssystem und Authenticator die angeforderten WebAuthn-Funktionen gemeinsam unterstützen. Das ist eine Kompatibilitätsausrichtung und keine FIDO-Zertifizierung.
+
+Der Standardmodus **Alle Passkeys und Sicherheitsschlüssel** braucht einen auffindbaren Passkey (discoverable/resident credential), damit die Anmeldung ohne vorherige Benutzerauswahl möglich ist. Unterstützt ein älterer CTAP2.0-Schlüssel keine auffindbaren Zugangsdaten, wähle **Nur externe Sicherheitsschlüssel**: Registrierung und Anmeldung verwenden dann die gespeicherte Credential-ID-Liste, sodass auch nicht auffindbare Schlüssel funktionieren können. Die Benutzerverifikation bleibt standardmäßig auf **bevorzugt** und erzwingt damit keine PIN oder Biometrie, die ein Schlüssel nicht anbietet.
 
 ## Passkey in der Companion App registrieren
 

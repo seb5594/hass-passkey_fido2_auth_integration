@@ -313,6 +313,29 @@ def test_begin_registration_and_authentication_options() -> None:
     assert "hints" not in auth_opts
 
 
+def test_default_options_stay_within_ctap_2_0_webauthn_baseline() -> None:
+    """Use WebAuthn fields available to CTAP2.0 and CTAP2.1 authenticators."""
+    svc = WebAuthnService(
+        rp_id="ha.example.com",
+        rp_name="Home Assistant",
+        allowed_origins=["https://ha.example.com"],
+    )
+
+    _, registration = svc.begin_registration("user-1", "user", "User", [])
+    _, authentication = svc.begin_authentication([])
+
+    assert registration["attestation"] == "none"
+    assert registration["authenticatorSelection"]["residentKey"] == "required"
+    assert registration["authenticatorSelection"]["userVerification"] == "preferred"
+    # ES256 and RS256 provide interoperable algorithms alongside newer options.
+    assert {-7, -257} <= {item["alg"] for item in registration["pubKeyCredParams"]}
+    assert "extensions" not in registration
+    assert authentication["userVerification"] == "preferred"
+    assert "allowCredentials" not in authentication
+    assert "extensions" not in authentication
+    assert "hints" not in authentication
+
+
 def test_default_authentication_options_enable_discoverable_passkeys() -> None:
     """The default request leaves provider discovery to the browser."""
     svc = WebAuthnService(

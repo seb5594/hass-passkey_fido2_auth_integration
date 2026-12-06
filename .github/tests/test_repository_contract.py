@@ -286,7 +286,7 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     assert hacs["filename"] == f"{COMPONENT.name}.zip"
 
 
-def test_readme_identifies_the_current_pre_release() -> None:
+def test_readme_identifies_the_current_stable_release() -> None:
     english = (ROOT / "README.md").read_text(encoding="utf-8")
     german = (ROOT / "README.de.md").read_text(encoding="utf-8")
     manifest = json.loads((COMPONENT / "manifest.json").read_text(encoding="utf-8"))
@@ -294,11 +294,24 @@ def test_readme_identifies_the_current_pre_release() -> None:
 
     for readme in (english, german):
         assert version in readme
-    assert "Pre-release · dev build 33:" in english
-    assert "pre-release marker on GitHub" in english
-    assert "Vorabversion · Dev-Build 33:" in german
-    assert "Stable release:" not in english
-    assert "Stabile Veröffentlichung:" not in german
+    assert f"Stable release: `{version}`" in english
+    assert f"Stabile Version: `{version}`" in german
+    assert "Pre-release · dev build 33:" not in english
+    assert "Vorabversion · Dev-Build 33:" not in german
+
+
+def test_readmes_describe_the_fido2_ctap_boundary() -> None:
+    english = (ROOT / "README.md").read_text(encoding="utf-8")
+    german = (ROOT / "README.de.md").read_text(encoding="utf-8")
+
+    for readme in (english, german):
+        assert "CTAP2.0" in readme
+        assert "CTAP2.1" in readme
+        assert (
+            "does not implement CTAP" in readme
+            or "implementiert weder CTAP" in readme
+        )
+        assert "FIDO certification" in readme or "FIDO-Zertifizierung" in readme
 
 
 def test_standard_provider_selection_uses_overlay_and_keeps_direct_page() -> None:
