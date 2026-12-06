@@ -282,6 +282,7 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     version = manifest["version"]
     assert re.fullmatch(r"\d{4}\.\d{2}\.\d{2}(?:\.\d+)?", version)
     assert hacs["homeassistant"]
+    assert hacs["homeassistant"] == "2021.10.7"
     assert hacs["zip_release"] is True
     assert hacs["filename"] == f"{COMPONENT.name}.zip"
 
