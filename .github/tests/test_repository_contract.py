@@ -260,6 +260,7 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     assert manifest["categories"] == ["security_safety"]
     assert manifest["requirements"] == [
         "webauthn>=1.2.0,<2.0;python_version<'3.12'",
+        "pydantic<2;python_version<'3.12'",
         "cbor2>=4.0.1,<6.0;python_version<'3.12'",
         "cbor2>=5.4.6,<6.0;python_version>='3.12'and(python_version<'3.14')",
         "webauthn>=2.1.0,<3.0;python_version>='3.12'and(python_version<'3.14')",
@@ -293,9 +294,9 @@ def test_readme_identifies_the_current_pre_release() -> None:
 
     for readme in (english, german):
         assert version in readme
-    assert "Pre-release · dev build 32:" in english
+    assert "Pre-release · dev build 33:" in english
     assert "pre-release marker on GitHub" in english
-    assert "Vorabversion · Dev-Build 32:" in german
+    assert "Vorabversion · Dev-Build 33:" in german
     assert "Stable release:" not in english
     assert "Stabile Veröffentlichung:" not in german
 
