@@ -85,6 +85,18 @@ The integration serves Digital Asset Links at `/.well-known/assetlinks.json` for
 
 Core serves `/auth/authorize` from its own static template and does not load normal integration frontend modules there. The integration adds a small, route-local bridge. When you select Passkey, it starts WebAuthn directly from that click and keeps OAuth and PKCE parameters intact, so the extra login-page click is normally unnecessary. If the browser activation expires, the request fails, or the Core hook is unavailable, the dedicated passkey page below remains the fallback. The hook uses Core's private aiohttp route handler, so a future Core change could disable the automatic start without affecting the direct page.
 
+### English Home Assistant Core example
+
+These screenshots show the standard Home Assistant login page and the loading view that appears after selecting the passkey provider. The second image is shown while the browser is waiting for the device or security-key WebAuthn prompt.
+
+![English Home Assistant Core login page with the Passkey / YubiKey provider](docs/screenshots/01-home-assistant-login.png)
+
+*Home Assistant login page in English, with the regular password sign-in and the passkey provider.*
+
+![Passkey sign-in loading view with the integration logo and spinner](docs/screenshots/02-passkey-login-prompt.png)
+
+*The passkey loading view shown after selecting the provider.*
+
 If the redirect is unavailable, open the dedicated passkey page directly:
 
 `https://<your-home-assistant-host>/auth/passkey_fido2_auth`

@@ -72,6 +72,18 @@ Die Integration stellt unter `/.well-known/assetlinks.json` die Digital-Asset-Li
 
 Core liefert `/auth/authorize` aus einer eigenen statischen Vorlage aus und lädt dort normale Frontend-Module von Integrationen nicht. Deshalb ergänzt die Integration diese Antwort über einen lokalen Routen-Hook um eine kleine Brücke. Wenn du **Passkey** auswählst, startet WebAuthn direkt aus diesem Klick und erhält OAuth- und PKCE-Parameter. Der zusätzliche Klick auf der Passkey-Seite ist normalerweise nicht mehr nötig. Wenn die Browseraktivierung abläuft, der Vorgang fehlschlägt oder Core den Hook ändert, bleibt die dedizierte Passkey-Seite unten als Rückfallmöglichkeit verfügbar. Der Hook verwendet Core's privaten Aiohttp-Routenhandler; eine zukünftige Core-Änderung kann den automatischen Start daher deaktivieren, ohne die direkte Seite zu entfernen.
 
+### Beispiel der englischen Home-Assistant-Core-Oberfläche
+
+Die Screenshots zeigen die normale Home-Assistant-Anmeldeseite und die Ladeansicht, die nach Auswahl des Passkey-Anbieters erscheint. Das zweite Bild zeigt den Moment, in dem der Browser auf die WebAuthn-Abfrage des Geräts oder Sicherheitsschlüssels wartet.
+
+![Englische Home-Assistant-Core-Anmeldeseite mit Passkey- und YubiKey-Anbieter](docs/screenshots/01-home-assistant-login.png)
+
+*Home-Assistant-Anmeldeseite auf Englisch mit Passwortanmeldung und Passkey-Anbieter.*
+
+![Passkey-Anmeldeansicht mit Integrationslogo und Ladekreis](docs/screenshots/02-passkey-login-prompt.png)
+
+*Die Ladeansicht nach Auswahl des Passkey-Anbieters.*
+
 Wenn die Weiterleitung nicht verfügbar ist, öffne die Passkey-Seite direkt:
 
 `https://<dein-home-assistant-host>/auth/passkey_fido2_auth`
