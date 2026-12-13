@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import functools
 from types import SimpleNamespace
 
 from aiohttp import web
@@ -45,7 +46,9 @@ def test_route_patch_caches_file_and_restores_original_handler(tmp_path) -> None
         async def async_add_executor_job(self, function, *args):
             nonlocal reads
             reads += 1
-            return await asyncio.to_thread(function, *args)
+            loop = asyncio.get_running_loop()
+            call = functools.partial(function, *args)
+            return await loop.run_in_executor(None, call)
 
     async def original(request):
         return web.FileResponse(
