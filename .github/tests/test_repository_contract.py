@@ -264,6 +264,7 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
         "cbor2>=4.0.1,<6.0;python_version<'3.12'",
         "cbor2>=5.4.6,<6.0;python_version>='3.12'and(python_version<'3.14')",
         "webauthn>=2.1.0,<3.0;python_version>='3.12'and(python_version<'3.14')",
+        "cbor2>=5.6.5,<6.0;python_version>='3.14'",
         "webauthn>=2.8.0,<4.0;python_version>='3.14'",
     ]
     assert all(" " not in requirement for requirement in manifest["requirements"])
@@ -282,7 +283,7 @@ def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     version = manifest["version"]
     assert re.fullmatch(r"\d{4}\.\d{2}\.\d{2}(?:\.\d+)?", version)
     assert hacs["homeassistant"]
-    assert hacs["homeassistant"] == "2021.10.0"
+    assert hacs["homeassistant"] == "2021.10.6"
     assert hacs["zip_release"] is True
     assert hacs["filename"] == f"{COMPONENT.name}.zip"
 
