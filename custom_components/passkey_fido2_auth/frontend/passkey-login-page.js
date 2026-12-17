@@ -4,6 +4,8 @@
   const button = document.getElementById("passkey-login");
   const status = document.getElementById("login-status");
   const error = document.getElementById("login-error");
+  const usernameSection = document.getElementById("username-section");
+  const usernameInput = document.getElementById("login-username");
   let messages = {};
 
   function localeKey() {
@@ -146,6 +148,19 @@
     }).catch(() => {});
   }
 
+  // External-key mode accepts an optional username so older security keys,
+  // which cannot be discovered without one, can still sign in.
+  function revealUsernameWhenSupported(loginOptions) {
+    if (loginOptions?.usernameLookup && usernameSection) {
+      usernameSection.hidden = false;
+    }
+  }
+
+  function loginOptionsScope() {
+    const username = usernameInput?.value.trim() || "";
+    return username ? { username } : {};
+  }
+
   async function signIn() {
     error.hidden = true;
     if (
@@ -163,7 +178,8 @@
     let credentialController;
     try {
       setStatus("login_starting");
-      const preloadedOptions = window.haPasskeyAuth.takePreloadedPasskeyLoginOptions();
+      const scope = loginOptionsScope();
+      const preloadedOptions = window.haPasskeyAuth.takePreloadedPasskeyLoginOptions(scope);
       if (preloadedOptions) {
         credentialController = typeof AbortController === "function"
           ? new AbortController()
@@ -195,7 +211,7 @@
       } else {
         const [createdLogin, loginOptions] = await Promise.all([
           loginFlow,
-          window.haPasskeyAuth.loadPasskeyLoginOptions(setStatus),
+          window.haPasskeyAuth.loadPasskeyLoginOptions(setStatus, scope),
         ]);
         login = createdLogin;
         assertion = await window.haPasskeyAuth.completePasskeyLogin(
@@ -215,7 +231,10 @@
   }
 
   if (typeof window.haPasskeyAuth.preloadPasskeyLoginOptions === "function") {
-    void window.haPasskeyAuth.preloadPasskeyLoginOptions().catch(() => {});
+    void window.haPasskeyAuth
+      .preloadPasskeyLoginOptions()
+      .then(revealUsernameWhenSupported)
+      .catch(() => {});
   }
   ensureCorePkceSupport().catch((err) => {
     if (err?.message === "oauth_pkce_unsupported") {

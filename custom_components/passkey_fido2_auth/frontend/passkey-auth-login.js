@@ -168,22 +168,43 @@
     };
   }
 
-  async function preloadPasskeyLoginOptions() {
+  // A scope names one account: `username` from the sign-in page, or `flowId`
+  // of a Core login flow waiting for passkey MFA. Without a scope the request
+  // stays username-less, which every discoverable passkey can answer.
+  function loginOptionsScopeKey(scope = {}) {
+    return JSON.stringify([scope.username || "", scope.flowId || ""]);
+  }
+
+  function loginOptionsRequestBody(scope = {}) {
+    const body = {};
+    if (scope.username) body.username = scope.username;
+    if (scope.flowId) body.flow_id = scope.flowId;
+    return Object.keys(body).length ? JSON.stringify(body) : undefined;
+  }
+
+  function isFreshLoginOptions(entry, key) {
+    return Boolean(
+      entry
+      && entry.key === key
+      && Date.now() - entry.createdAt < LOGIN_OPTIONS_MAX_AGE_MS,
+    );
+  }
+
+  async function preloadPasskeyLoginOptions(scope = {}) {
     if (!window.PublicKeyCredential) {
       throw new Error("WebAuthn is not supported in this browser or requires HTTPS.");
     }
-    if (
-      cachedLoginOptions
-      && Date.now() - cachedLoginOptions.createdAt < LOGIN_OPTIONS_MAX_AGE_MS
-    ) {
+    const key = loginOptionsScopeKey(scope);
+    if (isFreshLoginOptions(cachedLoginOptions, key)) {
       return cachedLoginOptions.value;
     }
-    if (loginOptionsPromise) return loginOptionsPromise;
+    if (loginOptionsPromise?.key === key) return loginOptionsPromise.promise;
 
-    const request = (async () => {
+    const promise = (async () => {
       const optResp = await fetch("/api/passkey_fido2_auth/login/options", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        body: loginOptionsRequestBody(scope),
       });
       const optData = await optResp.json();
       if (!optResp.ok) {
@@ -193,24 +214,21 @@
       const value = {
         challengeId: optData.challenge_id,
         publicKey: optData.publicKey,
+        usernameLookup: optData.username_lookup === true,
       };
-      cachedLoginOptions = { value, createdAt: Date.now() };
+      cachedLoginOptions = { key, value, createdAt: Date.now() };
       return value;
     })();
-    loginOptionsPromise = request;
+    loginOptionsPromise = { key, promise };
     try {
-      return await request;
+      return await promise;
     } finally {
-      if (loginOptionsPromise === request) loginOptionsPromise = null;
+      if (loginOptionsPromise?.promise === promise) loginOptionsPromise = null;
     }
   }
 
-  function takePreloadedPasskeyLoginOptions() {
-    if (
-      !cachedLoginOptions
-      || Date.now() - cachedLoginOptions.createdAt >= LOGIN_OPTIONS_MAX_AGE_MS
-    ) {
-      cachedLoginOptions = null;
+  function takePreloadedPasskeyLoginOptions(scope = {}) {
+    if (!isFreshLoginOptions(cachedLoginOptions, loginOptionsScopeKey(scope))) {
       return null;
     }
     const { value } = cachedLoginOptions;
@@ -218,9 +236,9 @@
     return value;
   }
 
-  async function loadPasskeyLoginOptions(statusCb = () => {}) {
+  async function loadPasskeyLoginOptions(statusCb = () => {}, scope = {}) {
     statusCb("login_starting");
-    const options = await preloadPasskeyLoginOptions();
+    const options = await preloadPasskeyLoginOptions(scope);
     if (cachedLoginOptions?.value === options) cachedLoginOptions = null;
     return options;
   }

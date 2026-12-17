@@ -204,6 +204,25 @@ def test_legacy_static_asset_fallback_uses_public_file_views() -> None:
     assert "PasskeyFrontendAssetView(frontend_dir)" in setup
     assert "requires_auth = False" in views
     assert "if filename not in self._filenames" in views
+    # Listing the directory would block Home Assistant's event loop.
+    assert "iterdir(" not in views
+    assert ".is_file(" not in views
+
+
+def test_legacy_static_asset_allowlist_matches_shipped_files() -> None:
+    from custom_components.passkey_fido2_auth.http_views import (
+        FRONTEND_ASSET_FILENAMES,
+    )
+
+    shipped = {path.name for path in (COMPONENT / "frontend").iterdir() if path.is_file()}
+    assert FRONTEND_ASSET_FILENAMES == shipped
+
+
+def test_credential_services_are_admin_only() -> None:
+    setup = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
+
+    assert "async_register_admin_service" in setup
+    assert "hass.services.async_register(" not in setup
     assert "async_register_static_paths" in setup
     assert "hass.http.register_static_path" not in setup
 

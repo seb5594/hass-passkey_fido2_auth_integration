@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -230,6 +231,46 @@ def _restore_authorize_route(hass: HomeAssistant) -> None:
             _LOGGER.debug("Could not restore the previous Core authorize handler")
 
 
+def _async_register_admin_service(
+    hass: HomeAssistant,
+    service: str,
+    handler: Any,
+    schema: Any,
+    supports_response: Any | None = None,
+) -> bool:
+    """Register a service that only Home Assistant administrators may call.
+
+    The credential services can list and revoke every user's passkeys, so a
+    regular user must never reach them. Returns False when this Core version
+    cannot register the service with the requested response support.
+    """
+    from homeassistant.helpers.service import async_register_admin_service
+
+    from .const import DOMAIN
+
+    if hass.services.has_service(DOMAIN, service):
+        return True
+
+    if supports_response is None:
+        async_register_admin_service(hass, DOMAIN, service, handler, schema)
+        return True
+
+    # Older Core releases register admin services without response support.
+    parameters = inspect.signature(async_register_admin_service).parameters
+    if "supports_response" not in parameters:
+        return False
+
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        service,
+        handler,
+        schema,
+        supports_response=supports_response,
+    )
+    return True
+
+
 def _register_dynamic_auth_provider(
     hass: HomeAssistant,
     repository: CredentialRepository,
@@ -441,7 +482,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             PasskeyLoginPageView(frontend_dir / "passkey-login.html")
         )
         hass.http.register_view(PasskeyAndroidAssetLinksView())
-        hass.http.register_view(PasskeyLoginOptionsView(webauthn_service, repository))
+        hass.http.register_view(
+            PasskeyLoginOptionsView(hass, webauthn_service, repository)
+        )
         hass.http.register_view(
             PasskeyRegisterOptionsView(webauthn_service, repository)
         )
@@ -484,24 +527,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 "Disable Passkey / WebAuthn MFA or register another passkey before revoking this one."
             )
 
-    if SupportsResponse is not None and not hass.services.has_service(
-        DOMAIN, "list_credentials"
+    if SupportsResponse is not None and not _async_register_admin_service(
+        hass,
+        "list_credentials",
+        handle_list_credentials,
+        vol.Schema({vol.Optional("user_id"): cv.string}),
+        supports_response=SupportsResponse.ONLY,
     ):
-        hass.services.async_register(
-            DOMAIN,
-            "list_credentials",
-            handle_list_credentials,
-            schema=vol.Schema({vol.Optional("user_id"): cv.string}),
-            supports_response=SupportsResponse.ONLY,
-        )
+        _LOGGER.debug("This Core version cannot register list_credentials")
 
-    if not hass.services.has_service(DOMAIN, "revoke_credential"):
-        hass.services.async_register(
-            DOMAIN,
-            "revoke_credential",
-            handle_revoke_credential,
-            schema=vol.Schema({vol.Required("credential_id"): cv.string}),
-        )
+    _async_register_admin_service(
+        hass,
+        "revoke_credential",
+        handle_revoke_credential,
+        vol.Schema({vol.Required("credential_id"): cv.string}),
+    )
 
     entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
     return True

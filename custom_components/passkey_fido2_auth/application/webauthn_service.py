@@ -222,37 +222,32 @@ class WebAuthnService:
     ) -> tuple[str, dict[str, Any]]:
         """Generate WebAuthn navigator.credentials.get() options.
 
-        The default mode omits the allow-list to trigger discoverable provider
-        selection. External-key mode includes IDs for registered security keys so
-        older non-discoverable keys can still answer. Transport hints are omitted
-        because stored values can become stale and restrict password managers.
+        Without credentials the request stays username-less, so browser and OS
+        passkey providers offer every discoverable passkey. External-key mode
+        may pass the credentials of one named account, which lets older
+        non-discoverable keys answer. Callers must never pass credentials of
+        accounts the visitor did not name. Transport hints are omitted because
+        stored values can become stale and restrict password managers.
         """
         challenge = self.challenges.issue(purpose="authentication")
-        # A username-less request with an empty/omitted allowCredentials list
-        # enables discoverable passkeys from browser and OS password managers.
         # Credential IDs are still looked up and verified against our store
         # after the browser returns an assertion.
-        allow_list = (
-            [
-                PublicKeyCredentialDescriptor(
-                    id=base64url_to_bytes(cred.credential_id),
-                )
-                for cred in allowed_credentials
-            ]
+        allow_list = [
+            PublicKeyCredentialDescriptor(id=base64url_to_bytes(cred.credential_id))
+            for cred in allowed_credentials
             if self._external_keys_only
-            else None
-        )
+        ]
         options = generate_authentication_options(
             rp_id=self.rp_id,
             challenge=challenge.challenge_bytes,
-            allow_credentials=allow_list,
+            allow_credentials=allow_list or None,
             user_verification=self._uv_requirement(),
         )
         public_key_options = json.loads(options_to_json(options))
         if self._external_keys_only:
             # WebAuthn Level 3 hints are advisory; older browsers ignore them.
             public_key_options["hints"] = ["security-key"]
-        else:
+        if not allow_list:
             # py_webauthn versions may serialize None as an explicit empty list.
             # Omit it here to make discoverable-provider discovery unambiguous.
             public_key_options.pop("allowCredentials", None)

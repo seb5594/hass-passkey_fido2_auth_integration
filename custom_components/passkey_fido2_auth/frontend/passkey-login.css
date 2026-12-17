@@ -56,6 +56,29 @@ h1 {
   line-height: 1.55;
 }
 
+.username-section {
+  margin-top: 20px;
+  text-align: start;
+}
+
+.username-section label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+}
+
+.username-section input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #9aa0a6;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
 button {
   width: 100%;
   min-height: 52px;
@@ -72,6 +95,7 @@ button {
 }
 
 button:focus-visible,
+input:focus-visible,
 a:focus-visible {
   outline: 3px solid #ffb74d;
   outline-offset: 3px;
