@@ -8,8 +8,8 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-passkey_fido2_auth_integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202021.10.6&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
-  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.06.9"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.06.9&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-passkey_fido2_auth_integration/2026.12.06.9/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases/tag/2026.12.17.1"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.17.1&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-passkey_fido2_auth_integration/2026.12.17.1/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/stargazers"><img src="https://img.shields.io/github/stars/seb5594/hass-passkey_fido2_auth_integration?label=stars&amp;style=flat" alt="stars" height="20"></a>
   <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-passkey_fido2_auth_integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=48%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
@@ -20,7 +20,7 @@
 </p>
 <!-- header:end -->
 
-> **Stable release: `2026.12.06.9`**
+> **Stable release: `2026.12.17.1`**
 
 Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security keys. The integration adds a native Home Assistant authentication provider and keeps the built-in username and password provider available as a fallback.
 
@@ -62,7 +62,7 @@ For a manual install, copy `custom_components/passkey_fido2_auth` into the Home 
 
 Open the integration's **Options** to choose **All passkeys and security keys** or **External security keys only**. All passkeys is the default. It requires discoverable credentials during registration and uses a discoverable sign-in request so browsers and operating systems can offer Bitwarden and other passkey providers. Register a separate passkey with Bitwarden for this Home Assistant domain; a YubiKey credential cannot be used by Bitwarden unless it was registered there.
 
-The external-key option asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. Older non-discoverable security keys remain usable in this mode. A phone selected through a QR handoff may also count as cross-platform, and the browser-reported type is not cryptographic hardware attestation. Browser and operating-system settings still control which providers appear in the WebAuthn dialog.
+The external-key option asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. Older non-discoverable security keys remain usable in this mode: the sign-in page then shows an optional **Username** field, and only the credential IDs of that one account are sent to the browser. Passkey MFA after a password login uses the account of that login automatically. A phone selected through a QR handoff may also count as cross-platform, and the browser-reported type is not cryptographic hardware attestation. Browser and operating-system settings still control which providers appear in the WebAuthn dialog.
 
 ## FIDO2.0 and FIDO2.1 compatibility
 
@@ -70,7 +70,7 @@ FIDO2 combines the WebAuthn API with CTAP, the protocol between a browser or pla
 
 The integration uses standard WebAuthn ceremonies that authenticators exposing CTAP2.0 and CTAP2.1 can support. It does not request CTAP2.1-specific management features or WebAuthn extensions. Whether a particular key works depends on the shared WebAuthn capabilities of the browser, operating system, and authenticator. This is a compatibility target, not FIDO certification.
 
-The default **All passkeys and security keys** mode requires a discoverable/resident credential so sign-in can start without choosing a username first. If an older CTAP2.0 key cannot store discoverable credentials, choose **External security keys only**: registration and sign-in then use the stored credential ID list, which can also work with non-discoverable keys. User verification defaults to **preferred**, so the request does not force a PIN or biometric method the key does not offer.
+The default **All passkeys and security keys** mode requires a discoverable/resident credential so sign-in can start without choosing a username first. If an older CTAP2.0 key cannot store discoverable credentials, choose **External security keys only** and enter your username on the passkey sign-in page. Only the credential IDs of that account are offered, so non-discoverable keys can answer without exposing other users' keys. User verification defaults to **preferred**, so the request does not force a PIN or biometric method the key does not offer.
 
 ## Register a passkey in the Companion App
 
@@ -129,8 +129,8 @@ Disable Passkey MFA for every user in **Profile → Security** before removing t
 
 | Service | Fields | Description |
 | --- | --- | --- |
-| `passkey_fido2_auth.list_credentials` | Optional `user_id` | Returns public metadata for registered credentials. The response omits stored public-key material. Without a user ID, it lists credentials for all users. |
-| `passkey_fido2_auth.revoke_credential` | Required `credential_id` | Deletes the credential with this ID. |
+| `passkey_fido2_auth.list_credentials` | Optional `user_id` | Administrators only. Returns public metadata for registered credentials. The response omits stored public-key material. Without a user ID, it lists credentials for all users. |
+| `passkey_fido2_auth.revoke_credential` | Required `credential_id` | Administrators only. Deletes the credential with this ID. |
 
 The authenticated HTTP API also provides registration options, registration verification, and the current user's credential list under `/api/passkey_fido2_auth/`. The login options endpoint and dedicated sign-in page are unauthenticated so a browser can start WebAuthn before a Home Assistant session exists. The endpoint returns no options until a passkey is registered.
 

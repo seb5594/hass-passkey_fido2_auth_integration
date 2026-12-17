@@ -414,12 +414,14 @@
         throw new Error("mfa_flow_unavailable");
       }
 
-      const preloadedOptions = auth.takePreloadedPasskeyLoginOptions();
+      // Naming the MFA flow lets older non-discoverable keys of this user answer.
+      const mfaScope = { flowId: step.flow_id };
+      const preloadedOptions = auth.takePreloadedPasskeyLoginOptions(mfaScope);
       let assertion;
       if (preloadedOptions) {
         assertion = await auth.completePasskeyLogin(preloadedOptions, setStatus);
       } else {
-        const options = await auth.loadPasskeyLoginOptions(setStatus);
+        const options = await auth.loadPasskeyLoginOptions(setStatus, mfaScope);
         assertion = await auth.completePasskeyLogin(options, setStatus);
       }
       setStatus("login_submitting");
@@ -497,7 +499,9 @@
 
     const step = flow.step;
     if (isPasskeyMfaStep(flow)) {
-      void auth.preloadPasskeyLoginOptions().catch(() => {});
+      void auth
+        .preloadPasskeyLoginOptions({ flowId: step.flow_id })
+        .catch(() => {});
     }
     const button = action.querySelector("#ha-passkey-mfa-action");
     const feedback = action.querySelector("#ha-passkey-mfa-feedback");

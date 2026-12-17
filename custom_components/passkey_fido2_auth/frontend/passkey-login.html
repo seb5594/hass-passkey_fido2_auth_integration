@@ -19,6 +19,18 @@
         Use a passkey from Bitwarden, this device, or your registered security key.
         Choose Bitwarden in the browser or system prompt.
       </p>
+      <div id="username-section" class="username-section" hidden>
+        <label for="login-username" data-message="login_username_label">
+          Username (only needed for older security keys)
+        </label>
+        <input
+          id="login-username"
+          type="text"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+      </div>
       <button id="passkey-login" type="button" data-message="login_action">
         Continue with passkey
       </button>

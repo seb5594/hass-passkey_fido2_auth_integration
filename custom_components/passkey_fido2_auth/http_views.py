@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -12,10 +13,11 @@ from .const import (
     API_BASE_PATH,
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
+    FRONTEND_ASSET_FILENAMES,
     LOGIN_PAGE_PATH,
     STATIC_BASE_URL,
 )
-from .domain import PasskeyDomainError
+from .domain import PasskeyDomainError, StoredPasskeyCredential
 from .infrastructure import CredentialRepository
 
 if TYPE_CHECKING:
@@ -23,9 +25,92 @@ if TYPE_CHECKING:
 
     from .webauthn_loader import LazyWebAuthnService
 
+# Longest account hint accepted by the public options endpoint.
+MAX_HINT_LENGTH = 128
+
+@dataclass(frozen=True)
+class LoginOptionsScope:
+    """Account hints a visitor may send with a public login options request.
+
+    ``username`` is typed on the standalone sign-in page. ``flow_id`` names a
+    Core login flow that already passed the password step and now waits for
+    passkey MFA, so only that visitor knows it.
+    """
+
+    username: str = ""
+    flow_id: str = ""
+
+    @classmethod
+    async def async_from_request(cls, request: web.Request) -> LoginOptionsScope:
+        if not request.can_read_body:
+            return cls()
+        try:
+            body = await request.json()
+        except ValueError:
+            return cls()
+        if not isinstance(body, dict):
+            return cls()
+        return cls(
+            username=_bounded_text(body.get("username")),
+            flow_id=_bounded_text(body.get("flow_id")),
+        )
+
+
+def _bounded_text(value: Any) -> str:
+    if not isinstance(value, str):
+        return ""
+    return value.strip()[:MAX_HINT_LENGTH]
+
+
+def _user_id_waiting_for_mfa(hass: HomeAssistant, flow_id: str) -> str | None:
+    """Return the user of a Core login flow that currently shows the MFA step.
+
+    Core has no public accessor for a login flow's user. The lookup is guarded,
+    so a changed Core simply falls back to a username-less request.
+    """
+    if not flow_id:
+        return None
+    progress = getattr(getattr(hass.auth, "login_flow", None), "_progress", None)
+    flow = progress.get(flow_id) if isinstance(progress, dict) else None
+    current_step = getattr(flow, "cur_step", None) or {}
+    if current_step.get("step_id") != "mfa":
+        return None
+    user_id = getattr(getattr(flow, "user", None), "id", None)
+    return user_id if isinstance(user_id, str) else None
+
+
+def _normalize_login_name(value: str | None) -> str:
+    return (value or "").strip().casefold()
+
+
+async def _async_user_ids_for_login_name(
+    hass: HomeAssistant, login_name: str
+) -> set[str]:
+    """Find active users whose login username or display name matches."""
+    wanted = _normalize_login_name(login_name)
+    if not wanted:
+        return set()
+
+    user_ids: set[str] = set()
+    for user in await hass.auth.async_get_users():
+        if not user.is_active or user.system_generated:
+            continue
+        names = {user.name} | {
+            credential.data.get("username") for credential in user.credentials
+        }
+        if any(_normalize_login_name(name) == wanted for name in names):
+            user_ids.add(user.id)
+    return user_ids
+
 
 class PasskeyLoginOptionsView(HomeAssistantView):
-    """Unauthenticated endpoint issuing WebAuthn assertion options for the login screen."""
+    """Unauthenticated endpoint issuing WebAuthn assertion options for the login screen.
+
+    Options never list credential IDs of other accounts. Only in external key
+    mode, and only when the visitor names an account (by username or by its
+    pending MFA login flow), the IDs of that single account are returned so
+    older non-discoverable security keys can answer.
+    """
 
     url = f"{API_BASE_PATH}/login/options"
     name = "api:passkey_fido2_auth:login_options"
@@ -33,16 +118,17 @@ class PasskeyLoginOptionsView(HomeAssistantView):
 
     def __init__(
         self,
+        hass: HomeAssistant,
         webauthn_service: LazyWebAuthnService,
         repository: CredentialRepository,
     ) -> None:
+        self._hass = hass
         self._webauthn = webauthn_service
         self._repo = repository
 
     async def post(self, request: web.Request) -> web.Response:
         await self._repo.async_load()
-        creds = self._repo.list_all()
-        if not creds:
+        if not self._repo.list_all():
             return web.json_response(
                 {
                     "error": "no_credentials_registered",
@@ -53,9 +139,18 @@ class PasskeyLoginOptionsView(HomeAssistantView):
                 status=404,
             )
 
+        username_lookup = self._webauthn.external_keys_only
+        allowed_credentials = (
+            await self._async_credentials_for_scope(
+                await LoginOptionsScope.async_from_request(request)
+            )
+            if username_lookup
+            else []
+        )
+
         try:
             webauthn = await self._webauthn.async_get()
-            challenge_id, options = webauthn.begin_authentication(creds)
+            challenge_id, options = webauthn.begin_authentication(allowed_credentials)
         except PasskeyDomainError:
             return web.json_response(
                 {
@@ -70,10 +165,27 @@ class PasskeyLoginOptionsView(HomeAssistantView):
             {
                 "challenge_id": challenge_id,
                 "publicKey": options,
+                "username_lookup": username_lookup,
                 "attribution": ATTRIBUTION_TEXT,
                 "attribution_url": ATTRIBUTION_URL,
             }
         )
+
+    async def _async_credentials_for_scope(
+        self, scope: LoginOptionsScope
+    ) -> list[StoredPasskeyCredential]:
+        """Return the credentials of the named account, or none if unknown."""
+        mfa_user_id = _user_id_waiting_for_mfa(self._hass, scope.flow_id)
+        user_ids = (
+            {mfa_user_id}
+            if mfa_user_id
+            else await _async_user_ids_for_login_name(self._hass, scope.username)
+        )
+        return [
+            credential
+            for user_id in sorted(user_ids)
+            for credential in self._repo.list_for_user(user_id)
+        ]
 
 
 class PasskeyLoginPageView(HomeAssistantView):
@@ -100,9 +212,7 @@ class PasskeyFrontendAssetView(HomeAssistantView):
 
     def __init__(self, frontend_dir: Path) -> None:
         self._frontend_dir = frontend_dir
-        self._filenames = frozenset(
-            path.name for path in frontend_dir.iterdir() if path.is_file()
-        )
+        self._filenames = FRONTEND_ASSET_FILENAMES
 
     async def get(self, request: web.Request, filename: str) -> web.Response:
         """Return a known frontend file without exposing other filesystem paths."""

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -230,6 +231,71 @@ def _restore_authorize_route(hass: HomeAssistant) -> None:
             _LOGGER.debug("Could not restore the previous Core authorize handler")
 
 
+def _admin_only(hass: HomeAssistant, handler: Any) -> Any:
+    """Wrap a service handler with Core's admin check.
+
+    Mirrors ``async_register_admin_service`` for Core releases whose helper
+    cannot register services that return a response.
+    """
+    from homeassistant.exceptions import Unauthorized, UnknownUser
+
+    async def guarded(call: ServiceCall) -> Any:
+        if call.context.user_id:
+            user = await hass.auth.async_get_user(call.context.user_id)
+            if user is None:
+                raise UnknownUser(context=call.context)
+            if not user.is_admin:
+                raise Unauthorized(context=call.context)
+        return await handler(call)
+
+    return guarded
+
+
+def _async_register_admin_service(
+    hass: HomeAssistant,
+    service: str,
+    handler: Any,
+    schema: Any,
+    supports_response: Any | None = None,
+) -> None:
+    """Register a service that only Home Assistant administrators may call.
+
+    The credential services can list and revoke every user's passkeys, so a
+    regular user must never reach them.
+    """
+    from homeassistant.helpers.service import async_register_admin_service
+
+    from .const import DOMAIN
+
+    if hass.services.has_service(DOMAIN, service):
+        return
+
+    if supports_response is None:
+        async_register_admin_service(hass, DOMAIN, service, handler, schema)
+        return
+
+    parameters = inspect.signature(async_register_admin_service).parameters
+    if "supports_response" in parameters:
+        async_register_admin_service(
+            hass,
+            DOMAIN,
+            service,
+            handler,
+            schema,
+            supports_response=supports_response,
+        )
+        return
+
+    # Some Core releases support responses, but not for admin services.
+    hass.services.async_register(
+        DOMAIN,
+        service,
+        _admin_only(hass, handler),
+        schema=schema,
+        supports_response=supports_response,
+    )
+
+
 def _register_dynamic_auth_provider(
     hass: HomeAssistant,
     repository: CredentialRepository,
@@ -441,7 +507,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             PasskeyLoginPageView(frontend_dir / "passkey-login.html")
         )
         hass.http.register_view(PasskeyAndroidAssetLinksView())
-        hass.http.register_view(PasskeyLoginOptionsView(webauthn_service, repository))
+        hass.http.register_view(
+            PasskeyLoginOptionsView(hass, webauthn_service, repository)
+        )
         hass.http.register_view(
             PasskeyRegisterOptionsView(webauthn_service, repository)
         )
@@ -484,24 +552,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 "Disable Passkey / WebAuthn MFA or register another passkey before revoking this one."
             )
 
-    if SupportsResponse is not None and not hass.services.has_service(
-        DOMAIN, "list_credentials"
-    ):
-        hass.services.async_register(
-            DOMAIN,
+    if SupportsResponse is not None:
+        _async_register_admin_service(
+            hass,
             "list_credentials",
             handle_list_credentials,
-            schema=vol.Schema({vol.Optional("user_id"): cv.string}),
+            vol.Schema({vol.Optional("user_id"): cv.string}),
             supports_response=SupportsResponse.ONLY,
         )
 
-    if not hass.services.has_service(DOMAIN, "revoke_credential"):
-        hass.services.async_register(
-            DOMAIN,
-            "revoke_credential",
-            handle_revoke_credential,
-            schema=vol.Schema({vol.Required("credential_id"): cv.string}),
-        )
+    _async_register_admin_service(
+        hass,
+        "revoke_credential",
+        handle_revoke_credential,
+        vol.Schema({vol.Required("credential_id"): cv.string}),
+    )
 
     entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
     return True

@@ -6,7 +6,7 @@ import asyncio
 from importlib import import_module
 from typing import TYPE_CHECKING, Any
 
-from .const import DEFAULT_AUTHENTICATOR_MODE
+from .const import AUTHENTICATOR_MODE_EXTERNAL_KEYS, DEFAULT_AUTHENTICATOR_MODE
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -37,6 +37,11 @@ class LazyWebAuthnService:
     def rp_id(self) -> str:
         """Expose the configured RP ID without importing WebAuthn packages."""
         return self._rp_id
+
+    @property
+    def external_keys_only(self) -> bool:
+        """Whether only external security keys may sign in."""
+        return self._authenticator_mode == AUTHENTICATOR_MODE_EXTERNAL_KEYS
 
     @property
     def is_loaded(self) -> bool:

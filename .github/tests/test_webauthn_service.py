@@ -425,6 +425,39 @@ def test_external_security_key_mode_guides_registration_and_authentication() -> 
     assert "transports" not in authentication["allowCredentials"][0]
 
 
+def test_external_security_key_mode_stays_discoverable_without_named_account() -> None:
+    svc = WebAuthnService(
+        rp_id="ha.example.com",
+        rp_name="Home Assistant",
+        allowed_origins=["https://ha.example.com"],
+        authenticator_mode="external_keys",
+    )
+
+    _, authentication = svc.begin_authentication([])
+
+    assert authentication["hints"] == ["security-key"]
+    assert "allowCredentials" not in authentication
+
+
+def test_discoverable_mode_never_lists_credential_ids() -> None:
+    svc = WebAuthnService(
+        rp_id="ha.example.com",
+        rp_name="Home Assistant",
+        allowed_origins=["https://ha.example.com"],
+    )
+    credential = StoredPasskeyCredential(
+        credential_id="cGFzc2tleS1jcmVk",
+        public_key="cGFzc2tleS1wdWJrZXk",
+        user_id="ha-user-123",
+        username="sebastian",
+        label="Phone",
+    )
+
+    _, authentication = svc.begin_authentication([credential])
+
+    assert "allowCredentials" not in authentication
+
+
 def test_external_security_key_mode_rejects_platform_authenticator_report() -> None:
     svc = WebAuthnService(
         "ha.example.com",
