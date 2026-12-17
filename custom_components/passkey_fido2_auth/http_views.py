@@ -13,6 +13,7 @@ from .const import (
     API_BASE_PATH,
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
+    FRONTEND_ASSET_FILENAMES,
     LOGIN_PAGE_PATH,
     STATIC_BASE_URL,
 )
@@ -26,22 +27,6 @@ if TYPE_CHECKING:
 
 # Longest account hint accepted by the public options endpoint.
 MAX_HINT_LENGTH = 128
-
-# Fixed file list for the legacy asset view. Keeping it static avoids a
-# directory scan on the event loop and never exposes files added later.
-FRONTEND_ASSET_FILENAMES = frozenset(
-    {
-        "logo.png",
-        "passkey-auth-login.js",
-        "passkey-auth-redirect.js",
-        "passkey-login-page.js",
-        "passkey-login.css",
-        "passkey-login.html",
-        "passkey-manager-panel.js",
-        "passkey-panel-translations.json",
-    }
-)
-
 
 @dataclass(frozen=True)
 class LoginOptionsScope:

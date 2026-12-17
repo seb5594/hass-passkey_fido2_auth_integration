@@ -79,8 +79,43 @@ def _allowed_ids(options: dict) -> list[str]:
     return [item["id"] for item in options["publicKey"].get("allowCredentials", [])]
 
 
-@pytest.mark.parametrize("service", ["list_credentials", "revoke_credential"])
-async def test_credential_services_reject_regular_users(hass, service) -> None:
+def _supports_responses() -> bool:
+    try:
+        from homeassistant.core import SupportsResponse  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+async def _async_call_credential_service(hass, service: str, user) -> object:
+    """Call a credential service as ``user`` on any supported Core release."""
+    if service == "list_credentials":
+        return await hass.services.async_call(
+            DOMAIN,
+            service,
+            {},
+            blocking=True,
+            context=Context(user_id=user.id),
+            return_response=True,
+        )
+    return await hass.services.async_call(
+        DOMAIN,
+        service,
+        {"credential_id": "unknown"},
+        blocking=True,
+        context=Context(user_id=user.id),
+    )
+
+
+def _credential_services() -> list[str]:
+    # Core releases before service responses cannot offer list_credentials.
+    services = ["revoke_credential"]
+    if _supports_responses():
+        services.append("list_credentials")
+    return services
+
+
+async def test_credential_services_reject_regular_users(hass) -> None:
     await _setup_integration(hass, "all")
     # Core makes the first created user the owner, so create that one first.
     await hass.auth.async_create_user("Owner", group_ids=["system-admin"])
@@ -88,33 +123,52 @@ async def test_credential_services_reject_regular_users(hass, service) -> None:
         "Regular user", group_ids=["system-users"]
     )
     assert not regular_user.is_admin
-    service_data = {"credential_id": "unknown"} if service == "revoke_credential" else {}
 
-    with pytest.raises(Unauthorized):
-        await hass.services.async_call(
-            DOMAIN,
-            service,
-            service_data,
-            blocking=True,
-            context=Context(user_id=regular_user.id),
-            return_response=service == "list_credentials",
-        )
+    for service in _credential_services():
+        assert hass.services.has_service(DOMAIN, service), service
+        with pytest.raises(Unauthorized):
+            await _async_call_credential_service(hass, service, regular_user)
 
 
 async def test_credential_services_remain_available_to_admins(hass) -> None:
     await _setup_integration(hass, "all")
     admin = await hass.auth.async_create_user("Admin", group_ids=["system-admin"])
 
-    response = await hass.services.async_call(
-        DOMAIN,
-        "list_credentials",
-        {},
-        blocking=True,
-        context=Context(user_id=admin.id),
-        return_response=True,
+    for service in _credential_services():
+        response = await _async_call_credential_service(hass, service, admin)
+        if service == "list_credentials":
+            assert response["credentials"] == []
+
+
+async def test_admin_check_survives_cores_without_admin_responses(
+    hass, monkeypatch
+) -> None:
+    """Older admin helpers cannot return responses; the fallback must still guard."""
+    if not _supports_responses():
+        return
+    from homeassistant.helpers import service as service_helper
+
+    def legacy_admin_helper(hass, domain, service, service_func, schema=None):
+        raise AssertionError("response services must use the guarded fallback")
+
+    original = service_helper.async_register_admin_service
+
+    def admin_helper_without_responses(hass, domain, service, service_func, schema=None):
+        if service == "list_credentials":
+            legacy_admin_helper(hass, domain, service, service_func, schema)
+        original(hass, domain, service, service_func, schema)
+
+    monkeypatch.setattr(
+        service_helper, "async_register_admin_service", admin_helper_without_responses
+    )
+    await _setup_integration(hass, "all")
+    await hass.auth.async_create_user("Owner", group_ids=["system-admin"])
+    regular_user = await hass.auth.async_create_user(
+        "Regular user", group_ids=["system-users"]
     )
 
-    assert response["credentials"] == []
+    with pytest.raises(Unauthorized):
+        await _async_call_credential_service(hass, "list_credentials", regular_user)
 
 
 async def test_login_options_never_list_other_accounts(hass, hass_client) -> None:

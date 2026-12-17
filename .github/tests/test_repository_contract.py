@@ -210,9 +210,7 @@ def test_legacy_static_asset_fallback_uses_public_file_views() -> None:
 
 
 def test_legacy_static_asset_allowlist_matches_shipped_files() -> None:
-    from custom_components.passkey_fido2_auth.http_views import (
-        FRONTEND_ASSET_FILENAMES,
-    )
+    from custom_components.passkey_fido2_auth.const import FRONTEND_ASSET_FILENAMES
 
     shipped = {path.name for path in (COMPONENT / "frontend").iterdir() if path.is_file()}
     assert FRONTEND_ASSET_FILENAMES == shipped
@@ -222,7 +220,9 @@ def test_credential_services_are_admin_only() -> None:
     setup = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
 
     assert "async_register_admin_service" in setup
-    assert "hass.services.async_register(" not in setup
+    # The only direct registration is the guarded fallback for older Core.
+    assert setup.count("hass.services.async_register(") == 1
+    assert "_admin_only(hass, handler)," in setup
     assert "async_register_static_paths" in setup
     assert "hass.http.register_static_path" not in setup
 

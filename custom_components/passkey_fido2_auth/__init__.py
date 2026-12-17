@@ -231,44 +231,69 @@ def _restore_authorize_route(hass: HomeAssistant) -> None:
             _LOGGER.debug("Could not restore the previous Core authorize handler")
 
 
+def _admin_only(hass: HomeAssistant, handler: Any) -> Any:
+    """Wrap a service handler with Core's admin check.
+
+    Mirrors ``async_register_admin_service`` for Core releases whose helper
+    cannot register services that return a response.
+    """
+    from homeassistant.exceptions import Unauthorized, UnknownUser
+
+    async def guarded(call: ServiceCall) -> Any:
+        if call.context.user_id:
+            user = await hass.auth.async_get_user(call.context.user_id)
+            if user is None:
+                raise UnknownUser(context=call.context)
+            if not user.is_admin:
+                raise Unauthorized(context=call.context)
+        return await handler(call)
+
+    return guarded
+
+
 def _async_register_admin_service(
     hass: HomeAssistant,
     service: str,
     handler: Any,
     schema: Any,
     supports_response: Any | None = None,
-) -> bool:
+) -> None:
     """Register a service that only Home Assistant administrators may call.
 
     The credential services can list and revoke every user's passkeys, so a
-    regular user must never reach them. Returns False when this Core version
-    cannot register the service with the requested response support.
+    regular user must never reach them.
     """
     from homeassistant.helpers.service import async_register_admin_service
 
     from .const import DOMAIN
 
     if hass.services.has_service(DOMAIN, service):
-        return True
+        return
 
     if supports_response is None:
         async_register_admin_service(hass, DOMAIN, service, handler, schema)
-        return True
+        return
 
-    # Older Core releases register admin services without response support.
     parameters = inspect.signature(async_register_admin_service).parameters
-    if "supports_response" not in parameters:
-        return False
+    if "supports_response" in parameters:
+        async_register_admin_service(
+            hass,
+            DOMAIN,
+            service,
+            handler,
+            schema,
+            supports_response=supports_response,
+        )
+        return
 
-    async_register_admin_service(
-        hass,
+    # Some Core releases support responses, but not for admin services.
+    hass.services.async_register(
         DOMAIN,
         service,
-        handler,
-        schema,
+        _admin_only(hass, handler),
+        schema=schema,
         supports_response=supports_response,
     )
-    return True
 
 
 def _register_dynamic_auth_provider(
@@ -527,14 +552,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 "Disable Passkey / WebAuthn MFA or register another passkey before revoking this one."
             )
 
-    if SupportsResponse is not None and not _async_register_admin_service(
-        hass,
-        "list_credentials",
-        handle_list_credentials,
-        vol.Schema({vol.Optional("user_id"): cv.string}),
-        supports_response=SupportsResponse.ONLY,
-    ):
-        _LOGGER.debug("This Core version cannot register list_credentials")
+    if SupportsResponse is not None:
+        _async_register_admin_service(
+            hass,
+            "list_credentials",
+            handle_list_credentials,
+            vol.Schema({vol.Optional("user_id"): cv.string}),
+            supports_response=SupportsResponse.ONLY,
+        )
 
     _async_register_admin_service(
         hass,

@@ -29,6 +29,21 @@ LOGIN_PAGE_PATH = f"/auth/{DOMAIN}"
 PANEL_URL_PATH = "passkey-fido2-auth"
 PANEL_NAME = "ha-passkey-fido2-auth-panel"
 
+# Fixed file list for the legacy asset view. Keeping it static avoids a
+# directory scan on the event loop and never exposes files added later.
+FRONTEND_ASSET_FILENAMES = frozenset(
+    {
+        "logo.png",
+        "passkey-auth-login.js",
+        "passkey-auth-redirect.js",
+        "passkey-login-page.js",
+        "passkey-login.css",
+        "passkey-login.html",
+        "passkey-manager-panel.js",
+        "passkey-panel-translations.json",
+    }
+)
+
 DATA_PROVIDER = "auth_provider"
 DATA_MFA_MODULE = "mfa_module"
 DATA_REPOSITORY = "credential_repository"
