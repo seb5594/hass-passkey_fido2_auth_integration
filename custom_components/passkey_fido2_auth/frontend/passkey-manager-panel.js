@@ -397,8 +397,12 @@ class PasskeyManagerPanel extends HTMLElement {
         .remove { flex:0 0 auto; }
         .confirmation { max-width:340px; padding:12px; border-radius:8px; background:var(--secondary-background-color,#333); font-size:.9rem; }
         .actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:10px; }
-        .footer { margin-top:20px; text-align:center; font-size:.8rem; color:var(--secondary-text-color); }
-        .footer a { color:var(--primary-color); text-decoration:none; }
+        .footer { margin-top:20px; padding:18px 0 4px; text-align:center; font-size:.8rem; line-height:1.6; color:var(--secondary-text-color); }
+        .footer-actions, .footer-attribution { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 12px; }
+        .footer-attribution { margin-top:10px; }
+        .footer a { color:inherit; text-decoration:none; }
+        .footer a:hover, .footer a:focus-visible { text-decoration:underline; }
+        .footer .footer-button { display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:6px 12px; border:1px solid currentColor; border-radius:999px; }
         @media(max-width:560px) { main { padding:16px 12px 28px; } .card { padding:16px; } .form-row { flex-direction:column; align-items:stretch; } .form-row button { width:100%; } .credential { flex-direction:column; } .remove,.confirmation { width:100%; max-width:none; } }
       </style>
       <main>
@@ -426,7 +430,16 @@ class PasskeyManagerPanel extends HTMLElement {
           <div class="section-heading"><h2 id="registered-heading">${escapeHtml(this._t("registered_title"))}</h2><button class="secondary" type="button" data-action="refresh" ${this._loading || this._busy ? "disabled" : ""}>${escapeHtml(this._t("refresh"))}</button></div>
           ${credentialContent}
         </section>
-        <div class="footer"><a href="https://github.com/seb5594" target="_blank" rel="noopener noreferrer">${escapeHtml(this._t("support"))}</a></div>
+        <footer class="footer" aria-label="Application information">
+          <div class="footer-actions">
+            <a class="footer-button" href="https://github.com/seb5594/Home-Assistant-Hub" target="_blank" rel="noopener noreferrer">Take a look at my other Home Assistant Projects!</a>
+            <a class="footer-button" href="https://PayPal.me/seb5594" target="_blank" rel="noopener noreferrer">☕ Support my work 🍺</a>
+          </div>
+          <div class="footer-attribution">
+            <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration" target="_blank" rel="noopener noreferrer">Application developed by seb5594 (Sebastian Schmidt)</a>
+            <a href="https://github.com/seb5594" target="_blank" rel="noopener noreferrer">Made with ❤️‍🔥 in Germany 🇩🇪</a>
+          </div>
+        </footer>
       </main>
       <style>.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}</style>
     `;
