@@ -45,6 +45,7 @@ def test_setup_does_not_load_the_cryptography() -> None:
     """Start-up only pays for what most starts need; a sign-in loads the rest."""
     program = (
         "import sys\n"
+        "import homeassistant.bootstrap\n"
         "from custom_components.passkey_fido2_auth import application, http_views\n"
         "from custom_components.passkey_fido2_auth import auth_provider, services\n"
         "print([name for name in sys.modules if name.split('.')[0] == 'fido2'])\n"
@@ -203,6 +204,8 @@ async def test_core_authorize_page_contains_the_passkey_redirect(
         )
 
     await async_setup_web_and_auth(hass)
+    # Core 2021.5 stumbles when it stops a listener that never started.
+    hass.http.stop = AsyncMock()
     # Setting up the whole frontend also boots onboarding and analytics. Some
     # older Core pins require optional telemetry wheels that the isolated test
     # environment intentionally does not install. Set up only the Core modules

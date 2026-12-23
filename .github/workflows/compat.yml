@@ -3,9 +3,9 @@ name: Compatibility
 on:
   push:
     branches: [main, dev]
-    paths: ['custom_components/**', '.github/ha_tests/**', 'tests_ha/**', '.github/tests/**', '.github/tests_support/**', 'tests/**', '.github/workflows/compat.yml', '.github/ha-compatibility.json', 'hacs.json']
+    paths: ['custom_components/**', '.github/ha_tests/**', 'tests_ha/**', '.github/tests/**', '.github/tests_support/**', '.github/start_check.py', 'tests/**', '.github/workflows/compat.yml', '.github/ha-compatibility.json', 'hacs.json']
   pull_request:
-    paths: ['custom_components/**', '.github/ha_tests/**', 'tests_ha/**', '.github/tests/**', '.github/tests_support/**', 'tests/**', '.github/workflows/compat.yml', '.github/ha-compatibility.json', 'hacs.json']
+    paths: ['custom_components/**', '.github/ha_tests/**', 'tests_ha/**', '.github/tests/**', '.github/tests_support/**', '.github/start_check.py', 'tests/**', '.github/workflows/compat.yml', '.github/ha-compatibility.json', 'hacs.json']
   schedule:
     - cron: '41 5 * * *' # Daily: discover new stable and alpha/beta/RC packages from PyPI.
   workflow_dispatch:
@@ -55,7 +55,7 @@ jobs:
           settings = json.loads(path.read_text()) if path.exists() else {}
           if not isinstance(settings, dict):
               raise SystemExit(".github/ha-compatibility.json must contain an object")
-          unknown = set(settings) - {"five_year", "probe_backwards"}
+          unknown = set(settings) - {"five_year", "probe_backwards", "start_check"}
           if unknown:
               raise SystemExit(f"Unknown Home Assistant compatibility setting(s): {sorted(unknown)}")
           for name in ("five_year", "probe_backwards"):

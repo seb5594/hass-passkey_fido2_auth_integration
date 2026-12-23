@@ -1,4 +1,7 @@
 {
     "five_year": true,
-    "probe_backwards": true
+    "probe_backwards": true,
+    "start_check": {
+        "passkey_fido2_auth": {"rp_id": "localhost", "allowed_origins": "{origin}"}
+    }
 }

@@ -115,6 +115,8 @@ async def async_submit(client: Any, challenge_id: str, assertion: Any) -> dict[s
             "assertion": json.dumps(assertion),
         },
     )
+    if response.status == 413:  # Core 2026.12 turns down oversized requests itself.
+        return {"type": "too_large"}
     assert response.status == 200
     return await response.json()
 

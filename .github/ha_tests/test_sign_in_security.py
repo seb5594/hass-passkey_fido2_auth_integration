@@ -73,10 +73,6 @@ def _send_a_list(victim: SoftwareAuthenticator, request: Any) -> Any:
     return [victim.credential_id_text]
 
 
-def _send_a_novel(victim: SoftwareAuthenticator, request: Any) -> Any:
-    return {**victim.get(request), "padding": "x" * 100_000}
-
-
 ATTACKS: list[Attack] = [
     _sign_with_another_key,
     _use_unregistered_key,
@@ -89,7 +85,6 @@ ATTACKS: list[Attack] = [
     _leave_out_the_signature,
     _send_only_the_id,
     _send_a_list,
-    _send_a_novel,
 ]
 
 
@@ -125,6 +120,21 @@ async def test_forged_answers_are_refused(hass, hass_client, attack: Attack) -> 
 
     assert result["type"] == "form"
     assert result["errors"] == {"base": "invalid_auth"}
+
+
+async def test_oversized_answer_is_refused(hass, hass_client) -> None:
+    """A signature that is correct does not help an answer nobody should parse."""
+    await async_setup_passkeys(hass)
+    client = await hass_client()
+    key = new_key()
+    await async_register(client, key)
+
+    options = await async_login_options(client)
+    answer = {**key.get(options["publicKey"]), "padding": "x" * 100_000}
+    result = await async_submit(client, options["challenge_id"], answer)
+
+    assert result["type"] in ("form", "too_large")
+    assert await async_can_sign_in(client, key)
 
 
 async def test_recorded_answer_cannot_be_replayed(hass, hass_client) -> None:

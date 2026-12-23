@@ -238,7 +238,8 @@ def test_compatibility_workflow_opts_into_five_year_and_backward_probes() -> Non
     probe_job = workflow.split("\n  probe-backwards:\n", maxsplit=1)[1]
     probe_job_settings = probe_job.split("    steps:\n", maxsplit=1)[0]
 
-    assert settings == {"five_year": True, "probe_backwards": True}
+    assert settings["five_year"] and settings["probe_backwards"]
+    assert "passkey_fido2_auth" in settings["start_check"]
     assert "CFLAGS: -Wno-error=incompatible-pointer-types" in probe_job_settings
 
 

@@ -89,24 +89,20 @@ class PasskeyMfaAuthModule(MultiFactorAuthModule):
         if not self._repository.list_for_user(user_id):
             raise HomeAssistantError("Register a passkey before enabling passkey MFA.")
 
-        await self._async_load()
-        assert self._enabled_user_ids is not None
-        self._enabled_user_ids.add(user_id)
-        await self._async_save()
+        enabled = await self._async_enabled_user_ids()
+        enabled.add(user_id)
+        await self._async_save(enabled)
         return user_id
 
     async def async_depose_user(self, user_id: str) -> None:
         """Disable passkey MFA for one Home Assistant user."""
-        await self._async_load()
-        assert self._enabled_user_ids is not None
-        self._enabled_user_ids.discard(user_id)
-        await self._async_save()
+        enabled = await self._async_enabled_user_ids()
+        enabled.discard(user_id)
+        await self._async_save(enabled)
 
     async def async_is_user_setup(self, user_id: str) -> bool:
         """Return whether the user enabled passkey MFA in the Security page."""
-        await self._async_load()
-        assert self._enabled_user_ids is not None
-        return user_id in self._enabled_user_ids
+        return user_id in await self._async_enabled_user_ids()
 
     async def async_validate(self, user_id: str, user_input: dict[str, Any]) -> bool:
         """Verify the assertion and ensure it belongs to the MFA user's account."""
@@ -140,9 +136,7 @@ class PasskeyMfaAuthModule(MultiFactorAuthModule):
 
     async def async_has_enabled_users(self) -> bool:
         """Return whether unloading this integration would remove active MFA."""
-        await self._async_load()
-        assert self._enabled_user_ids is not None
-        return bool(self._enabled_user_ids)
+        return bool(await self._async_enabled_user_ids())
 
     async def async_remove_credential(
         self, credential_id: str, user_id: str | None = None
@@ -156,10 +150,8 @@ class PasskeyMfaAuthModule(MultiFactorAuthModule):
             ):
                 return "not_found"
 
-            await self._async_load()
-            assert self._enabled_user_ids is not None
             if (
-                credential.user_id in self._enabled_user_ids
+                credential.user_id in await self._async_enabled_user_ids()
                 and len(self._repository.list_for_user(credential.user_id)) <= 1
             ):
                 return "protected"
@@ -169,24 +161,20 @@ class PasskeyMfaAuthModule(MultiFactorAuthModule):
             )
             return "removed" if removed else "not_found"
 
-    async def _async_load(self) -> None:
-        if self._enabled_user_ids is not None:
-            return
-        data = await self._store.async_load()
-        raw_user_ids = data.get(_ENABLED_USERS, []) if isinstance(data, dict) else []
-        self._enabled_user_ids = (
-            {
+    async def _async_enabled_user_ids(self) -> set[str]:
+        """Users who enabled passkey MFA, read from storage once."""
+        if self._enabled_user_ids is None:
+            data = await self._store.async_load()
+            stored = data.get(_ENABLED_USERS) if isinstance(data, dict) else None
+            self._enabled_user_ids = {
                 user_id
-                for user_id in raw_user_ids
+                for user_id in (stored if isinstance(stored, list) else [])
                 if isinstance(user_id, str) and user_id
             }
-            if isinstance(raw_user_ids, list)
-            else set()
-        )
+        return self._enabled_user_ids
 
-    async def _async_save(self) -> None:
-        assert self._enabled_user_ids is not None
-        await self._store.async_save({_ENABLED_USERS: sorted(self._enabled_user_ids)})
+    async def _async_save(self, enabled: set[str]) -> None:
+        await self._store.async_save({_ENABLED_USERS: sorted(enabled)})
 
 
 class PasskeyMfaSetupFlow(SetupFlow):
