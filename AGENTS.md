@@ -34,6 +34,7 @@ Unlike MFA-only modules (`AuthModule`), `passkey_fido2_auth` implements a **firs
    - `__init__.py`: Connects these parts. `async_setup` registers the services and has to exist for Core before 2021.6.
    - `http_views.py`: Authenticated registration endpoints (`/api/passkey_fido2_auth/register/options`, `/api/passkey_fido2_auth/register/verify`, `/api/passkey_fido2_auth/credentials`) and unauthenticated login challenge endpoint (`/api/passkey_fido2_auth/login/options`).
    - `app_sign_in_views.py`: Endpoints for the Companion App and the browser that helps it (`/api/passkey_fido2_auth/app_sign_in`, `/api/passkey_fido2_auth/open_chrome`).
+   - `visitor_network.py`: Tells whether the app and the browser share a network. It does not need Core's web server, so the unit tests can load it alone.
    - `frontend/passkey-companion-app.js`: Leads from the app to the browser and back. The app needs tricks for that; the comments explain them.
    - `frontend/passkey-auth-login.js`: The WebAuthn ceremonies, shared by all pages.
    - `frontend/passkey-manager-panel.js`: The **Passkeys** panel in the sidebar: add, rename, and remove passkeys.

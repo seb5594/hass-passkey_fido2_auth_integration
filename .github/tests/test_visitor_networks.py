@@ -6,12 +6,12 @@ from typing import Any
 
 import pytest
 
-from custom_components.passkey_fido2_auth.app_sign_in_views import (
+from custom_components.passkey_fido2_auth.application.app_sign_ins import ANY_NETWORK
+from custom_components.passkey_fido2_auth.domain import PasskeyDomainError
+from custom_components.passkey_fido2_auth.visitor_network import (
     network_for_answer,
     network_of,
 )
-from custom_components.passkey_fido2_auth.application.app_sign_ins import ANY_NETWORK
-from custom_components.passkey_fido2_auth.domain import PasskeyDomainError
 
 HOME = "203.0.113.7"
 HOME_WIFI = "192.168.1.20"
