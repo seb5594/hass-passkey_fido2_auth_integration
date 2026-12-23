@@ -50,6 +50,7 @@ const STYLE = `
   .secondary { color:var(--primary-text-color); background:var(--secondary-background-color,var(--card-background-color,#333)); }
   .danger { color:var(--text-primary-color,#fff); background:var(--error-color,#db4437); }
   .status { margin-top:16px; padding:12px 14px; border-radius:8px; line-height:1.45; }
+  .status + button { margin-top:16px; }
   .status.info { background:var(--secondary-background-color,#333); }
   .status.success { background:rgba(67,160,71,.18); }
   .status.warning { background:rgba(255,166,0,.18); }
