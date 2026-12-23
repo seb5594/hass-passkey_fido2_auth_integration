@@ -20,7 +20,7 @@
 </p>
 <!-- header:end -->
 
-> **Stable release: `2026.12.23`**
+> **Stable release: `2026.12.23.1`**
 
 Passwordless Home Assistant sign-in with WebAuthn passkeys and FIDO2 security keys. The integration adds a native Home Assistant authentication provider and keeps the built-in username and password provider available as a fallback.
 
