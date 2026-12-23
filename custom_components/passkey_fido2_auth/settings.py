@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any, Mapping, NamedTuple
 
 from .const import (
     AUTHENTICATOR_MODE_ALL,
+    CONF_ALLOW_APP_SIGN_IN,
     CONF_ALLOWED_ORIGINS,
     CONF_AUTHENTICATOR_MODE,
     CONF_REQUIRE_USER_VERIFICATION,
@@ -27,6 +28,7 @@ class PasskeySettings(NamedTuple):
     allowed_origins: list[str]
     require_user_verification: bool
     authenticator_mode: str
+    allow_app_sign_in: bool
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> PasskeySettings:
@@ -39,6 +41,7 @@ class PasskeySettings(NamedTuple):
             authenticator_mode=str(
                 data.get(CONF_AUTHENTICATOR_MODE, AUTHENTICATOR_MODE_ALL)
             ),
+            allow_app_sign_in=bool(data.get(CONF_ALLOW_APP_SIGN_IN)),
         )
 
     @classmethod
@@ -54,4 +57,5 @@ class PasskeySettings(NamedTuple):
             CONF_ALLOWED_ORIGINS: ", ".join(self.allowed_origins),
             CONF_REQUIRE_USER_VERIFICATION: self.require_user_verification,
             CONF_AUTHENTICATOR_MODE: self.authenticator_mode,
+            CONF_ALLOW_APP_SIGN_IN: self.allow_app_sign_in,
         }

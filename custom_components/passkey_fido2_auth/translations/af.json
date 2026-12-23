@@ -9,10 +9,12 @@
           "rp_name": "Vertroue Party vertoon naam",
           "allowed_origins": "Toegelate oorsprong (kommageskeide HTTPS-oorsprong)",
           "require_user_verification": "Vereis PIN of biometrie (laat af vir net-raaksekuriteitsleutels)",
-          "authenticator_mode": "Ondersteunde passkey-tipes"
+          "authenticator_mode": "Ondersteunde passkey-tipes",
+          "allow_app_sign_in": "Laat die Companion-app via die blaaier met passleutels aanmeld"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Die app kan nie self passleutels gebruik nie. Met hierdie opsie maak die aanmeldbladsy jou blaaier oop, vra om die passleutel en keer terug na die app. Die app en die blaaier moet albei vanaf dieselfde netwerk by Home Assistant aanmeld. Iemand in daardie netwerk kan jou steeds 'n skakel stuur na 'n aanmelding wat hulle self begin het, so bevestig slegs aanmeldings wat jy begin het."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Vertroue Party vertoon naam",
           "allowed_origins": "Toegelate oorsprong (kommageskeide HTTPS-oorsprong)",
           "require_user_verification": "Vereis PIN of biometrie",
-          "authenticator_mode": "Ondersteunde passkey-tipes"
+          "authenticator_mode": "Ondersteunde passkey-tipes",
+          "allow_app_sign_in": "Laat die Companion-app via die blaaier met passleutels aanmeld"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Die app kan nie self passleutels gebruik nie. Met hierdie opsie maak die aanmeldbladsy jou blaaier oop, vra om die passleutel en keer terug na die app. Die app en die blaaier moet albei vanaf dieselfde netwerk by Home Assistant aanmeld. Iemand in daardie netwerk kan jou steeds 'n skakel stuur na 'n aanmelding wat hulle self begin het, so bevestig slegs aanmeldings wat jy begin het."
         }
       }
     },

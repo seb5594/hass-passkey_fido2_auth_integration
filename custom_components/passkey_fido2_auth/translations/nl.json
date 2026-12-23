@@ -9,10 +9,12 @@
           "rp_name": "Weergavenaam van de Relying Party",
           "allowed_origins": "Toegestane origins (HTTPS-origins, gescheiden door komma’s)",
           "require_user_verification": "Pincode of biometrie vereisen (uit laten voor sleutels die alleen aanraking vereisen)",
-          "authenticator_mode": "Ondersteunde passkeytypen"
+          "authenticator_mode": "Ondersteunde passkeytypen",
+          "allow_app_sign_in": "Laat de Companion-app via de browser inloggen met passkeys"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "De app kan zelf geen passkeys gebruiken. Als je deze optie inschakelt, opent de inlogpagina van de app je browser, die om de passkey vraagt en vervolgens terugkeert naar de app. De app en de browser moeten vanuit hetzelfde netwerk verbinding maken met Home Assistant. Iemand binnen dat netwerk zou je nog steeds een link kunnen sturen naar een inlogprocedure die hij of zij zelf heeft gestart, dus bevestig alleen inlogpogingen die je zelf hebt gestart."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Weergavenaam van de Relying Party",
           "allowed_origins": "Toegestane origins (HTTPS-origins, gescheiden door komma’s)",
           "require_user_verification": "Pincode of biometrie vereisen",
-          "authenticator_mode": "Ondersteunde passkeytypen"
+          "authenticator_mode": "Ondersteunde passkeytypen",
+          "allow_app_sign_in": "Laat de Companion-app via de browser inloggen met passkeys"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "De app kan zelf geen passkeys gebruiken. Als je deze optie inschakelt, opent de inlogpagina van de app je browser, die om de passkey vraagt en vervolgens terugkeert naar de app. De app en de browser moeten vanuit hetzelfde netwerk verbinding maken met Home Assistant. Iemand binnen dat netwerk zou je nog steeds een link kunnen sturen naar een inlogprocedure die hij of zij zelf heeft gestart, dus bevestig alleen inlogpogingen die je zelf hebt gestart."
         }
       }
     },

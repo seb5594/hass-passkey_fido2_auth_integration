@@ -1,9 +1,10 @@
 /* Panel to add, rename, and remove passkeys. */
 import "./passkey-messages.js";
 import "./passkey-auth-login.js";
+import "./passkey-companion-app.js";
 
 const ASSETS_URL = new URL(".", import.meta.url).href.replace(/\/$/, "");
-const { haPasskeyAuth: auth, haPasskeyMessages: messages } = window;
+const { haPasskeyApp: app, haPasskeyAuth: auth, haPasskeyMessages: messages } = window;
 
 const MAX_LABEL_LENGTH = 80;
 
@@ -287,6 +288,8 @@ class PasskeyManagerPanel extends HTMLElement {
     const { action, id } = button.dataset;
     if (action === "refresh") {
       this._loadCredentials();
+    } else if (action === "open-browser") {
+      app.openPanelInBrowser();
     } else if (action === "confirm-remove") {
       const credential = this._findCredential(id);
       if (credential) this._runExclusively(() => this._removePasskey(credential));
@@ -333,7 +336,9 @@ class PasskeyManagerPanel extends HTMLElement {
     const supported = auth.isSupported("create");
     const disabled = this._busy || !supported ? "disabled" : "";
     // Only the Companion App has restrictions that depend on the device.
-    const embedded = window.externalApp || window.webkit?.messageHandlers?.getExternalAuth;
+    const embedded =
+      window.externalApp || window.externalAppV2 || window.webkit?.messageHandlers?.getExternalAuth;
+    const needsBrowser = embedded && !supported && window.isSecureContext;
 
     this._render(
       "#register",
@@ -369,6 +374,10 @@ class PasskeyManagerPanel extends HTMLElement {
             ? this._registerStatus
             : { kind: "error", key: window.isSecureContext ? "unsupported" : "secure_context" },
         )}
+        ${needsBrowser &&
+        html`<button class="primary" type="button" data-action="open-browser">
+          ${t.app_open_browser}
+        </button>`}
         ${embedded && supported && html`<p class="hint">${t.webview_note}</p>`}`,
     );
   }

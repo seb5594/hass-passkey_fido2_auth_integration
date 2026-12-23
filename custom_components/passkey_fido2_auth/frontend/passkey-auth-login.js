@@ -124,6 +124,16 @@
 
   // --- OAuth parameters of the sign-in page ----------------------------------------------
 
+  /** The Companion App waits for an address of its own instead of a web page. */
+  function isCompanionApp({ redirectUri }) {
+    return /^homeassistant[a-z-]*:/i.test(redirectUri);
+  }
+
+  /** Whether passkeys work here, or in the browser that the app can open. */
+  function canSignIn() {
+    return isSupported("get") || isCompanionApp(getPageContext());
+  }
+
   function getAuthorizationContext(search, origin) {
     const params = new URLSearchParams(search);
     const defaultClientId = `${origin}/`;
@@ -162,7 +172,8 @@
     if (context.responseType && context.responseType !== "code") {
       throw new Error("unsupported_response_type");
     }
-    if (!context.state) throw new Error("oauth_state_missing");
+    // A state protects web pages. The app catches the answer itself and sends none.
+    if (!context.state && !isCompanionApp(context)) throw new Error("oauth_state_missing");
 
     // Older Core releases refuse a response_type here. The authorization code is the
     // default anyway, so the field is checked above and then left out.
@@ -227,6 +238,14 @@
     };
   }
 
+  function readLoginOptions(data) {
+    return {
+      challengeId: data.challenge_id,
+      publicKey: data.publicKey,
+      usernameLookup: data.username_lookup === true,
+    };
+  }
+
   function isFresh(entry, key) {
     return entry?.key === key && Date.now() - entry.createdAt < LOGIN_OPTIONS_MAX_AGE_MS;
   }
@@ -240,11 +259,7 @@
 
     const promise = requestJson(`${API_BASE}/login/options`, { body })
       .then((data) => {
-        const value = {
-          challengeId: data.challenge_id,
-          publicKey: data.publicKey,
-          usernameLookup: data.username_lookup === true,
-        };
+        const value = readLoginOptions(data);
         cachedLoginOptions = { key, value, createdAt: Date.now() };
         return value;
       })
@@ -285,6 +300,9 @@
 
   /** Let the user pick a passkey and return the signed answer for the server. */
   async function triggerPasskeyLogin(onStatus = noStatus, scope = {}, signal = undefined) {
+    if (!isSupported("get")) {
+      return window.haPasskeyApp.askBrowser(onStatus, loginOptionsBody(scope), signal);
+    }
     // Browsers only open their prompt while a click is fresh. Preloaded options avoid
     // waiting for the network in between.
     const options =
@@ -318,7 +336,7 @@
   /** Sign in with a passkey and return the address that finishes the login. */
   async function signIn(onStatus = noStatus, scope = {}) {
     onStatus("login_starting");
-    if (!isSupported("get")) throw new Error("login_unsupported");
+    if (!canSignIn()) throw new Error("login_unsupported");
 
     const context = getPageContext();
     const prompt = typeof AbortController === "function" ? new AbortController() : null;
@@ -355,7 +373,7 @@
 
   /** Answer the second step of a password login and return Core's next step. */
   async function confirmLogin(flowId, clientId, onStatus = noStatus) {
-    if (!isSupported("get")) throw new Error("login_unsupported");
+    if (!canSignIn()) throw new Error("login_unsupported");
     // Naming the flow lets older keys answer that do not store passkeys.
     const answer = await triggerPasskeyLogin(onStatus, { flowId });
     onStatus("login_submitting");
@@ -424,9 +442,11 @@
     isSupported,
     loadPasskeyLoginOptions,
     preloadPasskeyLoginOptions,
+    readLoginOptions,
     registerNewPasskey,
     registerPasskey,
     requestAsUser,
+    requestJson,
     signIn,
     takePreloadedPasskeyLoginOptions,
     triggerPasskeyLogin,

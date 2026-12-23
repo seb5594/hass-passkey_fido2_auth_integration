@@ -9,10 +9,12 @@
           "rp_name": "Visningsnamn för den förtroende parten",
           "allowed_origins": "Tillåtna ursprung (kommaseparerade HTTPS-ursprung)",
           "require_user_verification": "Kräv PIN eller biometri (slut av för beröringsnycklar)",
-          "authenticator_mode": "Typer av passkeys som stöds"
+          "authenticator_mode": "Typer av passkeys som stöds",
+          "allow_app_sign_in": "Låt Companion-appen logga in med passnycklar via webbläsaren"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Appen kan inte använda passnycklar på egen hand. Med det här alternativet öppnar appens inloggningssida din webbläsare, som ber om passnyckeln och sedan återgår till appen. Appen och webbläsaren måste ansluta till Home Assistant från samma nätverk. Någon i det nätverket kan fortfarande skicka dig en länk till en inloggning som de själva har påbörjat, så bekräfta endast inloggningar som du själv har påbörjat."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Visningsnamn för den förtroende parten",
           "allowed_origins": "Tillåtna ursprung (kommaseparerade HTTPS-ursprung)",
           "require_user_verification": "Kräv PIN eller biometri",
-          "authenticator_mode": "Typer av passkeys som stöds"
+          "authenticator_mode": "Typer av passkeys som stöds",
+          "allow_app_sign_in": "Låt Companion-appen logga in med passnycklar via webbläsaren"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Appen kan inte använda passnycklar på egen hand. Med det här alternativet öppnar appens inloggningssida din webbläsare, som ber om passnyckeln och sedan återgår till appen. Appen och webbläsaren måste ansluta till Home Assistant från samma nätverk. Någon i det nätverket kan fortfarande skicka dig en länk till en inloggning som de själva har påbörjat, så bekräfta endast inloggningar som du själv har påbörjat."
         }
       }
     },

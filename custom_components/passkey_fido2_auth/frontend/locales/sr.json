@@ -57,5 +57,16 @@
   "login_error": "Пријава помоћу лозинке није могла да се заврши. Покушајте поново или користите своју лозинку.",
   "login_no_credentials": "Још увек није регистрован ниједан приступни кључ. Прво се пријавите са својом лозинком и додајте је са панела Пасскеис.",
   "login_unsupported": "Овај прегледач не подржава пријављивање помоћу лозинке. Испробајте тренутни претраживач преко HTTPS.",
-  "login_pkce_required": "Bezbedno prijavljivanje pomoću pristupnog ključa sa standardne stranice zahteva Home Assistant Core 2026.10 ili noviji. Ažurirajte Core ili direktno otvorite /auth/passkey_fido2_auth."
+  "login_pkce_required": "Bezbedno prijavljivanje pomoću pristupnog ključa sa standardne stranice zahteva Home Assistant Core 2026.10 ili noviji. Ažurirajte Core ili direktno otvorite /auth/passkey_fido2_auth.",
+  "app_waiting": "Наставите у свом прегледачу. Ова страница се сама наставља када се вратите.",
+  "app_open_browser": "Отвори прегледач",
+  "app_cancel": "Откажи",
+  "app_title": "Пријавите се у апликацију",
+  "app_intro": "Наставите само ако сте управо ви сами покренули овај приступ на овом уређају у апликацији Home Assistant. Онај ко га покрене добија приступ вашем налогу.",
+  "app_done": "Готово. Сада можете да се вратите у апликацију.",
+  "app_return": "Повратак у апликацију",
+  "app_sign_in_expired": "Ова сесија је истекла или је већ коришћена. Вратите се у апликацију и почните испочетка.",
+  "app_other_network": "Апликација и овај прегледач користе различите везе. Искључите VPN и iCloud Private Relay или их повежите на исту мрежу. Затим поново покрените апликацију.",
+  "app_network_unknown": "Home Assistant не може да види адресу вашег уређаја. Администратор мора да подеси реверзни прокси тако да преноси адресе посетилаца.",
+  "app_sign_in_disabled": "Апликација сама по себи не може да користи паскји. Администратор може да јој омогући коришћење прегледача у опцијама интеграције паскји. До тада се, молимо вас, пријавите својом лозинком."
 }

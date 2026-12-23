@@ -23,7 +23,12 @@ async function loadPage(answers = {}) {
     server: createServer(answers),
     elements: Object.values(elements),
   });
-  page.run("passkey-messages.js", "passkey-auth-login.js", "passkey-login-page.js");
+  page.run(
+    "passkey-messages.js",
+    "passkey-auth-login.js",
+    "passkey-companion-app.js",
+    "passkey-login-page.js",
+  );
   await settle();
   return { ...page, ...elements };
 }

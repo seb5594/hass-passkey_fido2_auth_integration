@@ -9,10 +9,12 @@
           "rp_name": "Vist navn på den afhængige part",
           "allowed_origins": "Tilladte oprindelser (kommaseparerede HTTPS-oprindelser)",
           "require_user_verification": "Kræv PIN eller biometri (udlad for berøringsnøgler)",
-          "authenticator_mode": "Understøttede adgangsnøgler"
+          "authenticator_mode": "Understøttede adgangsnøgler",
+          "allow_app_sign_in": "Lad Companion-appen logge ind med adgangsnøgler via browseren"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Appen kan ikke bruge adgangsnøgler på egen hånd. Med denne indstilling åbner appens loginside din browser, som beder om adgangsnøglen og vender tilbage til appen. Appen og browseren skal have forbindelse til Home Assistant fra det samme netværk. En person på det pågældende netværk kan stadig sende dig et link til en login-proces, som vedkommende selv har startet, så du bør kun bekræfte logins, som du selv har startet."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Vist navn på den afhængige part",
           "allowed_origins": "Tilladte oprindelser (kommaseparerede HTTPS-oprindelser)",
           "require_user_verification": "Kræv PIN eller biometri",
-          "authenticator_mode": "Understøttede adgangsnøgler"
+          "authenticator_mode": "Understøttede adgangsnøgler",
+          "allow_app_sign_in": "Lad Companion-appen logge ind med adgangsnøgler via browseren"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Appen kan ikke bruge adgangsnøgler på egen hånd. Med denne indstilling åbner appens loginside din browser, som beder om adgangsnøglen og vender tilbage til appen. Appen og browseren skal have forbindelse til Home Assistant fra det samme netværk. En person på det pågældende netværk kan stadig sende dig et link til en login-proces, som vedkommende selv har startet, så du bør kun bekræfte logins, som du selv har startet."
         }
       }
     },

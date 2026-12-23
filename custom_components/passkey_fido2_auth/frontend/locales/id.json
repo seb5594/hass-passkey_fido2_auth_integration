@@ -57,5 +57,16 @@
   "login_error": "Proses masuk dengan kunci sandi tidak dapat diselesaikan. Coba lagi atau gunakan kata sandi Anda.",
   "login_no_credentials": "Belum ada kunci sandi yang didaftarkan. Masuk dengan kata sandi Anda terlebih dahulu dan tambahkan kata sandi dari panel Kunci Sandi.",
   "login_unsupported": "Browser ini tidak mendukung proses masuk dengan kunci sandi di sini. Coba browser saat ini melalui HTTPS.",
-  "login_pkce_required": "Login passkey yang aman dari halaman login standar memerlukan Home Assistant Core 2026.10 atau yang lebih baru. Perbarui Core atau buka /auth/passkey_fido2_auth secara langsung."
+  "login_pkce_required": "Login passkey yang aman dari halaman login standar memerlukan Home Assistant Core 2026.10 atau yang lebih baru. Perbarui Core atau buka /auth/passkey_fido2_auth secara langsung.",
+  "app_waiting": "Lanjutkan di peramban Anda. Halaman ini akan terus dimuat secara otomatis saat Anda kembali.",
+  "app_open_browser": "Buka peramban",
+  "app_cancel": "Batal",
+  "app_title": "Masuk ke aplikasi",
+  "app_intro": "Lanjutkan hanya jika Anda sendiri yang baru saja memulai proses masuk ini, melalui aplikasi Home Assistant di perangkat ini. Siapa pun yang memulainya akan mendapatkan akses ke akun Anda.",
+  "app_done": "Selesai. Anda bisa kembali ke aplikasi sekarang.",
+  "app_return": "Kembali ke aplikasi",
+  "app_sign_in_expired": "Akses masuk ini telah kedaluwarsa atau sudah pernah digunakan. Kembali ke aplikasi dan coba lagi.",
+  "app_other_network": "Aplikasi dan peramban ini menggunakan koneksi yang berbeda. Matikan VPN dan iCloud Private Relay, atau sambungkan keduanya ke jaringan yang sama. Kemudian, coba lagi di aplikasi.",
+  "app_network_unknown": "Home Assistant tidak dapat mendeteksi alamat perangkat Anda. Seorang administrator harus mengonfigurasi proxy terbalik agar dapat meneruskan alamat para pengunjung.",
+  "app_sign_in_disabled": "Aplikasi ini tidak dapat menggunakan passkey secara mandiri. Seorang administrator dapat mengizinkannya menggunakan browser melalui pengaturan integrasi passkey. Sampai saat itu, silakan masuk menggunakan kata sandi Anda."
 }

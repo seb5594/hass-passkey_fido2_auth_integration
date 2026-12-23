@@ -57,5 +57,16 @@
   "login_error": "Nid oedd modd cwblhau'r broses o fewngofnodi i'r tocyn. Ceisiwch eto neu defnyddiwch eich cyfrinair.",
   "login_no_credentials": "Nid oes unrhyw allweddi wedi'u cofrestru eto. Mewngofnodwch gyda'ch cyfrinair yn gyntaf ac ychwanegwch un o'r panel Passkeys.",
   "login_unsupported": "Nid yw'r porwr hwn yn cefnogi mewngofnodi â chyfrinair yma. Rhowch gynnig ar borwr cyfredol dros HTTPS.",
-  "login_pkce_required": "Mae mewngofnodi'n ddiogel â passkey o'r dudalen fewngofnodi safonol yn gofyn am Home Assistant Core 2026.10 neu'n fwy diweddar. Diweddarwch Core neu agorwch /auth/passkey_fido2_auth yn uniongyrchol."
+  "login_pkce_required": "Mae mewngofnodi'n ddiogel â passkey o'r dudalen fewngofnodi safonol yn gofyn am Home Assistant Core 2026.10 neu'n fwy diweddar. Diweddarwch Core neu agorwch /auth/passkey_fido2_auth yn uniongyrchol.",
+  "app_waiting": "Parhewch yn eich porwr. Bydd y dudalen hon yn parhau ar ei phen ei hun pan ddewch yn ôl.",
+  "app_open_browser": "Agor y porwr",
+  "app_cancel": "Canslo",
+  "app_title": "Mewngofnodwch i'r ap",
+  "app_intro": "Dim ond parhewch os ydych chi newydd ddechrau'r broses fewngofnodi hon eich hun yn ap Home Assistant ar y ddyfais hon. Bydd y sawl a ddechreuodd y broses yn cael mynediad i'ch cyfrif.",
+  "app_done": "Gwnaed. Gallwch fynd yn ôl i'r ap nawr.",
+  "app_return": "Yn ôl i'r ap",
+  "app_sign_in_expired": "Mae'r sesiwn mewngofnodi hon wedi dod i ben neu roedd yn cael ei defnyddio eisoes. Ewch yn ôl i'r ap a dechreuwch eto.",
+  "app_other_network": "Mae'r ap a'r porwr hwn yn defnyddio cysylltiadau gwahanol. Diffoddwch VPN ac iCloud Private Relay, neu gysylltwch y ddau i'r un rhwydwaith. Yna, dechreuwch eto yn yr ap.",
+  "app_network_unknown": "Ni all Home Assistant weld cyfeiriad eich dyfais. Rhaid i weinyddwr sefydlu'r dirprwywr gwrthdro fel ei fod yn pasio ymlaen gyfeiriadau ymwelwyr.",
+  "app_sign_in_disabled": "Ni all yr ap ddefnyddio allweddi pas ar ei ben ei hun. Gall gweinyddwr ganiatáu iddo ddefnyddio'r porwr yn opsiynau'r integreiddiad allwedd pas. Tan hynny, mewngofnodwch gyda'ch cyfrinair."
 }

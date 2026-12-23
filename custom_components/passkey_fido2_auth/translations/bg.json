@@ -9,10 +9,12 @@
           "rp_name": "Екранно име на разчитащата се страна",
           "allowed_origins": "Позволени източници (разделени със запетая HTTPS източници)",
           "require_user_verification": "Изискване на PIN или биометрия (оставете изключено за ключове за сигурност само с докосване)",
-          "authenticator_mode": "Поддържани видове ключове за достъп"
+          "authenticator_mode": "Поддържани видове ключове за достъп",
+          "allow_app_sign_in": "Позволете на приложението Companion да влезе в системата с ключове за достъп чрез браузъра"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Приложението не може да използва ключове за достъп самостоятелно. При избор на тази опция страницата за вход на приложението отваря браузъра ви, който ви пита за ключа за достъп и след това се връща към приложението. Приложението и браузърът трябва да се свързват с Home Assistant от една и съща мрежа. Въпреки това някой от тази мрежа би могъл да ви изпрати линк към вход, който сам е започнал, затова потвърждавайте само входове, които сте започнали сами."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Екранно име на разчитащата се страна",
           "allowed_origins": "Позволени източници (разделени със запетая HTTPS източници)",
           "require_user_verification": "Изисквайте PIN или биометрични данни",
-          "authenticator_mode": "Поддържани видове ключове за достъп"
+          "authenticator_mode": "Поддържани видове ключове за достъп",
+          "allow_app_sign_in": "Позволете на приложението Companion да влезе в системата с ключове за достъп чрез браузъра"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Приложението не може да използва ключове за достъп самостоятелно. При избор на тази опция страницата за вход на приложението отваря браузъра ви, който ви пита за ключа за достъп и след това се връща към приложението. Приложението и браузърът трябва да се свързват с Home Assistant от една и съща мрежа. Въпреки това някой от тази мрежа би могъл да ви изпрати линк към вход, който сам е започнал, затова потвърждавайте само входове, които сте започнали сами."
         }
       }
     },

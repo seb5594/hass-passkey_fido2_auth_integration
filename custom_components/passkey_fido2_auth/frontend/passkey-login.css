@@ -81,7 +81,9 @@ h1 {
   font: inherit;
 }
 
-button {
+button,
+.button {
+  box-sizing: border-box;
   width: 100%;
   min-height: 52px;
   margin-top: 20px;
@@ -94,6 +96,12 @@ button {
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
 }
 
 button:focus-visible,

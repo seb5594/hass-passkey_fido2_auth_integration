@@ -9,10 +9,12 @@
           "rp_name": "Anzeigename der vertrauenden Partei",
           "allowed_origins": "Zulässige Ursprünge (durch Kommas getrennte HTTPS-Ursprünge)",
           "require_user_verification": "Erfordern PIN oder Biometrie (lassen Sie diese Option für Sicherheitsschlüssel mit Berührungsfunktion weg)",
-          "authenticator_mode": "Unterstützti Passkey-Typä"
+          "authenticator_mode": "Unterstützti Passkey-Typä",
+          "allow_app_sign_in": "Companion-App über den Browser mit Passkeys anmelden lassen"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Die App kann Passkeys nicht eigenständig verwenden. Mit dieser Option öffnet die Anmeldeseite der App deinen Browser, der nach dem Passkey fragt und anschliessend zur App zurückkehrt. App und Browser müssen Home Assistant über dasselbe Netzwerk erreichen. Jemand aus diesem Netzwerk könnte dir trotzdem einen Link zu einer selbst gestarteten Anmeldung schicken. Bestätige daher nur Anmeldungen, die du selbst gestartet hast."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Anzeigename der vertrauenden Partei",
           "allowed_origins": "Zulässige Ursprünge (durch Kommas getrennte HTTPS-Ursprünge)",
           "require_user_verification": "Erfordern PIN oder Biometrie",
-          "authenticator_mode": "Unterstützti Passkey-Typä"
+          "authenticator_mode": "Unterstützti Passkey-Typä",
+          "allow_app_sign_in": "Companion-App über den Browser mit Passkeys anmelden lassen"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Die App kann Passkeys nicht eigenständig verwenden. Mit dieser Option öffnet die Anmeldeseite der App deinen Browser, der nach dem Passkey fragt und anschliessend zur App zurückkehrt. App und Browser müssen Home Assistant über dasselbe Netzwerk erreichen. Jemand aus diesem Netzwerk könnte dir trotzdem einen Link zu einer selbst gestarteten Anmeldung schicken. Bestätige daher nur Anmeldungen, die du selbst gestartet hast."
         }
       }
     },

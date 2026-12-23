@@ -9,10 +9,12 @@
           "rp_name": "Luotettavan osapuolen näyttönimi",
           "allowed_origins": "Sallitut alkuperät (pilkuilla erotetut HTTPS-alkuperät)",
           "require_user_verification": "Vaadi PIN tai biometriset tiedot (jätä pois vain kosketussuojausavaimista varten)",
-          "authenticator_mode": "Tuetut pääsyavaintyypit"
+          "authenticator_mode": "Tuetut pääsyavaintyypit",
+          "allow_app_sign_in": "Anna Companion-sovelluksen kirjautua sisään pääsyavaimilla selaimen kautta"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Sovellus ei voi käyttää pääsyavaimia itsenäisesti. Tämän asetuksen avulla sovelluksen kirjautumissivu avaa selaimesi, joka pyytää pääsyavainta ja palaa sitten sovellukseen. Sovelluksen ja selaimen on oltava yhteydessä Home Assistant -palveluun samasta verkosta. Joku kyseisessä verkossa voi silti lähettää sinulle linkin itse aloittamaansa kirjautumiseen, joten vahvista vain ne kirjautumiset, jotka olet itse aloittanut."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Luotettavan osapuolen näyttönimi",
           "allowed_origins": "Sallitut alkuperät (pilkuilla erotetut HTTPS-alkuperät)",
           "require_user_verification": "Vaadi PIN tai biometriset tiedot",
-          "authenticator_mode": "Tuetut pääsyavaintyypit"
+          "authenticator_mode": "Tuetut pääsyavaintyypit",
+          "allow_app_sign_in": "Anna Companion-sovelluksen kirjautua sisään pääsyavaimilla selaimen kautta"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Sovellus ei voi käyttää pääsyavaimia itsenäisesti. Tämän asetuksen avulla sovelluksen kirjautumissivu avaa selaimesi, joka pyytää pääsyavainta ja palaa sitten sovellukseen. Sovelluksen ja selaimen on oltava yhteydessä Home Assistant -palveluun samasta verkosta. Joku kyseisessä verkossa voi silti lähettää sinulle linkin itse aloittamaansa kirjautumiseen, joten vahvista vain ne kirjautumiset, jotka olet itse aloittanut."
         }
       }
     },

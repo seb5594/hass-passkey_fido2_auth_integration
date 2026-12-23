@@ -57,5 +57,16 @@
   "login_error": "Passkey Umeldung konnt net ofgeschloss ginn. Probéiert nach eng Kéier oder benotzt Äert Passwuert.",
   "login_no_credentials": "Kee Passwuert sinn nach registréiert. Mellt Iech als éischt mat Ärem Passwuert un a füügt een aus dem Passkey Panel.",
   "login_unsupported": "Dëse Browser ënnerstëtzt net Passkey Umeldung hei. Probéiert en aktuellen Browser iwwer HTTPS.",
-  "login_pkce_required": "Fir eng sécher Passkey-Umeldung iwwer déi normal Umeldungssäit ass Home Assistant Core 2026.10 oder méi nei néideg. Aktualiséiert Core oder maacht /auth/passkey_fido2_auth direkt op."
+  "login_pkce_required": "Fir eng sécher Passkey-Umeldung iwwer déi normal Umeldungssäit ass Home Assistant Core 2026.10 oder méi nei néideg. Aktualiséiert Core oder maacht /auth/passkey_fido2_auth direkt op.",
+  "app_waiting": "Féiert weider an Ärem Browser. Dës Säit geet automatesch weider, wann Dir zréckkënnt.",
+  "app_open_browser": "Maacht de Browser op",
+  "app_cancel": "Ofsoen",
+  "app_title": "Mellt Iech an der App un",
+  "app_intro": "Gitt weider nëmmen, wann Dir selwer grad an der Home Assistant-App op dësem Apparat dës Umeldung ugefaang hutt. Wien et ugefaang huet, kritt Zougang zu Ärem Kont.",
+  "app_done": "Fäerdeg. Du kanns elo zréck an d'App goen.",
+  "app_return": "Zréck an d'App",
+  "app_sign_in_expired": "Dës Umeldung ass ofgelaf oder schonn benotzt ginn. Gitt zréck an d'App a fänkt nees un.",
+  "app_other_network": "D'App an dëse Browser benotzen verschidde Verbindungen. Schalt VPN an iCloud Private Relay aus oder verbënn se béid mam selwechte Netzwierk. Dann start d'App nees.",
+  "app_network_unknown": "Home Assistant kann d'Adress vun Ärem Apparat net gesinn. En Administrator muss de Reverse-Proxy astellen, sou datt en d'Adressen vun de Visiteuren weidergëtt.",
+  "app_sign_in_disabled": "D'App kann Passkeys net eleng benotzen. En Administrator kann et an de Optiounen vun der Passkey-Integratioun erlaben, de Browser ze benotzen. Bis dohinner, mellt Iech w.e.g. mat Ärem Passwuert un."
 }

@@ -57,5 +57,16 @@
   "login_error": "Passkey-oanmelding koe net foltôge wurde. Besykje it nochris of brûk jo wachtwurd.",
   "login_no_credentials": "Der binne noch gjin wachtwurden registrearre. Meld jo earst oan mei jo wachtwurd en foegje ien ta fan it paniel Passkeys.",
   "login_unsupported": "Dizze browser stipet hjir gjin oanmelding mei wachtwurd. Besykje in aktuele browser oer HTTPS.",
-  "login_pkce_required": "Feilige passkey-oanmelding fan de standert oanmeldside fereasket Home Assistant Core 2026.10 of nijer. Wurkje Core by of iepenje /auth/passkey_fido2_auth direkt."
+  "login_pkce_required": "Feilige passkey-oanmelding fan de standert oanmeldside fereasket Home Assistant Core 2026.10 of nijer. Wurkje Core by of iepenje /auth/passkey_fido2_auth direkt.",
+  "app_waiting": "Ga verder in je browser. Deze pagina gaat vanzelf verder wanneer je terugkomt.",
+  "app_open_browser": "Open de browser",
+  "app_cancel": "Annuleren",
+  "app_title": "Log in op de app",
+  "app_intro": "Ga alleen verder als je dit inlogproces zelf zojuist hebt gestart in de Home Assistant-app op dit apparaat. Degene die het heeft gestart, krijgt toegang tot je account.",
+  "app_done": "Klaar. Je kunt nu teruggaan naar de app.",
+  "app_return": "Terug naar de app",
+  "app_sign_in_expired": "Deze aanmelding is verlopen of is al gebruikt. Ga terug naar de app en begin opnieuw.",
+  "app_other_network": "De app en deze browser maken gebruik van verschillende verbindingen. Schakel VPN en iCloud Private Relay uit, of verbind beide met hetzelfde netwerk. Start de app vervolgens opnieuw op.",
+  "app_network_unknown": "Home Assistant kan het adres van je apparaat niet zien. Een beheerder moet de reverse proxy zo instellen dat deze de adressen van bezoekers doorgeeft.",
+  "app_sign_in_disabled": "De app kan zelf geen passkeys gebruiken. Een beheerder kan in de instellingen voor de passkey-integratie toestaan dat de app de browser gebruikt. Log tot die tijd in met je wachtwoord."
 }

@@ -57,5 +57,16 @@
   "login_error": "Geçiş anahtarıyla oturum açma işlemi tamamlanamadı. Tekrar deneyin veya şifrenizi kullanın.",
   "login_no_credentials": "Henüz kayıtlı bir şifre anahtarı yok. Önce şifrenizle oturum açın ve Şifre Anahtarları panelinden bir şifre ekleyin.",
   "login_unsupported": "Bu tarayıcı burada şifreyle oturum açmayı desteklemiyor. HTTPS üzerinden güncel bir tarayıcı deneyin.",
-  "login_pkce_required": "Standart giriş sayfasından güvenli passkey ile oturum açmak için Home Assistant Core 2026.10 veya üzeri gerekir. Core'u güncelleyin ya da /auth/passkey_fido2_auth adresini doğrudan açın."
+  "login_pkce_required": "Standart giriş sayfasından güvenli passkey ile oturum açmak için Home Assistant Core 2026.10 veya üzeri gerekir. Core'u güncelleyin ya da /auth/passkey_fido2_auth adresini doğrudan açın.",
+  "app_waiting": "Tarayıcınızda devam edin. Geri döndüğünüzde bu sayfa kendiliğinden devam eder.",
+  "app_open_browser": "Tarayıcıyı açın",
+  "app_cancel": "İptal et",
+  "app_title": "Uygulamaya giriş yapın",
+  "app_intro": "Yalnızca bu cihazdaki Home Assistant uygulamasında bu oturum açma işlemini kendiniz başlattıysanız devam edin. Bu işlemi başlatan kişi, hesabınıza erişim hakkına sahip olur.",
+  "app_done": "Tamam. Artık uygulamaya geri dönebilirsiniz.",
+  "app_return": "Uygulamaya geri dön",
+  "app_sign_in_expired": "Bu oturum açma bilgisinin süresi doldu veya daha önce kullanıldı. Uygulamaya geri dönün ve yeniden başlayın.",
+  "app_other_network": "Uygulama ve bu tarayıcı farklı bağlantılar kullanıyor. VPN ve iCloud Özel Aktarım özelliğini kapatın ya da her ikisini de aynı ağa bağlayın. Ardından uygulamada yeniden başlatın.",
+  "app_network_unknown": "Home Assistant, cihazınızın adresini algılayamıyor. Bir yöneticinin, ziyaretçilerin adreslerini iletmesi için ters proxy’yi yapılandırması gerekiyor.",
+  "app_sign_in_disabled": "Uygulama, geçiş anahtarlarını kendi başına kullanamaz. Bir yönetici, geçiş anahtarı entegrasyonunun seçeneklerinden uygulamanın tarayıcıyı kullanmasına izin verebilir. O zamana kadar lütfen şifrenizle oturum açın."
 }

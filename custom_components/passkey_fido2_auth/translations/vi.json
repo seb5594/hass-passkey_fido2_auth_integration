@@ -9,10 +9,12 @@
           "rp_name": "Tên hiển thị của Đảng Dựa",
           "allowed_origins": "Nguồn gốc được phép (nguồn gốc HTTPS được phân tách bằng dấu phẩy)",
           "require_user_verification": "Yêu cầu PIN hoặc sinh trắc học (bỏ qua các phím bảo mật chỉ cảm ứng)",
-          "authenticator_mode": "Loại passkey được hỗ trợ"
+          "authenticator_mode": "Loại passkey được hỗ trợ",
+          "allow_app_sign_in": "Cho phép Ứng dụng đồng hành đăng nhập bằng mã khóa thông qua trình duyệt"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Ứng dụng không thể tự động sử dụng mã khóa. Khi chọn tùy chọn này, trang đăng nhập của ứng dụng sẽ mở trình duyệt của bạn; trình duyệt sẽ yêu cầu nhập mã khóa và sau đó quay lại ứng dụng. Ứng dụng và trình duyệt phải kết nối với Home Assistant từ cùng một mạng. Một người nào đó trong mạng đó vẫn có thể gửi cho bạn liên kết đến một phiên đăng nhập do chính họ khởi tạo, vì vậy hãy chỉ xác nhận các phiên đăng nhập do chính bạn khởi tạo."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Tên hiển thị của Đảng Dựa",
           "allowed_origins": "Nguồn gốc được phép (nguồn gốc HTTPS được phân tách bằng dấu phẩy)",
           "require_user_verification": "Yêu cầu PIN hoặc sinh trắc học",
-          "authenticator_mode": "Loại passkey được hỗ trợ"
+          "authenticator_mode": "Loại passkey được hỗ trợ",
+          "allow_app_sign_in": "Cho phép Ứng dụng đồng hành đăng nhập bằng mã khóa thông qua trình duyệt"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Ứng dụng không thể tự động sử dụng mã khóa. Khi chọn tùy chọn này, trang đăng nhập của ứng dụng sẽ mở trình duyệt của bạn; trình duyệt sẽ yêu cầu nhập mã khóa và sau đó quay lại ứng dụng. Ứng dụng và trình duyệt phải kết nối với Home Assistant từ cùng một mạng. Một người nào đó trong mạng đó vẫn có thể gửi cho bạn liên kết đến một phiên đăng nhập do chính họ khởi tạo, vì vậy hãy chỉ xác nhận các phiên đăng nhập do chính bạn khởi tạo."
         }
       }
     },

@@ -57,5 +57,16 @@
   "login_error": "Không thể hoàn tất đăng nhập bằng mật mã. Hãy thử lại hoặc sử dụng mật khẩu của bạn.",
   "login_no_credentials": "Chưa có mật mã nào được đăng ký. Trước tiên, hãy đăng nhập bằng mật khẩu của bạn và thêm mật khẩu từ bảng Mật mã.",
   "login_unsupported": "Trình duyệt này không hỗ trợ đăng nhập bằng mật mã tại đây. Hãy thử trình duyệt hiện tại trên HTTPS.",
-  "login_pkce_required": "Đăng nhập bằng passkey an toàn từ trang đăng nhập tiêu chuẩn yêu cầu Home Assistant Core 2026.10 trở lên. Hãy cập nhật Core hoặc mở trực tiếp /auth/passkey_fido2_auth."
+  "login_pkce_required": "Đăng nhập bằng passkey an toàn từ trang đăng nhập tiêu chuẩn yêu cầu Home Assistant Core 2026.10 trở lên. Hãy cập nhật Core hoặc mở trực tiếp /auth/passkey_fido2_auth.",
+  "app_waiting": "Tiếp tục trên trình duyệt của bạn. Trang này sẽ tự động tiếp tục hiển thị khi bạn quay lại.",
+  "app_open_browser": "Mở trình duyệt",
+  "app_cancel": "Hủy",
+  "app_title": "Đăng nhập vào ứng dụng",
+  "app_intro": "Chỉ tiếp tục nếu chính bạn vừa mới bắt đầu quá trình đăng nhập này trong ứng dụng Home Assistant trên thiết bị này. Người nào bắt đầu quá trình này sẽ có quyền truy cập vào tài khoản của bạn.",
+  "app_done": "Xong rồi. Bây giờ bạn có thể quay lại ứng dụng được rồi.",
+  "app_return": "Quay lại ứng dụng",
+  "app_sign_in_expired": "Thông tin đăng nhập này đã hết hạn hoặc đã được sử dụng. Vui lòng quay lại ứng dụng và bắt đầu lại.",
+  "app_other_network": "Ứng dụng và trình duyệt này sử dụng các kết nối khác nhau. Hãy tắt VPN và iCloud Private Relay hoặc kết nối cả hai vào cùng một mạng. Sau đó, hãy khởi động lại ứng dụng.",
+  "app_network_unknown": "Home Assistant không thể nhận diện được địa chỉ của thiết bị của bạn. Người quản trị cần phải thiết lập máy chủ proxy ngược để nó chuyển tiếp các địa chỉ của người truy cập.",
+  "app_sign_in_disabled": "Ứng dụng không thể tự động sử dụng các mã khóa. Quản trị viên có thể cho phép ứng dụng sử dụng trình duyệt trong phần cài đặt tích hợp mã khóa. Cho đến khi đó, vui lòng đăng nhập bằng mật khẩu của bạn."
 }

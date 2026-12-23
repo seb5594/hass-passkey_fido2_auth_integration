@@ -57,5 +57,16 @@
   "login_error": "Não foi possível concluir o login com chave de acesso. Tente novamente ou use sua senha.",
   "login_no_credentials": "Nenhuma senha foi registrada ainda. Faça login com sua senha primeiro e adicione uma no painel Chaves de acesso.",
   "login_unsupported": "Este navegador não suporta login com senha aqui. Experimente um navegador atual em HTTPS.",
-  "login_pkce_required": "O início de sessão seguro com passkey na página padrão requer o Home Assistant Core 2026.10 ou posterior. Atualize o Core ou abra /auth/passkey_fido2_auth diretamente."
+  "login_pkce_required": "O início de sessão seguro com passkey na página padrão requer o Home Assistant Core 2026.10 ou posterior. Atualize o Core ou abra /auth/passkey_fido2_auth diretamente.",
+  "app_waiting": "Continue no seu navegador. Esta página continua a carregar automaticamente quando regressar.",
+  "app_open_browser": "Abra o navegador",
+  "app_cancel": "Cancelar",
+  "app_title": "Inicie sessão na aplicação",
+  "app_intro": "Só deve continuar se tiver sido você mesmo a iniciar este processo de início de sessão, na aplicação Home Assistant neste dispositivo. Quem o tiver iniciado terá acesso à sua conta.",
+  "app_done": "Pronto. Já podes voltar à aplicação.",
+  "app_return": "Voltar à aplicação",
+  "app_sign_in_expired": "Este acesso expirou ou já foi utilizado. Volte à aplicação e comece de novo.",
+  "app_other_network": "A aplicação e este navegador utilizam ligações diferentes. Desative a VPN e o iCloud Private Relay ou ligue ambos à mesma rede. Em seguida, reinicie a aplicação.",
+  "app_network_unknown": "O Home Assistant não consegue detetar o endereço do seu dispositivo. Um administrador tem de configurar o proxy inverso para que este transmita os endereços dos visitantes.",
+  "app_sign_in_disabled": "A aplicação não consegue utilizar chaves de acesso por si própria. Um administrador pode autorizar a utilização do navegador nas opções de integração das chaves de acesso. Até lá, inicie sessão com a sua palavra-passe."
 }

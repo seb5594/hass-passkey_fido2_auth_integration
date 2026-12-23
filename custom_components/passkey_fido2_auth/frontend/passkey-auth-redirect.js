@@ -10,18 +10,14 @@
   const MFA_BUTTON_ID = "ha-passkey-mfa-action";
   const MFA_FEEDBACK_ID = "ha-passkey-mfa-feedback";
   const OVERLAY_ID = "ha-passkey-auth-overlay";
-  const ERROR_TEXTS = {
-    login_unsupported: "login_unsupported",
-    no_credentials_registered: "login_no_credentials",
-    oauth_pkce_unsupported: "login_pkce_required",
-  };
 
   const auth = window.haPasskeyAuth;
+  const messages = window.haPasskeyMessages;
   if (window.__haPasskeyAuthRedirectLoaded || !auth) return;
   if (!/\/auth\/authorize\/?$/.test(window.location.pathname)) return;
   window.__haPasskeyAuthRedirectLoaded = true;
 
-  let texts = window.haPasskeyMessages.ENGLISH;
+  let texts = messages.ENGLISH;
   let busy = false;
 
   // --- Progress and errors ----------------------------------------------------------------
@@ -74,7 +70,13 @@
       object-fit: contain;
     }
     #ha-passkey-auth-status { margin: 0; }
-    #ha-passkey-auth-close {
+    #ha-passkey-auth-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    #ha-passkey-auth-card button {
       min-height: 44px;
       padding: 9px 20px;
       border: 0;
@@ -110,32 +112,40 @@
     document.body.append(overlay);
   }
 
-  function showStatus(key) {
-    const status = document.getElementById("ha-passkey-auth-status");
-    if (status) {
-      status.textContent = texts[key];
-      return;
+  function createButton(key, onClick) {
+    const button = createElement("button", key, { textContent: texts[key] });
+    button.addEventListener("click", onClick);
+    return button;
+  }
+
+  /** Show the progress. `actions` name the text of a button and what it does. */
+  function showStatus(key, actions = {}) {
+    if (!document.getElementById("ha-passkey-auth-spinner")) {
+      const spinner = createElement("div", "spinner");
+      spinner.setAttribute("aria-hidden", "true");
+      showOverlay(
+        "status",
+        spinner,
+        createElement("img", "logo", { src: `${ASSETS_URL}/logo.png`, alt: "" }),
+        createElement("p", "status"),
+        createElement("div", "actions"),
+      );
     }
-    const spinner = createElement("div", "spinner");
-    spinner.setAttribute("aria-hidden", "true");
-    showOverlay(
-      "status",
-      spinner,
-      createElement("img", "logo", { src: `${ASSETS_URL}/logo.png`, alt: "" }),
-      createElement("p", "status", { textContent: texts[key] }),
-    );
+    document.getElementById("ha-passkey-auth-status").textContent = texts[key];
+    document
+      .getElementById("ha-passkey-auth-actions")
+      .replaceChildren(...Object.entries(actions).map((action) => createButton(...action)));
   }
 
   function showError(error) {
     closeOverlay();
     // Closing the browser prompt is a decision of the user, not a problem.
     if (["AbortError", "NotAllowedError"].includes(error?.name)) return;
-    const close = createElement("button", "close", { textContent: texts.login_back });
-    close.addEventListener("click", closeOverlay);
+    const close = createButton("login_back", closeOverlay);
     showOverlay(
       "alertdialog",
       createElement("p", "status", {
-        textContent: texts[ERROR_TEXTS[error?.message] || "login_error"],
+        textContent: texts[messages.LOGIN_ERRORS[error?.message] || "login_error"],
       }),
       close,
     );
@@ -299,7 +309,7 @@
 
   async function translatePage() {
     const languages = navigator.languages || [navigator.language];
-    ({ texts } = await window.haPasskeyMessages.load(languages, ASSETS_URL));
+    ({ texts } = await messages.load(languages, ASSETS_URL));
     updatePage();
   }
 

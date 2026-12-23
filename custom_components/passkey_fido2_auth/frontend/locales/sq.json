@@ -57,5 +57,16 @@
   "login_error": "Hyrja me fjalëkalim nuk mund të përfundonte. Provo sërish ose përdor fjalëkalimin tënd.",
   "login_no_credentials": "Nuk është regjistruar ende asnjë çelës kalimi. Hyni fillimisht me fjalëkalimin tuaj dhe shtoni një nga paneli Passkeys.",
   "login_unsupported": "Ky shfletues nuk e mbështet hyrjen me çelës kalimi këtu. Provoni një shfletues aktual mbi HTTPS.",
-  "login_pkce_required": "Hyrja e sigurt me çelës kalimi nga faqja standarde kërkon Home Assistant Core 2026.10 ose më të ri. Përditësoni Core ose hapni drejtpërdrejt /auth/passkey_fido2_auth."
+  "login_pkce_required": "Hyrja e sigurt me çelës kalimi nga faqja standarde kërkon Home Assistant Core 2026.10 ose më të ri. Përditësoni Core ose hapni drejtpërdrejt /auth/passkey_fido2_auth.",
+  "app_waiting": "Vazhdo në shfletuesin tënd. Kjo faqe vazhdon vetvetiu kur kthehesh.",
+  "app_open_browser": "Hape shfletuesin",
+  "app_cancel": "Anulo",
+  "app_title": "Hyni në aplikacion",
+  "app_intro": "Vazhdo vetëm nëse vetë e ke nisur këtë hyrje në aplikacionin Home Assistant në këtë pajisje. Kushdo që e ka nisur e merr aksesin në llogarinë tënde.",
+  "app_done": "Gati. Tani mund të kthehesh në aplikacion.",
+  "app_return": "Kthehu në aplikacion",
+  "app_sign_in_expired": "Kjo hyrje ka skaduar ose është përdorur tashmë. Kthehu te aplikacioni dhe fillo përsëri.",
+  "app_other_network": "Aplikacioni dhe ky shfletues përdorin lidhje të ndryshme. Çaktivizoni VPN-në dhe iCloud Private Relay ose lidheni të dyja në të njëjtin rrjet. Pastaj niseni përsëri aplikacionin.",
+  "app_network_unknown": "Home Assistant nuk mund të shohë adresën e pajisjes suaj. Një administrator duhet të konfigurojë proxy-n e kundërt në mënyrë që të përcjellë adresat e vizitorëve.",
+  "app_sign_in_disabled": "Aplikacioni nuk mund të përdorë passkeys vetë. Një administrator mund t'i lejojë atij të përdorë shfletuesin në opsionet e integrimit të passkey-ve. Deri atëherë, ju lutemi hyni me fjalëkalimin tuaj."
 }

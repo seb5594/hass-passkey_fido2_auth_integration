@@ -9,10 +9,12 @@
           "rp_name": "신뢰 당사자 표시 이름",
           "allowed_origins": "허용되는 출처(쉼표로 구분된 HTTPS 출처)",
           "require_user_verification": "PIN 또는 생체 인식 필요(터치 전용 보안 키의 경우 제외)",
-          "authenticator_mode": "지원되는 패스키 유형"
+          "authenticator_mode": "지원되는 패스키 유형",
+          "allow_app_sign_in": "브라우저를 통해 컴패니언 앱이 패스키로 로그인하도록 허용하기"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "이 앱은 자체적으로 패스키를 사용할 수 없습니다. 이 옵션을 선택하면 앱의 로그인 페이지가 브라우저를 열게 되며, 브라우저에서 패스키 입력을 요청한 후 앱으로 다시 돌아옵니다. 앱과 브라우저는 동일한 네트워크를 통해 Home Assistant에 접속해야 합니다. 해당 네트워크에 있는 누군가가 자신이 시작한 로그인 절차의 링크를 귀하에게 보낼 수도 있으므로, 본인이 시작한 로그인만 확인하시기 바랍니다."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "신뢰 당사자 표시 이름",
           "allowed_origins": "허용되는 출처(쉼표로 구분된 HTTPS 출처)",
           "require_user_verification": "PIN 또는 생체 인식 필요",
-          "authenticator_mode": "지원되는 패스키 유형"
+          "authenticator_mode": "지원되는 패스키 유형",
+          "allow_app_sign_in": "브라우저를 통해 컴패니언 앱이 패스키로 로그인하도록 허용하기"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "이 앱은 자체적으로 패스키를 사용할 수 없습니다. 이 옵션을 선택하면 앱의 로그인 페이지가 브라우저를 열게 되며, 브라우저에서 패스키 입력을 요청한 후 앱으로 다시 돌아옵니다. 앱과 브라우저는 동일한 네트워크를 통해 Home Assistant에 접속해야 합니다. 해당 네트워크에 있는 누군가가 자신이 시작한 로그인 절차의 링크를 귀하에게 보낼 수도 있으므로, 본인이 시작한 로그인만 확인하시기 바랍니다."
         }
       }
     },

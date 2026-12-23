@@ -57,5 +57,16 @@
   "login_error": "Ieejas atslēgas pierakstīšanos nevarēja pabeigt. Mēģiniet vēlreiz vai izmantojiet savu paroli.",
   "login_no_credentials": "Vēl nav reģistrēta neviena piekļuves atslēga. Vispirms pierakstieties ar savu paroli un pievienojiet to no piekļuves atslēgu paneļa.",
   "login_unsupported": "Šī pārlūkprogramma neatbalsta pierakstīšanās atslēgu šeit. Izmēģiniet pašreizējo pārlūkprogrammu, izmantojot HTTPS.",
-  "login_pkce_required": "Drošai pieteikšanās ar piekļuves atslēgu standarta pieteikšanās lapā nepieciešams Home Assistant Core 2026.10 vai jaunāks. Atjauniniet Core vai tieši atveriet /auth/passkey_fido2_auth."
+  "login_pkce_required": "Drošai pieteikšanās ar piekļuves atslēgu standarta pieteikšanās lapā nepieciešams Home Assistant Core 2026.10 vai jaunāks. Atjauniniet Core vai tieši atveriet /auth/passkey_fido2_auth.",
+  "app_waiting": "Turpiniet pārlūkā. Šī lapa turpinās darboties pati, kad jūs atgriezīsieties.",
+  "app_open_browser": "Atveriet pārlūku",
+  "app_cancel": "Atcelt",
+  "app_title": "Piesakies lietotnē",
+  "app_intro": "Turpiniet tikai tad, ja šo pieteikšanos esat uzsācis pats šajā ierīcē, izmantojot „Home Assistant“ lietotni. Tas, kurš to uzsāka, iegūs piekļuvi jūsu kontam.",
+  "app_done": "Gatavs. Tagad vari atgriezties lietotnē.",
+  "app_return": "Atgriezties pie lietotnes",
+  "app_sign_in_expired": "Šī pieteikšanās ir beigusies vai jau ir izmantota. Atgriezieties lietotnē un sāciet no jauna.",
+  "app_other_network": "Lietotne un šī pārlūkprogramma izmanto atšķirīgus savienojumus. Izslēdziet VPN un „iCloud Private Relay“ vai pieslēdzieties vienam un tam pašam tīklam. Pēc tam atkārtoti palaidiet lietotni.",
+  "app_network_unknown": "„Home Assistant“ neredz jūsu ierīces adresi. Administratoram ir jākonfigurē apgrieztais starpniekserveris tā, lai tas pārsūtītu apmeklētāju adreses.",
+  "app_sign_in_disabled": "Lietotne pati nevar izmantot piekļuves atslēgas. Administrators var atļaut tai izmantot pārlūku piekļuves atslēgu integrācijas iestatījumos. Līdz tam, lūdzu, piesakieties, izmantojot savu paroli."
 }

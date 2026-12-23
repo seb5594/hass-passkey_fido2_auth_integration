@@ -9,10 +9,12 @@
           "rp_name": "Numele afișat al părții de încredere",
           "allowed_origins": "Origini permise (origini HTTPS separate prin virgulă)",
           "require_user_verification": "Necesită PIN sau date biometrice (opriți pentru cheile de securitate doar cu atingere)",
-          "authenticator_mode": "Tipuri de chei de acces acceptate"
+          "authenticator_mode": "Tipuri de chei de acces acceptate",
+          "allow_app_sign_in": "Permiteți aplicației Companion să se autentifice cu chei de acces prin intermediul browserului"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Aplicația nu poate utiliza singură cheile de acces. Cu această opțiune, pagina de autentificare a aplicației deschide browserul, care solicită cheia de acces și revine la aplicație. Aplicația și browserul trebuie să acceseze Home Assistant din aceeași rețea. O persoană din acea rețea ți-ar putea trimite totuși un link către o autentificare pe care a inițiat-o ea însăși, așa că confirmă doar autentificările pe care le-ai inițiat tu."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Numele afișat al părții de încredere",
           "allowed_origins": "Origini permise (origini HTTPS separate prin virgulă)",
           "require_user_verification": "Necesită PIN sau biometrie",
-          "authenticator_mode": "Tipuri de chei de acces acceptate"
+          "authenticator_mode": "Tipuri de chei de acces acceptate",
+          "allow_app_sign_in": "Permiteți aplicației Companion să se autentifice cu chei de acces prin intermediul browserului"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Aplicația nu poate utiliza singură cheile de acces. Cu această opțiune, pagina de autentificare a aplicației deschide browserul, care solicită cheia de acces și revine la aplicație. Aplicația și browserul trebuie să acceseze Home Assistant din aceeași rețea. O persoană din acea rețea ți-ar putea trimite totuși un link către o autentificare pe care a inițiat-o ea însăși, așa că confirmă doar autentificările pe care le-ai inițiat tu."
         }
       }
     },

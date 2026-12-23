@@ -57,5 +57,16 @@
   "login_error": "Wagsleutelaanmelding kon nie voltooi word nie. Probeer weer of gebruik jou wagwoord.",
   "login_no_credentials": "Geen wagwoordsleutels is nog geregistreer nie. Meld eers aan met jou wagwoord en voeg een by vanaf die Wagsleutelpaneel.",
   "login_unsupported": "Hierdie blaaier ondersteun nie wagwoordaanmelding hier nie. Probeer 'n huidige blaaier oor HTTPS.",
-  "login_pkce_required": "Veilige passkey-aanmelding vanaf die standaard aanmeldbladsy vereis Home Assistant Core 2026.10 of nuwer. Werk Core by of open /auth/passkey_fido2_auth direk."
+  "login_pkce_required": "Veilige passkey-aanmelding vanaf die standaard aanmeldbladsy vereis Home Assistant Core 2026.10 of nuwer. Werk Core by of open /auth/passkey_fido2_auth direk.",
+  "app_waiting": "Gaan voort in jou blaaier. Hierdie bladsy gaan vanself voort wanneer jy terugkom.",
+  "app_open_browser": "Maak die blaaier oop",
+  "app_cancel": "Kanselleer",
+  "app_title": "Meld aan by die app",
+  "app_intro": "Gaan slegs voort as jy self pas hierdie aanmelding in die Home Assistant-app op hierdie toestel begin het. Wie dit begin het, kry toegang tot jou rekening.",
+  "app_done": "Gedaan. Jy kan nou teruggaan na die app.",
+  "app_return": "Terug na die app",
+  "app_sign_in_expired": "Hierdie aanmelding het verval of is reeds gebruik. Gaan terug na die app en begin weer.",
+  "app_other_network": "Die app en hierdie blaaier gebruik verskillende verbindings. Skakel VPN en iCloud Private Relay af of koppel albei aan dieselfde netwerk. Begin dan weer in die app.",
+  "app_network_unknown": "Home Assistant kan nie die adres van jou toestel sien nie. 'n Administrateur moet die omgekeerde proxy opstel sodat dit die adresse van besoekers deurgee.",
+  "app_sign_in_disabled": "Die app kan nie self passleutels gebruik nie. 'n Administrateur kan dit in die opsies van die passleutelintegrasie toelaat om die blaaier te gebruik. Tot dan, teken asseblief aan met jou wagwoord."
 }

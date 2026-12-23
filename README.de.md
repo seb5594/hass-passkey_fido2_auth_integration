@@ -21,6 +21,7 @@ Der Einrichtungsablauf der Integration, Dienste, Passkey-Verwaltung und Passkey-
 - Nativer Home-Assistant-`AuthProvider` mit einem eigenen Passkey-Anmeldeablauf.
 - Unterstützt Plattform-Passkeys (zum Beispiel Face ID, Touch ID, Android und Windows Hello) sowie WebAuthn-fähige Sicherheitsschlüssel wie YubiKeys über USB oder NFC.
 - Funktioniert mit Passkeys, die in Bitwarden und anderen Passwortmanagern gespeichert sind, und zeigt dir an, wo sich die einzelnen Passkeys befinden: in Bitwarden, auf einem YubiKey, auf deinem Smartphone oder auf diesem Gerät.
+- Funktioniert in der Companion App mithilfe deines Browsers, der nach dem Passkey fragt und anschließend zur App zurückkehrt.
 - Benennt einen neuen Passkey automatisch nach seinem Anbieter oder Modell. Du kannst ihn jederzeit umbenennen.
 - Bietet Administratoren eine Auswahl zwischen allen Passkeys und ausschließlich externen Sicherheitsschlüsseln. Bei neuen Einrichtungen wird eine PIN oder Biometrie abgefragt, sodass ein gefundener Sicherheitsschlüssel ohne diese nutzlos ist.
 - Erhält die normale Home-Assistant-Anmeldung mit Benutzername und Passwort.
@@ -61,7 +62,9 @@ Der Standardmodus **Alle Passkeys und Sicherheitsschlüssel** braucht einen auff
 
 ## Passkey registrieren
 
-Melde dich in einem Browser oder in der Companion App bei Home Assistant an und öffne in der Seitenleiste **Passkeys**. Wähle aus, wo der Passkey gespeichert werden soll, und tippe anschließend auf **Passkey hinzufügen**. Die Integration erkennt den Passwortmanager, das Smartphone oder den Sicherheitsschlüssel, der geantwortet hat, und verwendet ihn als Namen. Wenn du einen eigenen Namen bevorzugst, gib ihn vor dem Hinzufügen ein oder tippe später auf **Umbenennen**. Bitwarden beschreibt unterstützte Plattformen und die Einrichtung in der Anleitung [Passkeys speichern und automatisch ausfüllen](https://bitwarden.com/help/storing-passkeys/).
+Melde dich in einem Browser bei Home Assistant an und öffne in der Seitenleiste **Passkeys**. Wähle aus, wo der Passkey gespeichert werden soll, und tippe anschließend auf **Passkey hinzufügen**. Die Integration erkennt den Passwortmanager, das Smartphone oder den Sicherheitsschlüssel, der geantwortet hat, und verwendet ihn als Namen. Wenn du einen eigenen Namen bevorzugst, gib ihn vor dem Hinzufügen ein oder tippe später auf **Umbenennen**. Bitwarden beschreibt unterstützte Plattformen und die Einrichtung in der Anleitung [Passkeys speichern und automatisch ausfüllen](https://bitwarden.com/help/storing-passkeys/).
+
+In der Companion App zeigt das Panel stattdessen die Schaltfläche **Browser öffnen** an, da die App keine Passkeys erstellen kann.
 
 ### Warum ein Passkey nicht im Yubico Authenticator erscheint
 
@@ -75,7 +78,7 @@ Das Seitenleisten-Panel **Passkeys** zeigt nur Passkeys des aktuell angemeldeten
 
 Das Passkeys-Panel und die Passkey-Anmeldeseite enthalten vollständige Texte für alle 65 Sprachcodes, die Home Assistant Core derzeit aufführt. Die neu ergänzten Übersetzungen wurden maschinell erstellt und sollten von Muttersprachlern geprüft werden. Die neuesten Texte sind in der thailändischen Version noch auf Englisch.
 
-Die Integration stellt unter `/.well-known/assetlinks.json` die Digital-Asset-Links für die Signaturzertifikate der offiziellen Android-Companion-App bereit. Zusätzlich muss die Companion App WebAuthn in ihrem eingebetteten WebView aktivieren. App-Versionen ohne diese Unterstützung benötigen weiterhin einen Systembrowser wie Chrome. WebView-Passkeys setzen voraus, dass die RP-Domain diese Datei direkt über HTTPS ausliefert.
+Die Integration stellt unter `/.well-known/assetlinks.json` die Digital-Asset-Links für die Signaturzertifikate der offiziellen Android-Companion-App bereit. Zusätzlich muss die Companion App WebAuthn in ihrem eingebetteten WebView aktivieren. App-Versionen ohne diese Unterstützung [verwenden deinen Browser](#in-der-companion-app-anmelden). WebView-Passkeys setzen voraus, dass die RP-Domain diese Datei direkt über HTTPS ausliefert.
 
 ## Mit einem Passkey anmelden
 
@@ -99,9 +102,25 @@ Wenn die Weiterleitung nicht verfügbar ist, öffne die Passkey-Seite direkt:
 
 Speichere diese Adresse auf jedem Gerät als Lesezeichen. Die Seite behält ihre eigene Schaltfläche **Mit Passkey fortfahren** und übergibt ein erfolgreiches Ergebnis an Home Assistants normalen Anmeldeablauf. Der Home-Assistant-Passwortanbieter bleibt auf der üblichen Anmeldeseite verfügbar.
 
-Wenn eine App den normalen OAuth-Ablauf unter `/auth/authorize?…` startet, ersetze nur `/auth/authorize` durch `/auth/passkey_fido2_auth` und behalte die gesamte Query-Zeichenfolge bei. Die Passkey-Seite erhält `client_id`, `redirect_uri`, `state` und PKCE und kehrt nach der Anmeldung zum ursprünglichen Callback zurück. Für die Systemabfrage in der Companion App muss deren eingebettetes WebView WebAuthn unterstützen.
+Wenn eine App den normalen OAuth-Ablauf unter `/auth/authorize?…` startet, ersetze nur `/auth/authorize` durch `/auth/passkey_fido2_auth` und behalte die gesamte Query-Zeichenfolge bei. Die Passkey-Seite erhält `client_id`, `redirect_uri`, `state` und PKCE und kehrt nach der Anmeldung zum ursprünglichen Callback zurück.
 
-WebAuthn benötigt einen sicheren Kontext. Wenn dein Browser oder das eingebettete WebView der Android-Companion-App WebAuthn als nicht verfügbar meldet, öffne dieselbe Adresse in einem aktuellen Systembrowser wie Chrome oder Safari.
+WebAuthn benötigt einen sicheren Kontext. Wenn dein Browser WebAuthn als nicht verfügbar meldet, öffne dieselbe Adresse in einem aktuellen Browser wie Chrome oder Safari.
+
+### In der Companion App anmelden
+
+Die Apps für Android und iOS zeigen Home Assistant in einer Webansicht an, die keine Passkeys verwenden kann. Die Integration kann stattdessen deinen Browser danach fragen lassen. Aktiviere dafür in den **Optionen** der Integration **Companion-App über den Browser mit Passkeys anmelden lassen**. Diese Option ist standardmäßig deaktiviert.
+
+1. Wähle auf der Anmeldeseite der App den Passkey-Anbieter aus. Die App öffnet deinen Browser.
+2. Tippe auf **Mit Passkey fortfahren** und verwende deinen Passkey.
+3. Der Browser kehrt zur App zurück, die nun angemeldet ist. Safari fragt zunächst, ob die App geöffnet werden darf.
+
+Wer eine solche Anmeldung startet, erhält Zugriff auf das Konto, das sie bestätigt. Jemand könnte daher eine Anmeldung auf dem eigenen Smartphone starten und dir den Link senden. Aus diesem Grund muss ein Administrator die Option aktivieren, und App und Browser müssen Home Assistant über dasselbe Netzwerk erreichen. Verwendet die App zu Hause eine lokale Adresse, darf der Browser trotzdem die öffentliche nutzen. Bestätige nur eine Anmeldung, die du selbst gestartet hast.
+
+Falls es nicht funktioniert:
+
+- **Die App und der Browser nutzen unterschiedliche Verbindungen:** Deaktiviere VPN und iCloud Private Relay oder verbinde beide mit demselben WLAN.
+- **Home Assistant kann die Adresse deines Geräts nicht erkennen:** Home Assistant sieht nur deinen Reverse-Proxy oder Tunnel. Lass den Proxy `X-Forwarded-For` weiterleiten und setze `use_x_forwarded_for` und `trusted_proxies` für die [`http`-Integration](https://www.home-assistant.io/integrations/http/#reverse-proxies).
+- **Android öffnet Chrome anstelle deines Standardbrowsers oder gar nichts:** Die Android-App öffnet Links zum eigenen Server immer in der App. Die Integration fügt daher dem Hostnamen einen Punkt hinzu (`ha.example.com.`), was dieselbe Adresse bedeutet. Home Assistant selbst und nginx akzeptieren das. Apache, Caddy, HAProxy und Traefik lehnen es ab. Dahinter öffnet die Integration direkt Chrome, daher muss Chrome installiert sein.
 
 ## Passkey als zweite Anmeldestufe (MFA)
 

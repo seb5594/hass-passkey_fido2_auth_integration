@@ -57,5 +57,16 @@
   "login_error": "Non se puido completar o inicio de sesión coa clave de acceso. Téntao de novo ou usa o teu contrasinal.",
   "login_no_credentials": "Aínda non hai ningunha clave rexistrada. Inicia sesión primeiro co teu contrasinal e engade un desde o panel de claves.",
   "login_unsupported": "Este navegador non admite o inicio de sesión con clave de acceso aquí. Proba cun navegador actual a través de HTTPS.",
-  "login_pkce_required": "O inicio de sesión seguro cunha chave de acceso desde a páxina estándar require Home Assistant Core 2026.10 ou posterior. Actualiza Core ou abre /auth/passkey_fido2_auth directamente."
+  "login_pkce_required": "O inicio de sesión seguro cunha chave de acceso desde a páxina estándar require Home Assistant Core 2026.10 ou posterior. Actualiza Core ou abre /auth/passkey_fido2_auth directamente.",
+  "app_waiting": "Continúa no teu navegador. Esta páxina continúa por si soa cando regreses.",
+  "app_open_browser": "Abrir o navegador",
+  "app_cancel": "Cancelar",
+  "app_title": "Iniciar sesión na aplicación",
+  "app_intro": "Só continúe se vostede mesmo acaba de iniciar este inicio de sesión na aplicación Home Assistant neste dispositivo. Quen o iniciou obterá acceso á súa conta.",
+  "app_done": "Fíxose. Xa podes volver á aplicación.",
+  "app_return": "Volver á aplicación",
+  "app_sign_in_expired": "Este inicio de sesión caducou ou xa se utilizou. Volve á aplicación e comeza de novo.",
+  "app_other_network": "A aplicación e este navegador usan conexións diferentes. Desactiva o VPN e o Relevo Privado de iCloud ou conecta ambos á mesma rede. Logo, reinicia a aplicación.",
+  "app_network_unknown": "Home Assistant non pode ver o enderezo do teu dispositivo. Un administrador ten que configurar o proxy inverso para que reenvíe os enderezos dos visitantes.",
+  "app_sign_in_disabled": "A aplicación non pode usar passkeys por si mesma. Un administrador pode permitir que use o navegador nas opcións da integración de passkeys. Ata entón, inicie sesión coa súa contrasinal."
 }

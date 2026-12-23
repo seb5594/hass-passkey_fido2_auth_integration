@@ -57,5 +57,16 @@
   "login_error": "Salasanalla kirjautumista ei voitu suorittaa loppuun. Yritä uudelleen tai käytä salasanaasi.",
   "login_no_credentials": "Tunnuslukuja ei ole vielä rekisteröity. Kirjaudu ensin sisään salasanallasi ja lisää salasana Salasana-paneelista.",
   "login_unsupported": "Tämä selain ei tue sisäänkirjautumista salasanalla täällä. Kokeile nykyistä selainta HTTPS.",
-  "login_pkce_required": "Turvallinen passkey-kirjautuminen tavalliselta kirjautumissivulta vaatii Home Assistant Core 2026.10:n tai uudemman. Päivitä Core tai avaa suoraan /auth/passkey_fido2_auth."
+  "login_pkce_required": "Turvallinen passkey-kirjautuminen tavalliselta kirjautumissivulta vaatii Home Assistant Core 2026.10:n tai uudemman. Päivitä Core tai avaa suoraan /auth/passkey_fido2_auth.",
+  "app_waiting": "Jatka selaimessasi. Tämä sivu jatkuu itsestään, kun palaat takaisin.",
+  "app_open_browser": "Avaa selain",
+  "app_cancel": "Peruuta",
+  "app_title": "Kirjaudu sovellukseen",
+  "app_intro": "Jatka vain, jos olet juuri itse aloittanut tämän kirjautumisen tämän laitteen Home Assistant -sovelluksessa. Se, joka aloitti kirjautumisen, saa pääsyn tiliisi.",
+  "app_done": "Valmis. Voit nyt palata sovellukseen.",
+  "app_return": "Takaisin sovellukseen",
+  "app_sign_in_expired": "Tämä kirjautuminen on vanhentunut tai sitä on jo käytetty. Palaa sovellukseen ja aloita alusta.",
+  "app_other_network": "Sovellus ja tämä selain käyttävät eri yhteyksiä. Poista VPN ja iCloud Private Relay käytöstä tai yhdistä molemmat samaan verkkoon. Käynnistä sitten sovellus uudelleen.",
+  "app_network_unknown": "Home Assistant ei näe laitteesi osoitetta. Järjestelmänvalvojan on määritettävä käänteinen välityspalvelin siten, että se välittää vierailijoiden osoitteet eteenpäin.",
+  "app_sign_in_disabled": "Sovellus ei voi käyttää pääsyavaimia itsenäisesti. Järjestelmänvalvoja voi sallia sovelluksen käyttää selainta pääsyavainten integrointiasetuksissa. Siihen asti kirjaudu sisään salasanallasi."
 }

@@ -57,5 +57,16 @@
   "login_error": "Passkey-ensaluto ne povis esti kompletigita. Provu denove aŭ uzu vian pasvorton.",
   "login_no_credentials": "Neniuj pasŝlosiloj ankoraŭ estas registritaj. Ensalutu unue per via pasvorto kaj aldonu unu el la Pasvortoj-panelo.",
   "login_unsupported": "Ĉi tiu retumilo ne subtenas pasŝlosilon ensaluti ĉi tie. Provu nunan retumilon super HTTPS.",
-  "login_pkce_required": "Sekura ensaluto per pasŝlosilo el la norma ensaluta paĝo postulas Home Assistant Core 2026.10 aŭ pli novan. Ĝisdatigu Core aŭ rekte malfermu /auth/passkey_fido2_auth."
+  "login_pkce_required": "Sekura ensaluto per pasŝlosilo el la norma ensaluta paĝo postulas Home Assistant Core 2026.10 aŭ pli novan. Ĝisdatigu Core aŭ rekte malfermu /auth/passkey_fido2_auth.",
+  "app_waiting": "Daŭrigu en via retumilo. Ĉi tiu paĝo daŭras aŭtomate kiam vi revenas.",
+  "app_open_browser": "Malfermu la retumilon",
+  "app_cancel": "Anuligi",
+  "app_title": "Ensalutu en la aplikaĵon",
+  "app_intro": "Daŭrigu nur se vi mem ĵus komencis ĉi tiun ensaluton en la Home Assistant-aplikaĵo sur ĉi tiu aparato. Kiu ajn ĝin komencis, ricevas aliron al via konto.",
+  "app_done": "Farite. Vi nun povas reveni al la aplikaĵo.",
+  "app_return": "Reen al la aplikaĵo",
+  "app_sign_in_expired": "Ĉi tiu ensaluto eksvalidiĝis aŭ jam estis uzata. Reiru al la aplikaĵo kaj komencu denove.",
+  "app_other_network": "La aplikaĵo kaj ĉi tiu retumilo uzas malsamajn konektojn. Malŝaltu VPN kaj iCloud Private Relay aŭ konektu ambaŭ al la sama reto. Poste rekomencu la aplikaĵon.",
+  "app_network_unknown": "Home Assistant ne povas vidi la adreson de via aparato. Administranto devas agordi inversan prokurilon tiel, ke ĝi transdonu la adresojn de vizitantoj.",
+  "app_sign_in_disabled": "La aplikaĵo mem ne povas uzi pasŝlosilojn. Administranto povas permesi al ĝi uzi la retumilon en la opcioj de la pasŝlosila integriĝo. Ĝis tiam, bonvolu ensaluti per via pasvorto."
 }

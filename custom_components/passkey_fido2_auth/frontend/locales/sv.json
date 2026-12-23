@@ -57,5 +57,16 @@
   "login_error": "Lösenordsinloggning kunde inte slutföras. Försök igen eller använd ditt lösenord.",
   "login_no_credentials": "Inga lösenord är registrerade än. Logga in med ditt lösenord först och lägg till ett från panelen Nyckelnycklar.",
   "login_unsupported": "Den här webbläsaren stöder inte inloggning med lösenord här. Prova en aktuell webbläsare över HTTPS.",
-  "login_pkce_required": "Säker passkey-inloggning från standardsidan kräver Home Assistant Core 2026.10 eller senare. Uppdatera Core eller öppna /auth/passkey_fido2_auth direkt."
+  "login_pkce_required": "Säker passkey-inloggning från standardsidan kräver Home Assistant Core 2026.10 eller senare. Uppdatera Core eller öppna /auth/passkey_fido2_auth direkt.",
+  "app_waiting": "Fortsätt i din webbläsare. Sidan laddas automatiskt vidare när du återvänder.",
+  "app_open_browser": "Öppna webbläsaren",
+  "app_cancel": "Avbryt",
+  "app_title": "Logga in i appen",
+  "app_intro": "Fortsätt endast om du själv just har påbörjat inloggningen i Home Assistant-appen på den här enheten. Den som påbörjade inloggningen får åtkomst till ditt konto.",
+  "app_done": "Klart. Du kan gå tillbaka till appen nu.",
+  "app_return": "Tillbaka till appen",
+  "app_sign_in_expired": "Denna inloggning har gått ut eller har redan använts. Gå tillbaka till appen och börja om.",
+  "app_other_network": "Appen och den här webbläsaren använder olika anslutningar. Stäng av VPN och iCloud Private Relay, eller anslut båda till samma nätverk. Starta sedan om appen.",
+  "app_network_unknown": "Home Assistant kan inte se adressen till din enhet. En administratör måste konfigurera den omvända proxyn så att den vidarebefordrar besökarnas adresser.",
+  "app_sign_in_disabled": "Appen kan inte använda passnycklar på egen hand. En administratör kan ge den tillåtelse att använda webbläsaren i inställningarna för passnyckelintegrationen. Tills dess ber vi dig logga in med ditt lösenord."
 }

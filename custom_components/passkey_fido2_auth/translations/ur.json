@@ -9,10 +9,12 @@
           "rp_name": "ریلائینگ پارٹی ڈسپلے نام",
           "allowed_origins": "اجازت شدہ اصلیت (کوما سے الگ HTTPS اصلیت)",
           "require_user_verification": "PIN یا بائیو میٹرکس کی ضرورت ہے (صرف ٹچ سیکیورٹی کیز کے لیے چھوڑ دیں)",
-          "authenticator_mode": "معاونت یافتہ پاس کی اقسام"
+          "authenticator_mode": "معاونت یافتہ پاس کی اقسام",
+          "allow_app_sign_in": "کمپینین ایپ کو براؤزر کے ذریعے پاس کیز سے سائن ان کرنے دیں"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "یہ ایپ خود پاس کیز استعمال نہیں کر سکتی۔ اس آپشن کے ساتھ، اس کا سائن ان صفحہ آپ کا براؤزر کھولتا ہے، جو پاس کیز مانگتا ہے اور پھر ایپ میں واپس آ جاتا ہے۔ ایپ اور براؤزر دونوں کو ایک ہی نیٹ ورک سے ہوم اسسٹنٹ تک رسائی حاصل کرنی چاہیے۔ اس نیٹ ورک میں کوئی بھی آپ کو اس سائن ان کا لنک بھیج سکتا ہے جو انہوں نے خود شروع کیا ہو، لہٰذا صرف وہ سائن انز تصدیق کریں جو آپ نے خود شروع کیے ہوں۔"
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "ریلائینگ پارٹی ڈسپلے نام",
           "allowed_origins": "اجازت شدہ اصلیت (کوما سے الگ HTTPS اصلیت)",
           "require_user_verification": "PIN یا بائیو میٹرکس درکار ہیں۔",
-          "authenticator_mode": "معاونت یافتہ پاس کی اقسام"
+          "authenticator_mode": "معاونت یافتہ پاس کی اقسام",
+          "allow_app_sign_in": "کمپینین ایپ کو براؤزر کے ذریعے پاس کیز سے سائن ان کرنے دیں"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "یہ ایپ خود پاس کیز استعمال نہیں کر سکتی۔ اس آپشن کے ساتھ، اس کا سائن ان صفحہ آپ کا براؤزر کھولتا ہے، جو پاس کیز مانگتا ہے اور پھر ایپ میں واپس آ جاتا ہے۔ ایپ اور براؤزر دونوں کو ایک ہی نیٹ ورک سے ہوم اسسٹنٹ تک رسائی حاصل کرنی چاہیے۔ اس نیٹ ورک میں کوئی بھی آپ کو اس سائن ان کا لنک بھیج سکتا ہے جو انہوں نے خود شروع کیا ہو، لہٰذا صرف وہ سائن انز تصدیق کریں جو آپ نے خود شروع کیے ہوں۔"
         }
       }
     },

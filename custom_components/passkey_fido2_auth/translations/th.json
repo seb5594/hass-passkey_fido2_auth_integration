@@ -9,10 +9,12 @@
           "rp_name": "ชื่อที่แสดงของฝ่ายที่เกี่ยวข้อง",
           "allowed_origins": "ต้นทางที่อนุญาต (ต้นทาง HTTPS ที่คั่นด้วยเครื่องหมายจุลภาค)",
           "require_user_verification": "ต้องใช้ PIN หรือไบโอเมตริกซ์ (ยกเว้นสำหรับคีย์ความปลอดภัยแบบสัมผัสเท่านั้น)",
-          "authenticator_mode": "ประเภทพาสคีย์ที่รองรับ"
+          "authenticator_mode": "ประเภทพาสคีย์ที่รองรับ",
+          "allow_app_sign_in": "Let the Companion App sign in with passkeys through the browser"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "The app cannot use passkeys on its own. With this option, its sign-in page opens your browser, which asks for the passkey and returns to the app. App and browser must reach Home Assistant from the same network. Somebody in that network could still send you a link to a sign-in they started themselves, so only confirm sign-ins you started."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "ชื่อที่แสดงของฝ่ายที่เกี่ยวข้อง",
           "allowed_origins": "ต้นทางที่อนุญาต (ต้นทาง HTTPS ที่คั่นด้วยเครื่องหมายจุลภาค)",
           "require_user_verification": "ต้องใช้ PIN หรือไบโอเมตริกซ์",
-          "authenticator_mode": "ประเภทพาสคีย์ที่รองรับ"
+          "authenticator_mode": "ประเภทพาสคีย์ที่รองรับ",
+          "allow_app_sign_in": "Let the Companion App sign in with passkeys through the browser"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "The app cannot use passkeys on its own. With this option, its sign-in page opens your browser, which asks for the passkey and returns to the app. App and browser must reach Home Assistant from the same network. Somebody in that network could still send you a link to a sign-in they started themselves, so only confirm sign-ins you started."
         }
       }
     },

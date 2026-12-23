@@ -57,5 +57,16 @@
   "login_error": "Log masuk kunci laluan tidak dapat diselesaikan. Cuba lagi atau gunakan kata laluan anda.",
   "login_no_credentials": "Tiada kunci laluan didaftarkan lagi. Log masuk dengan kata laluan anda dahulu dan tambahkan satu daripada panel Passkeys.",
   "login_unsupported": "Penyemak imbas ini tidak menyokong log masuk kunci laluan di sini. Cuba pelayar semasa melalui HTTPS.",
-  "login_pkce_required": "Log masuk passkey yang selamat daripada halaman log masuk standard memerlukan Home Assistant Core 2026.10 atau lebih baharu. Kemas kini Core atau buka /auth/passkey_fido2_auth secara terus."
+  "login_pkce_required": "Log masuk passkey yang selamat daripada halaman log masuk standard memerlukan Home Assistant Core 2026.10 atau lebih baharu. Kemas kini Core atau buka /auth/passkey_fido2_auth secara terus.",
+  "app_waiting": "Teruskan di pelayar anda. Halaman ini akan diteruskan secara automatik apabila anda kembali.",
+  "app_open_browser": "Buka pelayar",
+  "app_cancel": "Batal",
+  "app_title": "Log masuk ke aplikasi",
+  "app_intro": "Hanya teruskan jika anda sendiri baru sahaja memulakan log masuk ini dalam aplikasi Home Assistant pada peranti ini. Sesiapa yang memulakannya akan mendapat akses ke akaun anda.",
+  "app_done": "Selesai. Anda boleh kembali ke aplikasi sekarang.",
+  "app_return": "Kembali ke aplikasi",
+  "app_sign_in_expired": "Log masuk ini telah tamat tempoh atau telah digunakan. Kembali ke aplikasi dan mulakan semula.",
+  "app_other_network": "Aplikasi dan pelayar ini menggunakan sambungan yang berbeza. Matikan VPN dan iCloud Private Relay atau sambungkan kedua-duanya ke rangkaian yang sama. Kemudian mulakan semula dalam aplikasi.",
+  "app_network_unknown": "Home Assistant tidak dapat melihat alamat peranti anda. Pentadbir perlu menyediakan proksi songsang supaya ia meneruskan alamat pelawat.",
+  "app_sign_in_disabled": "Aplikasi ini tidak boleh menggunakan passkey secara sendiri. Pentadbir boleh membenarkannya menggunakan pelayar dalam pilihan integrasi passkey. Sementara itu, sila log masuk dengan kata laluan anda."
 }

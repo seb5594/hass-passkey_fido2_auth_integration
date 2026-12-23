@@ -9,10 +9,12 @@
           "rp_name": "نام نمایشی حزب اتکا",
           "allowed_origins": "مبداهای مجاز (منشاهای HTTPS جدا شده با کاما)",
           "require_user_verification": "به PIN یا بیومتریک نیاز دارید (کلیدهای امنیتی فقط لمسی را رها کنید)",
-          "authenticator_mode": "انواع کلیدهای عبور پشتیبانی‌شده"
+          "authenticator_mode": "انواع کلیدهای عبور پشتیبانی‌شده",
+          "allow_app_sign_in": "اجازه دهید اپلیکیشن همراه از طریق مرورگر با گذرواژه‌های عبور وارد شود"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "اپلیکیشن به‌تنهایی نمی‌تواند از کلیدهای عبور استفاده کند. با این گزینه، صفحهٔ ورود آن مرورگر شما را باز می‌کند، از شما کلید عبور می‌خواهد و سپس به اپلیکیشن بازمی‌گردد. اپلیکیشن و مرورگر باید از یک شبکه به Home Assistant متصل شوند. ممکن است کسی در آن شبکه لینکی برای ورود که خودش آغاز کرده برایتان ارسال کند، بنابراین فقط ورودهایی را تأیید کنید که خودتان آغاز کرده‌اید."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "نام نمایشی حزب اتکا",
           "allowed_origins": "مبداهای مجاز (منشاهای HTTPS جدا شده با کاما)",
           "require_user_verification": "به PIN یا بیومتریک نیاز دارید",
-          "authenticator_mode": "انواع کلیدهای عبور پشتیبانی‌شده"
+          "authenticator_mode": "انواع کلیدهای عبور پشتیبانی‌شده",
+          "allow_app_sign_in": "اجازه دهید اپلیکیشن همراه از طریق مرورگر با گذرواژه‌های عبور وارد شود"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "اپلیکیشن به‌تنهایی نمی‌تواند از کلیدهای عبور استفاده کند. با این گزینه، صفحهٔ ورود آن مرورگر شما را باز می‌کند، از شما کلید عبور می‌خواهد و سپس به اپلیکیشن بازمی‌گردد. اپلیکیشن و مرورگر باید از یک شبکه به Home Assistant متصل شوند. ممکن است کسی در آن شبکه لینکی برای ورود که خودش آغاز کرده برایتان ارسال کند، بنابراین فقط ورودهایی را تأیید کنید که خودتان آغاز کرده‌اید."
         }
       }
     },

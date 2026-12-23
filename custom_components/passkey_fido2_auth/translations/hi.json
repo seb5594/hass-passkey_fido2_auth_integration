@@ -9,10 +9,12 @@
           "rp_name": "भरोसेमंद पार्टी का प्रदर्शन नाम",
           "allowed_origins": "अनुमत मूल (अल्पविराम से अलग किए गए HTTPS मूल)",
           "require_user_verification": "PIN या बायोमेट्रिक्स की आवश्यकता है (केवल स्पर्श वाली सुरक्षा कुंजियों को छोड़ दें)",
-          "authenticator_mode": "समर्थित पासकी प्रकार"
+          "authenticator_mode": "समर्थित पासकी प्रकार",
+          "allow_app_sign_in": "ब्राउज़र के माध्यम से कंपैनियन ऐप को पासकी से साइन इन करने दें"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "ऐप अपने आप पासकी का उपयोग नहीं कर सकता। इस विकल्प के साथ, इसका साइन-इन पेज आपका ब्राउज़र खोलता है, जो पासकी मांगता है और फिर ऐप में वापस लौट आता है। ऐप और ब्राउज़र दोनों को एक ही नेटवर्क से होम असिस्टेंट तक पहुंचना चाहिए। उस नेटवर्क में कोई व्यक्ति फिर भी आपको उस साइन-इन का लिंक भेज सकता है जिसे उन्होंने खुद शुरू किया था, इसलिए केवल वही साइन-इन पुष्टि करें जिन्हें आपने शुरू किया हो।"
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "भरोसेमंद पार्टी का प्रदर्शन नाम",
           "allowed_origins": "अनुमत मूल (अल्पविराम से अलग किए गए HTTPS मूल)",
           "require_user_verification": "PIN या बायोमेट्रिक्स की आवश्यकता है",
-          "authenticator_mode": "समर्थित पासकी प्रकार"
+          "authenticator_mode": "समर्थित पासकी प्रकार",
+          "allow_app_sign_in": "ब्राउज़र के माध्यम से कंपैनियन ऐप को पासकी से साइन इन करने दें"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "ऐप अपने आप पासकी का उपयोग नहीं कर सकता। इस विकल्प के साथ, इसका साइन-इन पेज आपका ब्राउज़र खोलता है, जो पासकी मांगता है और फिर ऐप में वापस लौट आता है। ऐप और ब्राउज़र दोनों को एक ही नेटवर्क से होम असिस्टेंट तक पहुंचना चाहिए। उस नेटवर्क में कोई व्यक्ति फिर भी आपको उस साइन-इन का लिंक भेज सकता है जिसे उन्होंने खुद शुरू किया था, इसलिए केवल वही साइन-इन पुष्टि करें जिन्हें आपने शुरू किया हो।"
         }
       }
     },

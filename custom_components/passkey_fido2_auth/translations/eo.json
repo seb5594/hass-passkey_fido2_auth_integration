@@ -9,10 +9,12 @@
           "rp_name": "Viza nomo de la Fidinda Partio",
           "allowed_origins": "Permesitaj originoj (komo-separataj HTTPS-originoj)",
           "require_user_verification": "Postuli PIN aŭ biometrikon (forlasu por nur tuŝaj sekurecŝlosiloj)",
-          "authenticator_mode": "Subtenataj pasŝlosiloj"
+          "authenticator_mode": "Subtenataj pasŝlosiloj",
+          "allow_app_sign_in": "Permesu al la akompana aplikaĵo ensaluti per pasŝlosiloj per la retumilo"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "La aplikaĵo mem ne povas uzi pasŝlosilojn. Kun ĉi tiu opcio ĝia ensaluta paĝo malfermas vian retumilon, kiu petas la pasŝlosilon kaj revenas al la aplikaĵo. La aplikaĵo kaj la retumilo devas aliri Home Assistant el la sama reto. Iu en tiu reto tamen povus sendi al vi ligilon al ensaluto, kiun ili mem komencis, do konfirmu nur tiujn ensalutojn, kiujn vi mem komencis."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Viza nomo de la Fidinda Partio",
           "allowed_origins": "Permesitaj originoj (komo-separataj HTTPS-originoj)",
           "require_user_verification": "Postulu PIN aŭ biometrikon",
-          "authenticator_mode": "Subtenataj pasŝlosiloj"
+          "authenticator_mode": "Subtenataj pasŝlosiloj",
+          "allow_app_sign_in": "Permesu al la akompana aplikaĵo ensaluti per pasŝlosiloj per la retumilo"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "La aplikaĵo mem ne povas uzi pasŝlosilojn. Kun ĉi tiu opcio ĝia ensaluta paĝo malfermas vian retumilon, kiu petas la pasŝlosilon kaj revenas al la aplikaĵo. La aplikaĵo kaj la retumilo devas aliri Home Assistant el la sama reto. Iu en tiu reto tamen povus sendi al vi ligilon al ensaluto, kiun ili mem komencis, do konfirmu nur tiujn ensalutojn, kiujn vi mem komencis."
         }
       }
     },

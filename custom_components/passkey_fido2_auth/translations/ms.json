@@ -9,10 +9,12 @@
           "rp_name": "Nama paparan Parti bergantung",
           "allowed_origins": "Asal yang dibenarkan (asal HTTPS yang dipisahkan koma)",
           "require_user_verification": "Memerlukan PIN atau biometrik (tinggalkan untuk kunci keselamatan sentuh sahaja)",
-          "authenticator_mode": "Jenis kunci laluan yang disokong"
+          "authenticator_mode": "Jenis kunci laluan yang disokong",
+          "allow_app_sign_in": "Benarkan Aplikasi Pendamping log masuk dengan kunci laluan melalui pelayar"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Aplikasi ini tidak boleh menggunakan passkey secara sendiri. Dengan pilihan ini, halaman log masuknya akan membuka pelayar anda, yang meminta passkey dan kembali ke aplikasi. Aplikasi dan pelayar mesti mengakses Home Assistant dari rangkaian yang sama. Seseorang dalam rangkaian itu masih boleh menghantar pautan log masuk yang mereka mulakan sendiri, jadi hanya sahkan log masuk yang anda mulakan."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Nama paparan Parti bergantung",
           "allowed_origins": "Asal yang dibenarkan (asal HTTPS yang dipisahkan koma)",
           "require_user_verification": "Memerlukan PIN atau biometrik",
-          "authenticator_mode": "Jenis kunci laluan yang disokong"
+          "authenticator_mode": "Jenis kunci laluan yang disokong",
+          "allow_app_sign_in": "Benarkan Aplikasi Pendamping log masuk dengan kunci laluan melalui pelayar"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Aplikasi ini tidak boleh menggunakan passkey secara sendiri. Dengan pilihan ini, halaman log masuknya akan membuka pelayar anda, yang meminta passkey dan kembali ke aplikasi. Aplikasi dan pelayar mesti mengakses Home Assistant dari rangkaian yang sama. Seseorang dalam rangkaian itu masih boleh menghantar pautan log masuk yang mereka mulakan sendiri, jadi hanya sahkan log masuk yang anda mulakan."
         }
       }
     },

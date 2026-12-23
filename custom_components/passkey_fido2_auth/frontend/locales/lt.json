@@ -57,5 +57,16 @@
   "login_error": "Nepavyko užbaigti prisijungimo prie slaptažodžio. Bandykite dar kartą arba naudokite slaptažodį.",
   "login_no_credentials": "Kol kas nėra užregistruotų prieigos raktų. Pirmiausia prisijunkite naudodami slaptažodį ir pridėkite jį iš slaptažodžių skydelio.",
   "login_unsupported": "Ši naršyklė čia nepalaiko prisijungimo prie slaptažodžio. Išbandykite dabartinę naršyklę naudodami HTTPS.",
-  "login_pkce_required": "Saugiam prisijungimui su prieigos raktu standartiniame prisijungimo puslapyje reikia Home Assistant Core 2026.10 arba naujesnės versijos. Atnaujinkite Core arba tiesiogiai atidarykite /auth/passkey_fido2_auth."
+  "login_pkce_required": "Saugiam prisijungimui su prieigos raktu standartiniame prisijungimo puslapyje reikia Home Assistant Core 2026.10 arba naujesnės versijos. Atnaujinkite Core arba tiesiogiai atidarykite /auth/passkey_fido2_auth.",
+  "app_waiting": "Tęskite naršyklėje. Grįžus į šį puslapį, jis bus atidarytas automatiškai.",
+  "app_open_browser": "Atidarykite naršyklę",
+  "app_cancel": "Atšaukti",
+  "app_title": "Prisijunkite prie programėlės",
+  "app_intro": "Tęskite tik tuo atveju, jei šį prisijungimą ką tik pradėjote patys, naudodamiesi „Home Assistant“ programėle šiame įrenginyje. Tas, kas jį pradėjo, gaus prieigą prie jūsų paskyros.",
+  "app_done": "Baigta. Dabar galite grįžti į programėlę.",
+  "app_return": "Grįžti į programėlę",
+  "app_sign_in_expired": "Šis prisijungimas nebegalioja arba jau buvo panaudotas. Grįžkite į programėlę ir pradėkite iš naujo.",
+  "app_other_network": "Programėlė ir ši naršyklė naudoja skirtingus ryšius. Išjunkite VPN ir „iCloud Private Relay“ arba prijunkite abu prie to paties tinklo. Tada vėl paleiskite programėlę.",
+  "app_network_unknown": "„Home Assistant“ nemato jūsų įrenginio adreso. Administratorius turi sukonfigūruoti atvirkštinį proxy, kad jis perduotų lankytojų adresus.",
+  "app_sign_in_disabled": "Programėlė pati negali naudoti prisijungimo raktų. Administratorius gali leisti jai naudoti naršyklę prisijungimo raktų integravimo nustatymuose. Kol tai nebus padaryta, prašome prisijungti naudodami savo slaptažodį."
 }

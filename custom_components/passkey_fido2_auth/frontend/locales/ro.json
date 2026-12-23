@@ -57,5 +57,16 @@
   "login_error": "Conectarea cu cheia de acces nu a putut fi finalizată. Încercați din nou sau utilizați parola.",
   "login_no_credentials": "Încă nu sunt înregistrate chei de acces. Conectați-vă mai întâi cu parola și adăugați una din panoul Chei de acces.",
   "login_unsupported": "Acest browser nu acceptă conectarea cu cheia de acces aici. Încercați un browser actual prin HTTPS.",
-  "login_pkce_required": "Autentificarea sigură cu passkey din pagina standard necesită Home Assistant Core 2026.10 sau o versiune mai nouă. Actualizați Core sau deschideți direct /auth/passkey_fido2_auth."
+  "login_pkce_required": "Autentificarea sigură cu passkey din pagina standard necesită Home Assistant Core 2026.10 sau o versiune mai nouă. Actualizați Core sau deschideți direct /auth/passkey_fido2_auth.",
+  "app_waiting": "Continuați în browser. Această pagină se reîncarcă automat când reveniți.",
+  "app_open_browser": "Deschideți browserul",
+  "app_cancel": "Anulează",
+  "app_title": "Conectează-te la aplicație",
+  "app_intro": "Continuați doar dacă tocmai ați inițiat personal această procedură de autentificare, în aplicația Home Assistant de pe acest dispozitiv. Persoana care a inițiat-o va avea acces la contul dumneavoastră.",
+  "app_done": "Gata. Acum poți reveni la aplicație.",
+  "app_return": "Înapoi la aplicație",
+  "app_sign_in_expired": "Această autentificare a expirat sau a fost deja utilizată. Reveniți la aplicație și începeți din nou.",
+  "app_other_network": "Aplicația și acest browser utilizează conexiuni diferite. Dezactivează VPN-ul și iCloud Private Relay sau conectează-le pe amândouă la aceeași rețea. Apoi, repornește aplicația.",
+  "app_network_unknown": "Home Assistant nu poate detecta adresa dispozitivului tău. Un administrator trebuie să configureze proxy-ul invers astfel încât acesta să transmită adresele vizitatorilor.",
+  "app_sign_in_disabled": "Aplicația nu poate utiliza singură cheile de acces. Un administrator îi poate permite să utilizeze browserul din opțiunile de integrare a cheilor de acces. Până atunci, vă rugăm să vă autentificați folosind parola."
 }

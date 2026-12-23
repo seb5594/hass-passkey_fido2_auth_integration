@@ -9,10 +9,12 @@
           "rp_name": "Nom de visualització de la part de confiança",
           "allowed_origins": "Orígens permesos (orígens HTTPS separats per comes)",
           "require_user_verification": "Requereix PIN o dades biomètriques (deixeu-ho per a les claus de seguretat només tàctils)",
-          "authenticator_mode": "Tipus de claus d’accés admesos"
+          "authenticator_mode": "Tipus de claus d’accés admesos",
+          "allow_app_sign_in": "Deixa que l'aplicació Companion iniciï la sessió amb claus d'accés a través del navegador"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "L'aplicació no pot utilitzar passkeys per si sola. Amb aquesta opció, la seva pàgina d'inici de sessió obre el teu navegador, que demana la passkey i retorna a l'aplicació. L'aplicació i el navegador han d'accedir a Home Assistant des de la mateixa xarxa. Algú dins d'aquesta xarxa encara podria enviar-te un enllaç a un inici de sessió que ha iniciat ell mateix, així que només confirma els inicis de sessió que tu mateix hagis iniciat."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Nom de visualització de la part de confiança",
           "allowed_origins": "Orígens permesos (orígens HTTPS separats per comes)",
           "require_user_verification": "Requereix PIN o biometria",
-          "authenticator_mode": "Tipus de claus d’accés admesos"
+          "authenticator_mode": "Tipus de claus d’accés admesos",
+          "allow_app_sign_in": "Deixa que l'aplicació Companion iniciï la sessió amb claus d'accés a través del navegador"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "L'aplicació no pot utilitzar passkeys per si sola. Amb aquesta opció, la seva pàgina d'inici de sessió obre el teu navegador, que demana la passkey i retorna a l'aplicació. L'aplicació i el navegador han d'accedir a Home Assistant des de la mateixa xarxa. Algú dins d'aquesta xarxa encara podria enviar-te un enllaç a un inici de sessió que ha iniciat ell mateix, així que només confirma els inicis de sessió que tu mateix hagis iniciat."
         }
       }
     },

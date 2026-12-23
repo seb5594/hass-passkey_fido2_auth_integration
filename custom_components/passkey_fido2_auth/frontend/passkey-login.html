@@ -10,13 +10,14 @@
     <link rel="stylesheet" href="{{ assets_url }}/passkey-login.css" />
     <script defer src="{{ assets_url }}/passkey-messages.js"></script>
     <script defer src="{{ assets_url }}/passkey-auth-login.js"></script>
+    <script defer src="{{ assets_url }}/passkey-companion-app.js"></script>
     <script defer src="{{ assets_url }}/passkey-login-page.js"></script>
   </head>
   <body>
     <main class="login-card" aria-labelledby="page-title">
       <img class="logo" src="/static/icons/favicon-192x192.png" alt="Home Assistant" />
       <h1 id="page-title" data-message="login_title">Sign in with a passkey</h1>
-      <p data-message="login_intro">
+      <p id="page-intro" data-message="login_intro">
         Use a passkey from Bitwarden, this device, or your registered security key.
         Choose Bitwarden in the browser or system prompt.
       </p>
@@ -37,7 +38,7 @@
       </button>
       <p id="login-status" class="status" role="status" aria-live="polite"></p>
       <p id="login-error" class="error" role="alert" hidden></p>
-      <a class="back-link" href="/" data-message="login_back">Back to Home Assistant</a>
+      <a id="back-link" class="back-link" href="/" data-message="login_back">Back to Home Assistant</a>
     </main>
     <footer class="app-footer" aria-label="Application information">
       <div class="app-footer-actions">

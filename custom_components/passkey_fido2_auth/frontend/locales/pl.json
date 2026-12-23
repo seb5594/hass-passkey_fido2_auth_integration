@@ -57,5 +57,16 @@
   "login_error": "Nie można ukończyć logowania za pomocą klucza dostępu. Spróbuj ponownie lub użyj hasła.",
   "login_no_credentials": "Nie zarejestrowano jeszcze żadnych kluczy dostępu. Najpierw zaloguj się przy użyciu swojego hasła i dodaj je z panelu Hasła.",
   "login_unsupported": "Ta przeglądarka nie obsługuje tutaj logowania za pomocą hasła. Wypróbuj aktualną przeglądarkę na HTTPS.",
-  "login_pkce_required": "Bezpieczne logowanie kluczem dostępu ze standardowej strony logowania wymaga Home Assistant Core 2026.10 lub nowszego. Zaktualizuj Core albo otwórz bezpośrednio /auth/passkey_fido2_auth."
+  "login_pkce_required": "Bezpieczne logowanie kluczem dostępu ze standardowej strony logowania wymaga Home Assistant Core 2026.10 lub nowszego. Zaktualizuj Core albo otwórz bezpośrednio /auth/passkey_fido2_auth.",
+  "app_waiting": "Kontynuuj w przeglądarce. Ta strona otworzy się automatycznie, gdy do niej wrócisz.",
+  "app_open_browser": "Otwórz przeglądarkę",
+  "app_cancel": "Anuluj",
+  "app_title": "Zaloguj się do aplikacji",
+  "app_intro": "Kontynuuj tylko wtedy, gdy sam właśnie rozpocząłeś tę procedurę logowania w aplikacji Home Assistant na tym urządzeniu. Osoba, która ją rozpoczęła, uzyska dostęp do Twojego konta.",
+  "app_done": "Gotowe. Możesz teraz wrócić do aplikacji.",
+  "app_return": "Powrót do aplikacji",
+  "app_sign_in_expired": "To logowanie wygasło lub zostało już wykorzystane. Wróć do aplikacji i spróbuj ponownie.",
+  "app_other_network": "Aplikacja i ta przeglądarka korzystają z różnych połączeń. Wyłącz VPN i funkcję iCloud Private Relay lub podłącz obie do tej samej sieci. Następnie uruchom aplikację ponownie.",
+  "app_network_unknown": "Home Assistant nie widzi adresu Twojego urządzenia. Administrator musi skonfigurować serwer proxy odwrotnego, tak aby przekazywał adresy odwiedzających.",
+  "app_sign_in_disabled": "Aplikacja nie może samodzielnie korzystać z kluczy dostępu. Administrator może zezwolić jej na korzystanie z przeglądarki w opcjach integracji kluczy dostępu. Do tego czasu prosimy o logowanie się przy użyciu hasła."
 }

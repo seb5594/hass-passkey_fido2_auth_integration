@@ -9,10 +9,12 @@
           "rp_name": "Bağlı Tarafın görünen adı",
           "allowed_origins": "İzin verilen kaynaklar (virgülle ayrılmış HTTPS kaynakları)",
           "require_user_verification": "PIN veya biyometri gerektir (yalnızca dokunmatik güvenlik anahtarları için bırakın)",
-          "authenticator_mode": "Desteklenen geçiş anahtarı türleri"
+          "authenticator_mode": "Desteklenen geçiş anahtarı türleri",
+          "allow_app_sign_in": "Companion Uygulamasının tarayıcı üzerinden geçiş anahtarlarıyla oturum açmasına izin verin"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Uygulama, geçiş anahtarlarını kendi başına kullanamaz. Bu seçenekle, uygulamanın oturum açma sayfası tarayıcınızı açar; tarayıcı, geçiş anahtarını ister ve ardından uygulamaya geri döner. Uygulama ve tarayıcı, Home Assistant’a aynı ağ üzerinden bağlanmalıdır. Bu ağdaki herhangi biri, kendi başlattığı bir oturum açma işleminin bağlantısını size gönderebilir; bu nedenle, yalnızca sizin başlattığınız oturum açma işlemlerini onaylayın."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Bağlı Tarafın görünen adı",
           "allowed_origins": "İzin verilen kaynaklar (virgülle ayrılmış HTTPS kaynakları)",
           "require_user_verification": "PIN veya biyometri gerektir",
-          "authenticator_mode": "Desteklenen geçiş anahtarı türleri"
+          "authenticator_mode": "Desteklenen geçiş anahtarı türleri",
+          "allow_app_sign_in": "Companion Uygulamasının tarayıcı üzerinden geçiş anahtarlarıyla oturum açmasına izin verin"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Uygulama, geçiş anahtarlarını kendi başına kullanamaz. Bu seçenekle, uygulamanın oturum açma sayfası tarayıcınızı açar; tarayıcı, geçiş anahtarını ister ve ardından uygulamaya geri döner. Uygulama ve tarayıcı, Home Assistant’a aynı ağ üzerinden bağlanmalıdır. Bu ağdaki herhangi biri, kendi başlattığı bir oturum açma işleminin bağlantısını size gönderebilir; bu nedenle, yalnızca sizin başlattığınız oturum açma işlemlerini onaylayın."
         }
       }
     },

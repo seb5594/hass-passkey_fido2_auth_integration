@@ -9,10 +9,12 @@
           "rp_name": "Enw arddangos Parti Dibynnol",
           "allowed_origins": "Tarddiad a ganiateir (tarddiad HTTPS wedi'i wahanu gan goma)",
           "require_user_verification": "Angen PIN neu fiometreg (gadewch i ffwrdd ar gyfer allweddi diogelwch cyffwrdd yn unig)",
-          "authenticator_mode": "Mathau pasio a gefnogir"
+          "authenticator_mode": "Mathau pasio a gefnogir",
+          "allow_app_sign_in": "Gadewch i'r Ap Cymar fewngofnodi â allweddi pas drwy'r porwr"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Ni all yr ap ddefnyddio allweddi pas ar ei ben ei hun. Gyda'r opsiwn hwn, mae ei dudalen mewngofnodi yn agor eich porwr, sy'n gofyn am yr allwedd bas ac yn dychwelyd i'r ap. Rhaid i'r ap a'r porwr gyrraedd Home Assistant o'r un rhwydwaith. Gallai rhywun yn y rhwydwaith hwnnw ddal i anfon dolen atoch i fewngofnodiad y maent wedi'i ddechrau eu hunain, felly dim ond mewngofnodiadau rydych chi wedi'u dechrau y dylech eu cadarnhau."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Enw arddangos Parti Dibynnol",
           "allowed_origins": "Tarddiad a ganiateir (tarddiad HTTPS wedi'i wahanu gan goma)",
           "require_user_verification": "Angen PIN neu fiometreg",
-          "authenticator_mode": "Mathau pasio a gefnogir"
+          "authenticator_mode": "Mathau pasio a gefnogir",
+          "allow_app_sign_in": "Gadewch i'r Ap Cymar fewngofnodi â allweddi pas drwy'r porwr"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Ni all yr ap ddefnyddio allweddi pas ar ei ben ei hun. Gyda'r opsiwn hwn, mae ei dudalen mewngofnodi yn agor eich porwr, sy'n gofyn am yr allwedd bas ac yn dychwelyd i'r ap. Rhaid i'r ap a'r porwr gyrraedd Home Assistant o'r un rhwydwaith. Gallai rhywun yn y rhwydwaith hwnnw ddal i anfon dolen atoch i fewngofnodiad y maent wedi'i ddechrau eu hunain, felly dim ond mewngofnodiadau rydych chi wedi'u dechrau y dylech eu cadarnhau."
         }
       }
     },

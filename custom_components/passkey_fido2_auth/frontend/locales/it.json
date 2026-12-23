@@ -57,5 +57,16 @@
   "login_error": "Impossibile completare l'accesso con la passkey. Riprova o usa la tua password.",
   "login_no_credentials": "Nessuna passkey è ancora registrata. Accedi prima con la tua password e aggiungine una dal pannello Passkey.",
   "login_unsupported": "Questo browser non supporta l'accesso con passkey qui. Prova un browser corrente su HTTPS.",
-  "login_pkce_required": "Per accedere in modo sicuro con una passkey dalla pagina standard serve Home Assistant Core 2026.10 o successivo. Aggiorna Core oppure apri direttamente /auth/passkey_fido2_auth."
+  "login_pkce_required": "Per accedere in modo sicuro con una passkey dalla pagina standard serve Home Assistant Core 2026.10 o successivo. Aggiorna Core oppure apri direttamente /auth/passkey_fido2_auth.",
+  "app_waiting": "Continua nel tuo browser. Questa pagina proseguirà automaticamente quando tornerai.",
+  "app_open_browser": "Apri il browser",
+  "app_cancel": "Annulla",
+  "app_title": "Accedi all'app",
+  "app_intro": "Procedi solo se hai avviato tu stesso questa procedura di accesso nell'app Home Assistant su questo dispositivo. Chiunque l'abbia avviata avrà accesso al tuo account.",
+  "app_done": "Fatto. Ora puoi tornare all'app.",
+  "app_return": "Torna all'app",
+  "app_sign_in_expired": "Questo accesso è scaduto o è già stato utilizzato. Torna all'app e riprova.",
+  "app_other_network": "L'app e questo browser utilizzano connessioni diverse. Disattiva la VPN e iCloud Private Relay oppure collega entrambi alla stessa rete. Quindi riavvia l'app.",
+  "app_network_unknown": "Home Assistant non riesce a rilevare l'indirizzo del tuo dispositivo. Un amministratore deve configurare il proxy inverso in modo che inoltri gli indirizzi dei visitatori.",
+  "app_sign_in_disabled": "L'app non può utilizzare le passkey autonomamente. Un amministratore può autorizzarne l'uso tramite il browser nelle opzioni di integrazione delle passkey. Fino ad allora, ti preghiamo di effettuare l'accesso con la tua password."
 }

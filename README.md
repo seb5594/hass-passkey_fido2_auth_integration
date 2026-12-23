@@ -35,6 +35,7 @@ The integration's setup flow, services, passkey management, and passkey sign-in 
 - Native Home Assistant `AuthProvider` with a passkey login flow.
 - Works with platform passkeys (such as Face ID, Touch ID, Android, and Windows Hello) and security keys that support WebAuthn, including YubiKeys over USB or NFC.
 - Works with passkeys saved in Bitwarden and other password managers, and tells you where each passkey ended up: in Bitwarden, on a YubiKey, on your phone, or on this device.
+- Works in the Companion App with the help of your browser, which asks for the passkey and returns to the app.
 - Names a new passkey automatically after its provider or model. You can rename it at any time.
 - Offers an admin selector for all passkeys or external security keys only. New setups ask for a PIN or biometrics, so a security key that someone finds is worthless without it.
 - Preserves Home Assistant's normal username and password login.
@@ -75,7 +76,9 @@ The default **All passkeys and security keys** mode requires a discoverable/resi
 
 ## Register a passkey
 
-Sign in to Home Assistant in a browser or in the Companion App and open **Passkeys** from the sidebar. Choose where the passkey should be saved, then tap **Add a passkey**. The integration recognizes the password manager, phone, or security key that answered and uses it as the name. If you prefer your own name, type it before you add the passkey, or tap **Rename** later. Bitwarden documents its supported platforms and setup in [Autofill Passkeys](https://bitwarden.com/help/storing-passkeys/).
+Sign in to Home Assistant in a browser and open **Passkeys** from the sidebar. Choose where the passkey should be saved, then tap **Add a passkey**. The integration recognizes the password manager, phone, or security key that answered and uses it as the name. If you prefer your own name, type it before you add the passkey, or tap **Rename** later. Bitwarden documents its supported platforms and setup in [Autofill Passkeys](https://bitwarden.com/help/storing-passkeys/).
+
+In the Companion App, the panel shows the button **Open the browser** instead, because the app cannot create passkeys.
 
 ### Why a passkey does not show up in Yubico Authenticator
 
@@ -89,7 +92,7 @@ The **Passkeys** panel shows only passkeys for the currently signed-in Home Assi
 
 The Passkeys panel and passkey login page include complete messages for all 65 locale codes currently listed by Home Assistant Core. Newly added translations were machine-generated and should be reviewed by native speakers. The newest texts are still in English in the Thai version.
 
-The integration serves Digital Asset Links at `/.well-known/assetlinks.json` for the official Android Companion signing certificates. The Companion App must also enable WebAuthn in its embedded WebView; releases that do not support this still need a system browser such as Chrome. WebView passkeys require the RP domain to serve this file directly over HTTPS.
+The integration serves Digital Asset Links at `/.well-known/assetlinks.json` for the official Android Companion signing certificates. The Companion App must also enable WebAuthn in its embedded WebView; releases that do not support this [use your browser](#sign-in-to-the-companion-app). WebView passkeys require the RP domain to serve this file directly over HTTPS.
 
 ## Sign in with a passkey
 
@@ -113,9 +116,25 @@ If the redirect is unavailable, open the dedicated passkey page directly:
 
 Save that URL as a bookmark on each device. The page keeps its explicit **Continue with passkey** button and hands a successful result back to Home Assistant's normal sign-in flow. The Home Assistant password provider remains available at the regular sign-in page.
 
-If an app starts the normal OAuth flow at `/auth/authorize?…`, replace only `/auth/authorize` with `/auth/passkey_fido2_auth` and keep the entire query string. The passkey page preserves `client_id`, `redirect_uri`, `state`, and PKCE parameters, then returns to the original callback after authentication. The Companion App must support WebAuthn in its embedded WebView to show the system passkey prompt there.
+If an app starts the normal OAuth flow at `/auth/authorize?…`, replace only `/auth/authorize` with `/auth/passkey_fido2_auth` and keep the entire query string. The passkey page preserves `client_id`, `redirect_uri`, `state`, and PKCE parameters, then returns to the original callback after authentication.
 
-WebAuthn requires a secure context. If your browser or the Android Companion App's embedded WebView reports WebAuthn as unavailable, open the same URL in an up-to-date system browser such as Chrome or Safari.
+WebAuthn requires a secure context. If your browser reports WebAuthn as unavailable, open the same URL in an up-to-date browser such as Chrome or Safari.
+
+### Sign in to the Companion App
+
+The apps for Android and iOS show Home Assistant in a web view that cannot use passkeys. The integration can ask your browser instead. To allow this, turn on **Let the Companion App sign in with passkeys through the browser** in the integration's **Options**. It is off by default.
+
+1. Select the passkey provider on the sign-in page of the app. The app opens your browser.
+2. Tap **Continue with passkey** and use your passkey.
+3. The browser returns to the app, which is now signed in. Safari first asks whether it may open the app.
+
+Whoever starts such a sign-in gets access to the account that confirms it. Somebody could therefore start a sign-in on their own phone and send you the link. This is why an administrator has to turn the option on, and why the app and the browser have to reach Home Assistant from the same network. If the app uses a local address at home, the browser may still use the public one. Only confirm a sign-in that you started yourself.
+
+If it does not work:
+
+- **The app and the browser use different connections:** Turn off VPN and iCloud Private Relay, or connect both to the same Wi-Fi.
+- **Home Assistant cannot see the address of your device:** Home Assistant only sees your reverse proxy or tunnel. Let the proxy pass on `X-Forwarded-For`, and set `use_x_forwarded_for` and `trusted_proxies` for the [`http` integration](https://www.home-assistant.io/integrations/http/#reverse-proxies).
+- **Android opens Chrome instead of your default browser, or nothing at all:** Android's app keeps links to its own server inside. The integration therefore adds a dot to the host name (`ha.example.com.`), which means the same address. Home Assistant itself and nginx accept this. Apache, Caddy, HAProxy, and Traefik refuse it. Behind these, the integration opens Chrome directly, so Chrome has to be installed.
 
 ## Use a passkey as a second factor (MFA)
 

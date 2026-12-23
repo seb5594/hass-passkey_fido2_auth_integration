@@ -57,5 +57,16 @@
   "login_error": "Login med adgangsnøgle kunne ikke fuldføres. Prøv igen, eller brug din adgangskode.",
   "login_no_credentials": "Ingen adgangsnøgler er registreret endnu. Log først ind med din adgangskode, og tilføj en fra panelet Adgangsnøgler.",
   "login_unsupported": "Denne browser understøtter ikke login med adgangsnøgle her. Prøv en aktuel browser over HTTPS.",
-  "login_pkce_required": "Sikkert passkey-login fra standardlogin-siden kræver Home Assistant Core 2026.10 eller nyere. Opdater Core, eller åbn /auth/passkey_fido2_auth direkte."
+  "login_pkce_required": "Sikkert passkey-login fra standardlogin-siden kræver Home Assistant Core 2026.10 eller nyere. Opdater Core, eller åbn /auth/passkey_fido2_auth direkte.",
+  "app_waiting": "Fortsæt i din browser. Denne side fortsætter af sig selv, når du vender tilbage.",
+  "app_open_browser": "Åbn browseren",
+  "app_cancel": "Annuller",
+  "app_title": "Log ind på appen",
+  "app_intro": "Fortsæt kun, hvis du selv lige har startet denne login-proces i Home Assistant-appen på denne enhed. Den person, der har startet den, får adgang til din konto.",
+  "app_done": "Færdig. Du kan nu vende tilbage til appen.",
+  "app_return": "Tilbage til appen",
+  "app_sign_in_expired": "Dette login er udløbet eller er allerede blevet brugt. Gå tilbage til appen og prøv igen.",
+  "app_other_network": "Appen og denne browser bruger forskellige forbindelser. Slå VPN og iCloud Private Relay fra, eller tilslut begge til det samme netværk. Start derefter appen igen.",
+  "app_network_unknown": "Home Assistant kan ikke se adressen på din enhed. En administrator skal konfigurere reverse-proxyen, så den videresender besøgende adresser.",
+  "app_sign_in_disabled": "Appen kan ikke bruge adgangsnøgler på egen hånd. En administrator kan give den tilladelse til at bruge browseren i indstillingerne for adgangsnøgleintegrationen. Indtil da bedes du logge ind med din adgangskode."
 }

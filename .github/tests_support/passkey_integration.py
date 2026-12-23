@@ -21,6 +21,7 @@ SETTINGS = {
     "allowed_origins": ORIGIN,
     "require_user_verification": False,
     "authenticator_mode": "all",
+    "allow_app_sign_in": False,
 }
 
 
@@ -43,22 +44,27 @@ def _forget_component(hass: Any, component: str) -> None:
         components.discard(component)
 
 
-async def async_setup_web_and_auth(hass: Any) -> None:
+async def async_setup_web_and_auth(
+    hass: Any, http: dict[str, Any] | None = None
+) -> None:
     """Start only what the integration needs.
 
     The whole frontend would also start onboarding, analytics, and more.
     """
     for component in ("http", "auth"):
         _forget_component(hass, component)
-        assert await async_setup_component(hass, component, {})
+        assert await async_setup_component(hass, component, {"http": http or {}})
 
 
 async def async_setup_passkeys(
-    hass: Any, start_web: bool = True, **settings: Any
+    hass: Any,
+    start_web: bool = True,
+    http: dict[str, Any] | None = None,
+    **settings: Any,
 ) -> MockConfigEntry:
     """Set up the integration as if the user had finished its dialog."""
     if start_web:
-        await async_setup_web_and_auth(hass)
+        await async_setup_web_and_auth(hass, http)
     entry = MockConfigEntry(
         domain=DOMAIN,
         title=f"Passkey Auth ({RP_ID})",

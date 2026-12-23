@@ -57,5 +57,16 @@
   "login_error": "Não foi possível concluir o login com chave de acesso. Tente novamente ou use sua senha.",
   "login_no_credentials": "Nenhuma senha foi registrada ainda. Faça login com sua senha primeiro e adicione uma no painel Chaves de acesso.",
   "login_unsupported": "Este navegador não suporta login com senha aqui. Experimente um navegador atual em HTTPS.",
-  "login_pkce_required": "O login seguro com passkey pela página padrão exige o Home Assistant Core 2026.10 ou mais recente. Atualize o Core ou abra /auth/passkey_fido2_auth diretamente."
+  "login_pkce_required": "O login seguro com passkey pela página padrão exige o Home Assistant Core 2026.10 ou mais recente. Atualize o Core ou abra /auth/passkey_fido2_auth diretamente.",
+  "app_waiting": "Continue no seu navegador. Esta página continua exibida automaticamente quando você voltar.",
+  "app_open_browser": "Abra o navegador",
+  "app_cancel": "Cancelar",
+  "app_title": "Faça login no aplicativo",
+  "app_intro": "Só continue se você mesmo tiver iniciado esse processo de login no aplicativo Home Assistant neste dispositivo. Quem quer que tenha iniciado o processo terá acesso à sua conta.",
+  "app_done": "Pronto. Agora você pode voltar ao aplicativo.",
+  "app_return": "Voltar ao aplicativo",
+  "app_sign_in_expired": "Este login expirou ou já foi usado. Volte ao aplicativo e tente novamente.",
+  "app_other_network": "O aplicativo e este navegador utilizam conexões diferentes. Desative a VPN e o iCloud Private Relay ou conecte ambos à mesma rede. Em seguida, reinicie o aplicativo.",
+  "app_network_unknown": "O Home Assistant não consegue identificar o endereço do seu dispositivo. Um administrador precisa configurar o proxy reverso para que ele repasse os endereços dos visitantes.",
+  "app_sign_in_disabled": "O aplicativo não pode usar chaves de acesso por conta própria. Um administrador pode habilitar o uso do navegador nas opções de integração das chaves de acesso. Até lá, faça login com sua senha."
 }

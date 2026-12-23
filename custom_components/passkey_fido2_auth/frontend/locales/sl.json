@@ -57,5 +57,16 @@
   "login_error": "Prijave z geslom ni bilo mogoče dokončati. Poskusite znova ali uporabite svoje geslo.",
   "login_no_credentials": "Nobeno geslo še ni registrirano. Najprej se prijavite s svojim geslom in ga dodajte na plošči Gesla.",
   "login_unsupported": "Ta brskalnik tukaj ne podpira prijave z geslom. Preizkusite trenutni brskalnik prek HTTPS.",
-  "login_pkce_required": "Za varno prijavo z dostopnim ključem na standardni strani potrebujete Home Assistant Core 2026.10 ali novejši. Posodobite Core ali neposredno odprite /auth/passkey_fido2_auth."
+  "login_pkce_required": "Za varno prijavo z dostopnim ključem na standardni strani potrebujete Home Assistant Core 2026.10 ali novejši. Posodobite Core ali neposredno odprite /auth/passkey_fido2_auth.",
+  "app_waiting": "Nadaljujte v brskalniku. Ta stran se bo sama nadaljevala, ko se vrnete.",
+  "app_open_browser": "Odpri brskalnik",
+  "app_cancel": "Prekliči",
+  "app_title": "Prijavi se v aplikacijo",
+  "app_intro": "Nadaljujte le, če ste to prijavo pravkar sami začeli v aplikaciji Home Assistant na tej napravi. Kdor koli jo je začel, bo dobil dostop do vašega računa.",
+  "app_done": "Končano. Zdaj se lahko vrneš v aplikacijo.",
+  "app_return": "Nazaj v aplikacijo",
+  "app_sign_in_expired": "Ta prijava je potekla ali je bila že uporabljena. Vrnite se v aplikacijo in začnite znova.",
+  "app_other_network": "Aplikacija in ta brskalnik uporabljata različne povezave. Izklopite VPN in iCloud Private Relay ali pa oba povežite z istim omrežjem. Nato ponovno zaženite aplikacijo.",
+  "app_network_unknown": "Home Assistant ne vidi naslova vaše naprave. Skrbnik mora nastaviti povratni proxy tako, da posreduje naslove obiskovalcev.",
+  "app_sign_in_disabled": "Aplikacija sama po sebi ne more uporabljati ključev za dostop. Upravitelj ji lahko v nastavitvah integracije ključev za dostop omogoči uporabo brskalnika. Do takrat se prosimo prijavite z geslom."
 }

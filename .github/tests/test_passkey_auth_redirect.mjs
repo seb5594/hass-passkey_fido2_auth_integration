@@ -11,7 +11,12 @@ import {
   settle,
 } from "../tests_support/browser_page.mjs";
 
-const SCRIPTS = ["passkey-messages.js", "passkey-auth-login.js", "passkey-auth-redirect.js"];
+const SCRIPTS = [
+  "passkey-messages.js",
+  "passkey-auth-login.js",
+  "passkey-companion-app.js",
+  "passkey-auth-redirect.js",
+];
 
 function loadLoginPage(options = {}) {
   const page = createPage({ url: authorizationUrl(), ...options });

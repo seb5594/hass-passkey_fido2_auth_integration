@@ -12,6 +12,7 @@ from homeassistant.core import callback
 from .const import (
     AUTHENTICATOR_MODE_ALL,
     AUTHENTICATOR_MODE_EXTERNAL_KEYS,
+    CONF_ALLOW_APP_SIGN_IN,
     CONF_ALLOWED_ORIGINS,
     CONF_AUTHENTICATOR_MODE,
     CONF_REQUIRE_USER_VERIFICATION,
@@ -121,6 +122,9 @@ def _build_schema(values: dict[str, Any]) -> vol.Schema:
             vol.Optional(
                 CONF_AUTHENTICATOR_MODE, default=values[CONF_AUTHENTICATOR_MODE]
             ): _authenticator_selector(),
+            vol.Optional(
+                CONF_ALLOW_APP_SIGN_IN, default=values[CONF_ALLOW_APP_SIGN_IN]
+            ): bool,
         }
     )
 

@@ -9,10 +9,12 @@
           "rp_name": "Wyświetlana nazwa strony ufającej",
           "allowed_origins": "Dozwolone źródła (adresy HTTPS oddzielone przecinkami)",
           "require_user_verification": "Wymagaj PIN-u lub biometrii (wyłącz dla kluczy wymagających tylko dotknięcia)",
-          "authenticator_mode": "Obsługiwane typy kluczy dostępu"
+          "authenticator_mode": "Obsługiwane typy kluczy dostępu",
+          "allow_app_sign_in": "Pozwól aplikacji towarzyszącej zalogować się za pomocą kluczy dostępu przez przeglądarkę"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Aplikacja nie może samodzielnie korzystać z kluczy dostępu. Po włączeniu tej opcji strona logowania aplikacji otwiera przeglądarkę, która prosi o podanie klucza dostępu, a następnie przekierowuje z powrotem do aplikacji. Aplikacja i przeglądarka muszą łączyć się z Home Assistant z tej samej sieci. Ktoś z tej sieci mógłby jednak wysłać Ci link do sesji logowania, którą sam zainicjował, dlatego potwierdzaj wyłącznie sesje logowania, które sam zainicjowałeś."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Wyświetlana nazwa strony ufającej",
           "allowed_origins": "Dozwolone źródła (adresy HTTPS oddzielone przecinkami)",
           "require_user_verification": "Wymagaj PIN-u lub biometrii",
-          "authenticator_mode": "Obsługiwane typy kluczy dostępu"
+          "authenticator_mode": "Obsługiwane typy kluczy dostępu",
+          "allow_app_sign_in": "Pozwól aplikacji towarzyszącej zalogować się za pomocą kluczy dostępu przez przeglądarkę"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Aplikacja nie może samodzielnie korzystać z kluczy dostępu. Po włączeniu tej opcji strona logowania aplikacji otwiera przeglądarkę, która prosi o podanie klucza dostępu, a następnie przekierowuje z powrotem do aplikacji. Aplikacja i przeglądarka muszą łączyć się z Home Assistant z tej samej sieci. Ktoś z tej sieci mógłby jednak wysłać Ci link do sesji logowania, którą sam zainicjował, dlatego potwierdzaj wyłącznie sesje logowania, które sam zainicjowałeś."
         }
       }
     },

@@ -9,10 +9,12 @@
           "rp_name": "Ainm taispeána an Pháirtí Ag brath",
           "allowed_origins": "Bunús ceadaithe (bunús HTTPS scartha le camóg)",
           "require_user_verification": "Teastaíonn PIN nó bithmhéadracht (fág amach le haghaidh eochracha slándála tadhaill amháin)",
-          "authenticator_mode": "Cineálacha pasfhocal tacaithe"
+          "authenticator_mode": "Cineálacha pasfhocal tacaithe",
+          "allow_app_sign_in": "Lig don Aip Chomhlach logáil isteach le heochracha pas tríd an bhrabhsálaí"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Ní féidir leis an aip eochracha pas a úsáid léi féin. Leis an rogha seo, osclaíonn a leathanach logála isteach do bhrabhsálaí, a iarrann an eochair phas agus a fhilleann ar an aip. Caithfidh an aip agus an brabhsálaí rochtain a fháil ar Home Assistant ón líonra céanna. D'fhéadfadh duine éigin ar an líonra sin nasc a sheoladh chugat fós chuig logáil isteach a thosaigh siad féin, mar sin, ní dhearbhaigh ach na logálacha isteach a thosaigh tú féin."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Ainm taispeána an Pháirtí Ag brath",
           "allowed_origins": "Bunús ceadaithe (bunús HTTPS scartha le camóg)",
           "require_user_verification": "A cheangal ar PIN nó bithmhéadracht",
-          "authenticator_mode": "Cineálacha pasfhocal tacaithe"
+          "authenticator_mode": "Cineálacha pasfhocal tacaithe",
+          "allow_app_sign_in": "Lig don Aip Chomhlach logáil isteach le heochracha pas tríd an bhrabhsálaí"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Ní féidir leis an aip eochracha pas a úsáid léi féin. Leis an rogha seo, osclaíonn a leathanach logála isteach do bhrabhsálaí, a iarrann an eochair phas agus a fhilleann ar an aip. Caithfidh an aip agus an brabhsálaí rochtain a fháil ar Home Assistant ón líonra céanna. D'fhéadfadh duine éigin ar an líonra sin nasc a sheoladh chugat fós chuig logáil isteach a thosaigh siad féin, mar sin, ní dhearbhaigh ach na logálacha isteach a thosaigh tú féin."
         }
       }
     },

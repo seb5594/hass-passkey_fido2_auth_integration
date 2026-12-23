@@ -12,6 +12,7 @@ CONF_RP_NAME = "rp_name"
 CONF_ALLOWED_ORIGINS = "allowed_origins"
 CONF_REQUIRE_USER_VERIFICATION = "require_user_verification"
 CONF_AUTHENTICATOR_MODE = "authenticator_mode"
+CONF_ALLOW_APP_SIGN_IN = "allow_app_sign_in"
 
 AUTHENTICATOR_MODE_ALL = "all"
 AUTHENTICATOR_MODE_EXTERNAL_KEYS = "external_keys"

@@ -21,7 +21,12 @@ _LOGGER = logging.getLogger(__name__)
 
 _PAGE_PATH = "/auth/authorize"
 _SCRIPT_MARKER = "data-passkey-fido2-auth"
-_SCRIPTS = ("passkey-messages.js", "passkey-auth-login.js", "passkey-auth-redirect.js")
+_SCRIPTS = (
+    "passkey-messages.js",
+    "passkey-auth-login.js",
+    "passkey-companion-app.js",
+    "passkey-auth-redirect.js",
+)
 
 # These describe Core's file. Its missing extension would even turn the page into
 # a download.

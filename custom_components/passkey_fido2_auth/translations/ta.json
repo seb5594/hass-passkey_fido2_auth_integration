@@ -9,10 +9,12 @@
           "rp_name": "நம்பியிருக்கும் கட்சி காட்சி பெயர்",
           "allowed_origins": "அனுமதிக்கப்பட்ட மூலங்கள் (காற்புள்ளியால் பிரிக்கப்பட்ட HTTPS மூலங்கள்)",
           "require_user_verification": "PIN அல்லது பயோமெட்ரிக்ஸ் தேவை (தொடு-மட்டும் பாதுகாப்பு விசைகளுக்கு விட்டு விடுங்கள்)",
-          "authenticator_mode": "ஆதரிக்கப்படும் பாஸ்கி வகைகள்"
+          "authenticator_mode": "ஆதரிக்கப்படும் பாஸ்கி வகைகள்",
+          "allow_app_sign_in": "கம்பேனியன் செயலியை உலாவியின் மூலம் பாஸ்கீகள் கொண்டு உள்நுழைய அனுமதிக்கவும்"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "இந்தச் செயலியால் தனியாக பாஸ்கீகளைப் பயன்படுத்த முடியாது. இந்த விருப்பத்தின் மூலம், அதன் உள்நுழைவுப் பக்கம் உங்கள் உலாவியைத் திறந்து, பாஸ்கீயைக் கேட்டு, மீண்டும் செயலிக்குத் திரும்புகிறது. செயலியும் உலாவியும் ஒரே நெட்வொர்க்கிலிருந்து ஹோம் அசிஸ்டண்டை அணுக வேண்டும். அந்த நெட்வொர்க்கில் உள்ள யாராவது தாங்களாகவே தொடங்கிய ஒரு உள்நுழைவுக்கு உங்களை அழைக்கும் இணைப்பை உங்களுக்கு அனுப்பக்கூடும், எனவே நீங்கள் தொடங்கிய உள்நுழைவுகளை மட்டுமே உறுதிப்படுத்தவும்."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "நம்பியிருக்கும் கட்சி காட்சி பெயர்",
           "allowed_origins": "அனுமதிக்கப்பட்ட மூலங்கள் (காற்புள்ளியால் பிரிக்கப்பட்ட HTTPS மூலங்கள்)",
           "require_user_verification": "PIN அல்லது பயோமெட்ரிக்ஸ் தேவை",
-          "authenticator_mode": "ஆதரிக்கப்படும் பாஸ்கி வகைகள்"
+          "authenticator_mode": "ஆதரிக்கப்படும் பாஸ்கி வகைகள்",
+          "allow_app_sign_in": "கம்பேனியன் செயலியை உலாவியின் மூலம் பாஸ்கீகள் கொண்டு உள்நுழைய அனுமதிக்கவும்"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "இந்தச் செயலியால் தனியாக பாஸ்கீகளைப் பயன்படுத்த முடியாது. இந்த விருப்பத்தின் மூலம், அதன் உள்நுழைவுப் பக்கம் உங்கள் உலாவியைத் திறந்து, பாஸ்கீயைக் கேட்டு, மீண்டும் செயலிக்குத் திரும்புகிறது. செயலியும் உலாவியும் ஒரே நெட்வொர்க்கிலிருந்து ஹோம் அசிஸ்டண்டை அணுக வேண்டும். அந்த நெட்வொர்க்கில் உள்ள யாராவது தாங்களாகவே தொடங்கிய ஒரு உள்நுழைவுக்கு உங்களை அழைக்கும் இணைப்பை உங்களுக்கு அனுப்பக்கூடும், எனவே நீங்கள் தொடங்கிய உள்நுழைவுகளை மட்டுமே உறுதிப்படுத்தவும்."
         }
       }
     },

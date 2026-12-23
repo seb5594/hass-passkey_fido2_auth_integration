@@ -10,7 +10,7 @@ from .const import DATA_RUNTIME, DOMAIN
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
-    from .application import WebAuthnService
+    from .application import AppSignIns, WebAuthnService
     from .auth_provider import PasskeyAuthProvider
     from .infrastructure import CredentialRepository
     from .mfa_provider import PasskeyMfaAuthModule
@@ -24,6 +24,7 @@ class PasskeyRuntime:
     provider: PasskeyAuthProvider
     mfa_module: PasskeyMfaAuthModule | None
     stop_listening: Callable[[], None]
+    app_sign_ins: AppSignIns | None  # nothing unless an administrator allowed it
     _preparation: Any = field(default=None, repr=False)
 
     @property
@@ -31,9 +32,10 @@ class PasskeyRuntime:
         """Return the service for the current settings."""
         return self.provider.webauthn_service
 
-    def apply(self, webauthn: WebAuthnService) -> None:
+    def apply(self, webauthn: WebAuthnService, app_sign_ins: AppSignIns | None) -> None:
         """Use changed settings from the next request on."""
         self.provider.webauthn_service = webauthn
+        self.app_sign_ins = app_sign_ins
         self._preparation = None
 
     def prepare_verification(self, hass: HomeAssistant) -> None:

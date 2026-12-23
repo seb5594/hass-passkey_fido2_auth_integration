@@ -9,10 +9,12 @@
           "rp_name": "証明書利用者の表示名",
           "allowed_origins": "許可されたオリジン (カンマ区切りの HTTPS オリジン)",
           "require_user_verification": "PIN または生体認証が必要です (タッチ専用セキュリティ キーの場合は省略します)",
-          "authenticator_mode": "対応するパスキーの種類"
+          "authenticator_mode": "対応するパスキーの種類",
+          "allow_app_sign_in": "コンパニオンアプリがブラウザ経由でパスキーを使用してサインインできるようにする"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "このアプリは、単独ではパスキーを使用できません。このオプションを選択すると、アプリのサインインページからブラウザが起動し、ブラウザ側でパスキーの入力を求められた後、アプリに戻ります。アプリとブラウザは、同じネットワークから Home Assistant にアクセスする必要があります。そのネットワーク内の誰かが、自分で開始したサインインへのリンクをあなたに送信する可能性があるため、自分が開始したサインインのみを確認するようにしてください。"
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "証明書利用者の表示名",
           "allowed_origins": "許可されたオリジン (カンマ区切りの HTTPS オリジン)",
           "require_user_verification": "PIN または生体認証が必要",
-          "authenticator_mode": "対応するパスキーの種類"
+          "authenticator_mode": "対応するパスキーの種類",
+          "allow_app_sign_in": "コンパニオンアプリがブラウザ経由でパスキーを使用してサインインできるようにする"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "このアプリは、単独ではパスキーを使用できません。このオプションを選択すると、アプリのサインインページからブラウザが起動し、ブラウザ側でパスキーの入力を求められた後、アプリに戻ります。アプリとブラウザは、同じネットワークから Home Assistant にアクセスする必要があります。そのネットワーク内の誰かが、自分で開始したサインインへのリンクをあなたに送信する可能性があるため、自分が開始したサインインのみを確認するようにしてください。"
         }
       }
     },

@@ -57,5 +57,16 @@
   "login_error": "La connexion par mot de passe n'a pas pu être effectuée. Réessayez ou utilisez votre mot de passe.",
   "login_no_credentials": "Aucun mot de passe n'est encore enregistré. Connectez-vous d'abord avec votre mot de passe et ajoutez-en un à partir du panneau Clés d'accès.",
   "login_unsupported": "Ce navigateur ne prend pas en charge la connexion par mot de passe ici. Essayez un navigateur actuel via HTTPS.",
-  "login_pkce_required": "La connexion sécurisée par passkey depuis la page de connexion standard nécessite Home Assistant Core 2026.10 ou une version ultérieure. Mettez Core à jour ou ouvrez directement /auth/passkey_fido2_auth."
+  "login_pkce_required": "La connexion sécurisée par passkey depuis la page de connexion standard nécessite Home Assistant Core 2026.10 ou une version ultérieure. Mettez Core à jour ou ouvrez directement /auth/passkey_fido2_auth.",
+  "app_waiting": "Continuez dans votre navigateur. Cette page se chargera automatiquement lorsque vous y reviendrez.",
+  "app_open_browser": "Ouvrez le navigateur",
+  "app_cancel": "Annuler",
+  "app_title": "Connectez-vous à l'application",
+  "app_intro": "Ne continuez que si vous venez de lancer vous-même cette procédure de connexion dans l'application Home Assistant sur cet appareil. La personne qui l'a lancée aura alors accès à votre compte.",
+  "app_done": "C'est fait. Vous pouvez maintenant retourner dans l'application.",
+  "app_return": "Retour à l'application",
+  "app_sign_in_expired": "Cette connexion a expiré ou a déjà été utilisée. Retournez dans l'application et recommencez.",
+  "app_other_network": "L'application et ce navigateur utilisent des connexions différentes. Désactivez le VPN et iCloud Private Relay, ou connectez-les tous les deux au même réseau. Redémarrez ensuite l'application.",
+  "app_network_unknown": "Home Assistant ne parvient pas à détecter l'adresse de votre appareil. Un administrateur doit configurer le proxy inverse afin qu'il transmette les adresses des visiteurs.",
+  "app_sign_in_disabled": "L'application ne peut pas utiliser les clés d'accès de manière autonome. Un administrateur peut l'autoriser à utiliser le navigateur dans les options d'intégration des clés d'accès. En attendant, veuillez vous connecter à l'aide de votre mot de passe."
 }

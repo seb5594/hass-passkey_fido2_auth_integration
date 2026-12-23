@@ -57,5 +57,16 @@
   "login_error": "Níorbh fhéidir síniú isteach an phas a chomhlánú. Bain triail eile as nó bain úsáid as do phasfhocal.",
   "login_no_credentials": "Níl aon pasfhocail cláraithe fós. Sínigh isteach le do phasfhocal ar dtús agus cuir ceann ó phainéal na bPasanna leis.",
   "login_unsupported": "Ní thacaíonn an brabhsálaí seo le síniú isteach an pasfhocail. Bain triail as brabhsálaí reatha thar HTTPS.",
-  "login_pkce_required": "Teastaíonn Home Assistant Core 2026.10 nó níos nuaí chun síniú isteach go slán le passkey ón leathanach caighdeánach. Nuashonraigh Core nó oscail /auth/passkey_fido2_auth go díreach."
+  "login_pkce_required": "Teastaíonn Home Assistant Core 2026.10 nó níos nuaí chun síniú isteach go slán le passkey ón leathanach caighdeánach. Nuashonraigh Core nó oscail /auth/passkey_fido2_auth go díreach.",
+  "app_waiting": "Lean ort i do bhrabhsálaí. Leanann an leathanach seo air féin nuair a fhillfidh tú.",
+  "app_open_browser": "Oscail an brabhsálaí",
+  "app_cancel": "Cealaigh",
+  "app_title": "Logáil isteach san aip",
+  "app_intro": "Ná lean ar aghaidh ach amháin má thosaigh tú féin an síniú isteach seo sa aip Home Assistant ar an ngléas seo. Gheobhaidh an té a thosaigh é rochtain ar do chuntas.",
+  "app_done": "Déanta. Is féidir leat filleadh ar an aip anois.",
+  "app_return": "Ar ais go dtí an aip",
+  "app_sign_in_expired": "Tá an seisiún logála isteach seo imithe in éag nó baineadh úsáid as cheana. Téigh ar ais chuig an aip agus tosaigh arís.",
+  "app_other_network": "Úsáideann an aip agus an brabhsálaí seo naisc éagsúla. Múch an VPN agus iCloud Private Relay nó ceangail an dá cheann den líonra céanna. Ansin, tosú arís san aip.",
+  "app_network_unknown": "Ní féidir le Home Assistant seoladh do ghléis a fheiceáil. Caithfidh riarthóir an t-idirghabhálaí cúlchéimneach a chur ar bun ionas go seachadann sé seoltaí na gcuairteoirí.",
+  "app_sign_in_disabled": "Ní féidir leis an aip eochracha pas a úsáid léi féin. Is féidir le riarthóir cead a thabhairt di an brabhsálaí a úsáid i roghanna an chomhtháthaithe eochracha pas. Go dtí sin, logáil isteach le do phasfhocal, le do thoil."
 }

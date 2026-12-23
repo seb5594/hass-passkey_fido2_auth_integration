@@ -79,6 +79,34 @@
       "This browser does not support passkey sign-in here. Try a current browser over HTTPS.",
     login_pkce_required:
       "Home Assistant Core 2026.10 or newer is required for secure passkey sign-in from the standard login. Update Core or open /auth/passkey_fido2_auth directly.",
+    app_waiting: "Continue in your browser. This page carries on by itself when you come back.",
+    app_open_browser: "Open the browser",
+    app_cancel: "Cancel",
+    app_title: "Sign in to the app",
+    app_intro:
+      "Only continue if you just started this sign-in yourself, in the Home Assistant app on this device. Whoever started it gets access to your account.",
+    app_done: "Done. You can go back to the app now.",
+    app_return: "Back to the app",
+    app_sign_in_expired:
+      "This sign-in has expired or was already used. Go back to the app and start again.",
+    app_other_network:
+      "The app and this browser use different connections. Turn off VPN and iCloud Private Relay or connect both to the same network. Then start again in the app.",
+    app_network_unknown:
+      "Home Assistant cannot see the address of your device. An administrator has to set up the reverse proxy so that it passes on the addresses of visitors.",
+    app_sign_in_disabled:
+      "The app cannot use passkeys on its own. An administrator can allow it to use the browser in the options of the passkey integration. Until then, please sign in with your password.",
+  };
+
+  // What to say about the refusals of the server and the scripts during a sign-in
+  const LOGIN_ERRORS = {
+    app_network_unknown: "app_network_unknown",
+    app_other_network: "app_other_network",
+    app_sign_in_disabled: "app_sign_in_disabled",
+    app_sign_in_expired: "app_sign_in_expired",
+    invalid_auth: "login_invalid",
+    login_unsupported: "login_unsupported",
+    no_credentials_registered: "login_no_credentials",
+    oauth_pkce_unsupported: "login_pkce_required",
   };
 
   const LOCALES = `
@@ -136,5 +164,5 @@
     return { locale, texts: { ...ENGLISH, ...(await loadTexts(locale, assetsUrl)) } };
   }
 
-  window.haPasskeyMessages = { ENGLISH, LOCALES, load, matchLocale };
+  window.haPasskeyMessages = { ENGLISH, LOCALES, LOGIN_ERRORS, load, matchLocale };
 })();

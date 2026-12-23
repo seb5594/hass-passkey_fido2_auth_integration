@@ -120,6 +120,5 @@ class AuthChallenge:
 
     challenge_id: str
     challenge_bytes: bytes
-    expires_at_monotonic: float
     user_id: str | None = None
     names_credentials: bool = False  # the browser was told which passkeys to use

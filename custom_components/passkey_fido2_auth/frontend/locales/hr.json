@@ -57,5 +57,16 @@
   "login_error": "Prijava šifrom nije mogla biti dovršena. Pokušajte ponovno ili upotrijebite svoju lozinku.",
   "login_no_credentials": "Još nije registriran nijedan pristupni ključ. Najprije se prijavite svojom zaporkom i dodajte je s ploče Zaporke.",
   "login_unsupported": "Ovaj preglednik ne podržava ovdje prijavu šifrom. Isprobajte trenutni preglednik preko HTTPS.",
-  "login_pkce_required": "Sigurna prijava pristupnim ključem sa standardne stranice zahtijeva Home Assistant Core 2026.10 ili noviji. Ažurirajte Core ili izravno otvorite /auth/passkey_fido2_auth."
+  "login_pkce_required": "Sigurna prijava pristupnim ključem sa standardne stranice zahtijeva Home Assistant Core 2026.10 ili noviji. Ažurirajte Core ili izravno otvorite /auth/passkey_fido2_auth.",
+  "app_waiting": "Nastavite u svom pregledniku. Ova se stranica sama nastavi kada se vratite.",
+  "app_open_browser": "Otvorite preglednik",
+  "app_cancel": "Otkaži",
+  "app_title": "Prijavite se u aplikaciju",
+  "app_intro": "Nastavite samo ako ste vi sami upravo pokrenuli ovu prijavu u aplikaciji Home Assistant na ovom uređaju. Tko god ju je pokrenuo, dobiva pristup vašem računu.",
+  "app_done": "Gotovo. Sada se možete vratiti u aplikaciju.",
+  "app_return": "Povratak u aplikaciju",
+  "app_sign_in_expired": "Ova prijava je istekla ili je već korištena. Vratite se u aplikaciju i pokušajte ponovno.",
+  "app_other_network": "Aplikacija i ovaj preglednik koriste različite veze. Isključite VPN i iCloud Private Relay ili ih oboje povežite na istu mrežu. Zatim ponovno pokrenite aplikaciju.",
+  "app_network_unknown": "Home Assistant ne može vidjeti adresu vašeg uređaja. Administrator mora postaviti obrnuti proxy kako bi prosljeđivao adrese posjetitelja.",
+  "app_sign_in_disabled": "Aplikacija sama ne može koristiti passkeys. Administrator može u postavkama integracije passkeya omogućiti korištenje preglednika. Do tada se molimo prijavite sa svojom lozinkom."
 }

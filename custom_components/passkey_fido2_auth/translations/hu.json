@@ -9,10 +9,12 @@
           "rp_name": "Függő fél megjelenített neve",
           "allowed_origins": "Engedélyezett eredet (vesszővel elválasztott HTTPS-eredet)",
           "require_user_verification": "PIN vagy biometrikus adatok szükségesek (csak érintéssel használható biztonsági kulcsok esetén hagyd ki)",
-          "authenticator_mode": "Támogatott jelkulcstípusok"
+          "authenticator_mode": "Támogatott jelkulcstípusok",
+          "allow_app_sign_in": "Engedélyezze, hogy a Companion App a böngészőn keresztül passkey-ekkel jelentkezzen be"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Az alkalmazás önmagában nem tudja használni a passkey-eket. Ezzel az opcióval a bejelentkezési oldal megnyitja a böngészőt, amely kéri a passkeyt, majd visszatér az alkalmazásba. Az alkalmazásnak és a böngészőnek ugyanabból a hálózatból kell elérnie a Home Assistantet. Előfordulhat, hogy valaki abból a hálózatból elküld neked egy linket egy olyan bejelentkezéshez, amelyet ő maga indított el, ezért csak azokat a bejelentkezéseket erősítsd meg, amelyeket te magad indítottál el."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Függő fél megjelenített neve",
           "allowed_origins": "Engedélyezett eredet (vesszővel elválasztott HTTPS-eredet)",
           "require_user_verification": "PIN vagy biometrikus adatok szükségesek",
-          "authenticator_mode": "Támogatott jelkulcstípusok"
+          "authenticator_mode": "Támogatott jelkulcstípusok",
+          "allow_app_sign_in": "Engedélyezze, hogy a Companion App a böngészőn keresztül passkey-ekkel jelentkezzen be"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Az alkalmazás önmagában nem tudja használni a passkey-eket. Ezzel az opcióval a bejelentkezési oldal megnyitja a böngészőt, amely kéri a passkeyt, majd visszatér az alkalmazásba. Az alkalmazásnak és a böngészőnek ugyanabból a hálózatból kell elérnie a Home Assistantet. Előfordulhat, hogy valaki abból a hálózatból elküld neked egy linket egy olyan bejelentkezéshez, amelyet ő maga indított el, ezért csak azokat a bejelentkezéseket erősítsd meg, amelyeket te magad indítottál el."
         }
       }
     },

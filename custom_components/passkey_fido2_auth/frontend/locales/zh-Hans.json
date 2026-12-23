@@ -57,5 +57,16 @@
   "login_error": "无法完成密钥登录。再试一次或使用您的密码。",
   "login_no_credentials": "尚未注册任何密钥。首先使用您的密码登录，然后从“密钥”面板中添加一个。",
   "login_unsupported": "此浏览器不支持此处的密钥登录。通过 HTTPS 尝试使用当前浏览器。",
-  "login_pkce_required": "从标准登录页安全地使用通行密钥登录需要 Home Assistant Core 2026.10 或更高版本。请更新 Core，或直接打开 /auth/passkey_fido2_auth。"
+  "login_pkce_required": "从标准登录页安全地使用通行密钥登录需要 Home Assistant Core 2026.10 或更高版本。请更新 Core，或直接打开 /auth/passkey_fido2_auth。",
+  "app_waiting": "在浏览器中继续。当您返回时，该页面会自动继续加载。",
+  "app_open_browser": "打开浏览器",
+  "app_cancel": "取消",
+  "app_title": "登录该应用",
+  "app_intro": "仅当您刚刚在此设备的 Home Assistant 应用中自行启动了此登录操作时，才继续操作。无论谁启动了此操作，都将获得访问您账户的权限。",
+  "app_done": "完成。现在你可以返回应用了。",
+  "app_return": "返回应用",
+  "app_sign_in_expired": "此登录已过期或已被使用。请返回应用并重新开始。",
+  "app_other_network": "该应用和此浏览器使用的连接不同。请关闭 VPN 和 iCloud 私密中继，或者将两者连接到同一网络。然后在应用中重新开始。",
+  "app_network_unknown": "Home Assistant 无法识别您的设备地址。管理员需要配置反向代理，使其能够转发访客的地址。",
+  "app_sign_in_disabled": "该应用无法自行使用通行密钥。管理员可以在通行密钥集成选项中允许其使用浏览器。在此之前，请使用密码登录。"
 }

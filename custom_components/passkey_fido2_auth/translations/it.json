@@ -9,10 +9,12 @@
           "rp_name": "Nome visualizzato della relying party",
           "allowed_origins": "Origini consentite (origini HTTPS separate da virgole)",
           "require_user_verification": "Richiedi PIN o biometria (disattiva per chiavi che richiedono solo il tocco)",
-          "authenticator_mode": "Tipi di passkey supportati"
+          "authenticator_mode": "Tipi di passkey supportati",
+          "allow_app_sign_in": "Consenti all'app Companion di effettuare l'accesso tramite passkey dal browser"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "L'app non può utilizzare le passkey autonomamente. Con questa opzione, la pagina di accesso dell'app apre il browser, che richiede la passkey e poi torna all'app. L'app e il browser devono connettersi a Home Assistant dalla stessa rete. Qualcuno all'interno di quella rete potrebbe comunque inviarti un link a una procedura di accesso avviata da lui stesso, quindi conferma solo gli accessi che hai avviato tu."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Nome visualizzato della relying party",
           "allowed_origins": "Origini consentite (origini HTTPS separate da virgole)",
           "require_user_verification": "Richiedi PIN o biometria",
-          "authenticator_mode": "Tipi di passkey supportati"
+          "authenticator_mode": "Tipi di passkey supportati",
+          "allow_app_sign_in": "Consenti all'app Companion di effettuare l'accesso tramite passkey dal browser"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "L'app non può utilizzare le passkey autonomamente. Con questa opzione, la pagina di accesso dell'app apre il browser, che richiede la passkey e poi torna all'app. L'app e il browser devono connettersi a Home Assistant dalla stessa rete. Qualcuno all'interno di quella rete potrebbe comunque inviarti un link a una procedura di accesso avviata da lui stesso, quindi conferma solo gli accessi che hai avviato tu."
         }
       }
     },

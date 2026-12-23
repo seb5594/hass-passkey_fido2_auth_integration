@@ -57,5 +57,16 @@
   "login_error": "Het inloggen met de toegangssleutel kon niet worden voltooid. Probeer het opnieuw of gebruik uw wachtwoord.",
   "login_no_credentials": "Er zijn nog geen toegangscodes geregistreerd. Meld u eerst aan met uw wachtwoord en voeg er een toe via het paneel Wachtwoordsleutels.",
   "login_unsupported": "Deze browser ondersteunt hier geen aanmelding met een wachtwoord. Probeer een huidige browser via HTTPS.",
-  "login_pkce_required": "Voor veilige passkey-aanmelding via de standaardaanmeldpagina is Home Assistant Core 2026.10 of nieuwer vereist. Werk Core bij of open /auth/passkey_fido2_auth rechtstreeks."
+  "login_pkce_required": "Voor veilige passkey-aanmelding via de standaardaanmeldpagina is Home Assistant Core 2026.10 of nieuwer vereist. Werk Core bij of open /auth/passkey_fido2_auth rechtstreeks.",
+  "app_waiting": "Ga verder in je browser. Deze pagina gaat vanzelf verder wanneer je terugkomt.",
+  "app_open_browser": "Open de browser",
+  "app_cancel": "Annuleren",
+  "app_title": "Log in op de app",
+  "app_intro": "Ga alleen verder als je dit inlogproces zelf zojuist hebt gestart in de Home Assistant-app op dit apparaat. Degene die het heeft gestart, krijgt toegang tot je account.",
+  "app_done": "Klaar. Je kunt nu teruggaan naar de app.",
+  "app_return": "Terug naar de app",
+  "app_sign_in_expired": "Deze aanmelding is verlopen of is al gebruikt. Ga terug naar de app en begin opnieuw.",
+  "app_other_network": "De app en deze browser maken gebruik van verschillende verbindingen. Schakel VPN en iCloud Private Relay uit, of verbind beide met hetzelfde netwerk. Start de app vervolgens opnieuw op.",
+  "app_network_unknown": "Home Assistant kan het adres van je apparaat niet zien. Een beheerder moet de reverse proxy zo instellen dat deze de adressen van bezoekers doorgeeft.",
+  "app_sign_in_disabled": "De app kan zelf geen passkeys gebruiken. Een beheerder kan in de instellingen voor de passkey-integratie toestaan dat de app de browser gebruikt. Log tot die tijd in met je wachtwoord."
 }

@@ -9,10 +9,12 @@
           "rp_name": "שם תצוגה של צד מסתמך",
           "allowed_origins": "מקורות מותרים (מקורות HTTPS מופרדים בפסיק)",
           "require_user_verification": "דרוש PIN או ביומטריה (הפסק למפתחות אבטחה למגע בלבד)",
-          "authenticator_mode": "סוגי מפתחות גישה נתמכים"
+          "authenticator_mode": "סוגי מפתחות גישה נתמכים",
+          "allow_app_sign_in": "אפשר לאפליקציית Companion להתחבר באמצעות מפתחות גישה דרך הדפדפן"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "האפליקציה אינה יכולה להשתמש במפתחות גישה באופן עצמאי. כאשר אפשרות זו מופעלת, דף הכניסה שלה פותח את הדפדפן שלך, אשר מבקש את מפתח הגישה וחוזר לאפליקציה. האפליקציה והדפדפן חייבים לגשת ל-Home Assistant מאותה רשת. מישהו באותה רשת עדיין יכול לשלוח לך קישור לכניסה שהוא יזם בעצמו, ולכן יש לאשר רק כניסות שיזמת בעצמך."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "שם תצוגה של צד מסתמך",
           "allowed_origins": "מקורות מותרים (מקורות HTTPS מופרדים בפסיק)",
           "require_user_verification": "דרוש PIN או ביומטריה",
-          "authenticator_mode": "סוגי מפתחות גישה נתמכים"
+          "authenticator_mode": "סוגי מפתחות גישה נתמכים",
+          "allow_app_sign_in": "אפשר לאפליקציית Companion להתחבר באמצעות מפתחות גישה דרך הדפדפן"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "האפליקציה אינה יכולה להשתמש במפתחות גישה באופן עצמאי. כאשר אפשרות זו מופעלת, דף הכניסה שלה פותח את הדפדפן שלך, אשר מבקש את מפתח הגישה וחוזר לאפליקציה. האפליקציה והדפדפן חייבים לגשת ל-Home Assistant מאותה רשת. מישהו באותה רשת עדיין יכול לשלוח לך קישור לכניסה שהוא יזם בעצמו, ולכן יש לאשר רק כניסות שיזמת בעצמך."
         }
       }
     },

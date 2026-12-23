@@ -9,10 +9,12 @@
           "rp_name": "Nama tampilan Partai Pengandal",
           "allowed_origins": "Asal yang diizinkan (asal HTTPS yang dipisahkan koma)",
           "require_user_verification": "Memerlukan PIN atau biometrik (biarkan kunci keamanan hanya sentuh)",
-          "authenticator_mode": "Jenis kunci sandi yang didukung"
+          "authenticator_mode": "Jenis kunci sandi yang didukung",
+          "allow_app_sign_in": "Izinkan Aplikasi Pendamping untuk masuk menggunakan passkey melalui browser"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Aplikasi ini tidak dapat menggunakan passkey secara mandiri. Dengan opsi ini, halaman masuk aplikasi akan membuka browser Anda, yang kemudian meminta passkey dan mengarahkan kembali ke aplikasi. Aplikasi dan browser harus terhubung ke Home Assistant melalui jaringan yang sama. Seseorang di jaringan tersebut masih bisa mengirimkan tautan ke halaman masuk yang mereka mulai sendiri, jadi pastikan Anda hanya mengonfirmasi proses masuk yang Anda mulai sendiri."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Nama tampilan Partai Pengandal",
           "allowed_origins": "Asal yang diizinkan (asal HTTPS yang dipisahkan koma)",
           "require_user_verification": "Memerlukan PIN atau biometrik",
-          "authenticator_mode": "Jenis kunci sandi yang didukung"
+          "authenticator_mode": "Jenis kunci sandi yang didukung",
+          "allow_app_sign_in": "Izinkan Aplikasi Pendamping untuk masuk menggunakan passkey melalui browser"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Aplikasi ini tidak dapat menggunakan passkey secara mandiri. Dengan opsi ini, halaman masuk aplikasi akan membuka browser Anda, yang kemudian meminta passkey dan mengarahkan kembali ke aplikasi. Aplikasi dan browser harus terhubung ke Home Assistant melalui jaringan yang sama. Seseorang di jaringan tersebut masih bisa mengirimkan tautan ke halaman masuk yang mereka mulai sendiri, jadi pastikan Anda hanya mengonfirmasi proses masuk yang Anda mulai sendiri."
         }
       }
     },

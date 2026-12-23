@@ -57,5 +57,16 @@
   "login_error": "A jelszóval történő bejelentkezést nem sikerült befejezni. Próbálja újra, vagy használja a jelszavát.",
   "login_no_credentials": "Még nincs jelkulcs regisztrálva. Először jelentkezzen be jelszavával, és adjon hozzá egyet a Jelszók panelről.",
   "login_unsupported": "Ez a böngésző itt nem támogatja a jelszóval történő bejelentkezést. Próbáljon ki egy jelenlegi böngészőt HTTPS címen.",
-  "login_pkce_required": "A szabványos bejelentkezési oldalról történő biztonságos passkey-bejelentkezéshez Home Assistant Core 2026.10 vagy újabb verzió szükséges. Frissítse a Core-t, vagy nyissa meg közvetlenül a /auth/passkey_fido2_auth oldalt."
+  "login_pkce_required": "A szabványos bejelentkezési oldalról történő biztonságos passkey-bejelentkezéshez Home Assistant Core 2026.10 vagy újabb verzió szükséges. Frissítse a Core-t, vagy nyissa meg közvetlenül a /auth/passkey_fido2_auth oldalt.",
+  "app_waiting": "Folytassa a böngészőjében. Ez az oldal automatikusan továbbmegy, amikor visszatér ide.",
+  "app_open_browser": "Nyissa meg a böngészőt",
+  "app_cancel": "Mégse",
+  "app_title": "Jelentkezz be az alkalmazásba",
+  "app_intro": "Csak akkor folytassa, ha éppen most indította el ezt a bejelentkezést saját maga a Home Assistant alkalmazásban ezen az eszközön. Akárki is indította el, az hozzáférést kap a fiókjához.",
+  "app_done": "Kész. Most visszatérhetsz az alkalmazásba.",
+  "app_return": "Vissza az alkalmazáshoz",
+  "app_sign_in_expired": "Ez a bejelentkezés lejárt, vagy már felhasználásra került. Térj vissza az alkalmazásba, és kezdd elölről!",
+  "app_other_network": "Az alkalmazás és ez a böngésző különböző kapcsolatokat használ. Kapcsold ki a VPN-t és az iCloud Private Relay szolgáltatást, vagy csatlakoztasd mindkettőt ugyanahhoz a hálózathoz. Ezután indítsd el újra az alkalmazást.",
+  "app_network_unknown": "A Home Assistant nem látja az eszközöd címét. Egy rendszergazdának be kell állítania a fordított proxyt úgy, hogy az továbbítsa a látogatók címeit.",
+  "app_sign_in_disabled": "Az alkalmazás önmagában nem tudja használni a passkey-eket. A rendszergazda a passkey-integráció beállításaiban engedélyezheti a böngésző használatát. Addig is kérjük, jelentkezzen be a jelszavával."
 }

@@ -57,5 +57,16 @@
   "login_error": "Přihlášení přístupovým klíčem nebylo možné dokončit. Zkuste to znovu nebo použijte heslo.",
   "login_no_credentials": "Zatím nejsou zaregistrovány žádné přístupové klíče. Nejprve se přihlaste pomocí svého hesla a přidejte heslo z panelu Přístupové klíče.",
   "login_unsupported": "Tento prohlížeč zde nepodporuje přihlášení pomocí hesla. Zkuste aktuální prohlížeč přes HTTPS.",
-  "login_pkce_required": "Bezpečné přihlášení pomocí přístupového klíče ze standardní přihlašovací stránky vyžaduje Home Assistant Core 2026.10 nebo novější. Aktualizujte Core nebo otevřete přímo /auth/passkey_fido2_auth."
+  "login_pkce_required": "Bezpečné přihlášení pomocí přístupového klíče ze standardní přihlašovací stránky vyžaduje Home Assistant Core 2026.10 nebo novější. Aktualizujte Core nebo otevřete přímo /auth/passkey_fido2_auth.",
+  "app_waiting": "Pokračujte ve svém prohlížeči. Tato stránka se sama načte, až se na ni vrátíte.",
+  "app_open_browser": "Otevřete prohlížeč",
+  "app_cancel": "Zrušit",
+  "app_title": "Přihlaste se do aplikace",
+  "app_intro": "Pokračujte pouze v případě, že jste toto přihlášení právě sami zahájili v aplikaci Home Assistant na tomto zařízení. Ten, kdo jej zahájil, získá přístup k vašemu účtu.",
+  "app_done": "Hotovo. Nyní se můžete vrátit do aplikace.",
+  "app_return": "Zpět do aplikace",
+  "app_sign_in_expired": "Platnost tohoto přihlášení vypršela nebo již bylo použito. Vraťte se do aplikace a začněte znovu.",
+  "app_other_network": "Aplikace a tento prohlížeč využívají různá připojení. Vypněte VPN a službu iCloud Private Relay, nebo připojte obě zařízení ke stejné síti. Poté spusťte aplikaci znovu.",
+  "app_network_unknown": "Home Assistant nevidí adresu vašeho zařízení. Správce musí nastavit reverzní proxy tak, aby předávala adresy návštěvníků.",
+  "app_sign_in_disabled": "Aplikace sama o sobě nemůže používat přístupové klíče. Správce jí může povolit používání prohlížeče v nastavení integrace přístupových klíčů. Do té doby se prosím přihlašujte pomocí hesla."
 }

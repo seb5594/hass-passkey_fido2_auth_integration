@@ -9,10 +9,12 @@
           "rp_name": "Birtingsnafn treysta aðila",
           "allowed_origins": "Leyfilegur uppruni (aðskilin HTTPS uppruni með kommum)",
           "require_user_verification": "Krefjast PIN eða líffræðileg tölfræði (slepptu fyrir snertilykla eingöngu)",
-          "authenticator_mode": "Studdar tegundir aðgangslykla"
+          "authenticator_mode": "Studdar tegundir aðgangslykla",
+          "allow_app_sign_in": "Láttu fylgiforritið skrá sig inn með aðgangslyklum í gegnum vafrann"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Forritið getur ekki notað aðgangslykla sjálft. Með þessum valkosti opnar innskráningarsíða forritsins vafrann þinn, sem biður um aðgangslykilinn og snýr svo aftur í forritið. Forritið og vafrinn verða að tengjast Home Assistant frá sama neti. Einhver á því neti gæti samt sent þér hlekk á innskráningu sem hann hóf sjálfur, svo staðfestu aðeins innskráningar sem þú hafir sjálfur hafið."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Birtingsnafn treysta aðila",
           "allowed_origins": "Leyfilegur uppruni (aðskilin HTTPS uppruni með kommum)",
           "require_user_verification": "Krefjast PIN eða líffræðileg tölfræði",
-          "authenticator_mode": "Studdar tegundir aðgangslykla"
+          "authenticator_mode": "Studdar tegundir aðgangslykla",
+          "allow_app_sign_in": "Láttu fylgiforritið skrá sig inn með aðgangslyklum í gegnum vafrann"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Forritið getur ekki notað aðgangslykla sjálft. Með þessum valkosti opnar innskráningarsíða forritsins vafrann þinn, sem biður um aðgangslykilinn og snýr svo aftur í forritið. Forritið og vafrinn verða að tengjast Home Assistant frá sama neti. Einhver á því neti gæti samt sent þér hlekk á innskráningu sem hann hóf sjálfur, svo staðfestu aðeins innskráningar sem þú hafir sjálfur hafið."
         }
       }
     },

@@ -9,10 +9,12 @@
           "rp_name": "მხარდაჭერილი მხარის საჩვენებელი სახელი",
           "allowed_origins": "დაშვებული წყაროები (მძიმით გამოყოფილი HTTPS საწყისი)",
           "require_user_verification": "მოითხოვეთ PIN ან ბიომეტრია (გააჩერეთ მხოლოდ სენსორული უსაფრთხოების გასაღებებისთვის)",
-          "authenticator_mode": "მხარდაჭერილი passkey-ების ტიპები"
+          "authenticator_mode": "მხარდაჭერილი passkey-ების ტიპები",
+          "allow_app_sign_in": "ნება მიეცით თანმხლებ აპლიკაციას, ბრაუზერის საშუალებით შევიდეს passkey-ებით"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "აპლიკაციას დამოუკიდებლად არ შეუძლია passkey-ების გამოყენება. ამ პარამეტრის შემთხვევაში, ავტორიზაციის გვერდი გახსნის თქვენს ბრაუზერს, რომელიც მოითხოვს passkey-ს და უბრუნდება აპლიკაციას. აპლიკაციამ და ბრაუზერმა Home Assistant-ს ერთსა და იმავე ქსელიდან უნდა მიუწოდონ მონაცემები. ამ ქსელში მყოფ ნებისმიერ პირს მაინც შეუძლია გამოგიგზავნოთ ბმული მათ მიერ დაწყებულ ავტორიზაციაზე, ამიტომ დაადასტურეთ მხოლოდ თქვენ მიერ დაწყებული ავტორიზაციები."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "მხარდაჭერილი მხარის საჩვენებელი სახელი",
           "allowed_origins": "დაშვებული წყაროები (მძიმით გამოყოფილი HTTPS საწყისი)",
           "require_user_verification": "საჭიროა PIN ან ბიომეტრია",
-          "authenticator_mode": "მხარდაჭერილი passkey-ების ტიპები"
+          "authenticator_mode": "მხარდაჭერილი passkey-ების ტიპები",
+          "allow_app_sign_in": "ნება მიეცით თანმხლებ აპლიკაციას, ბრაუზერის საშუალებით შევიდეს passkey-ებით"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "აპლიკაციას დამოუკიდებლად არ შეუძლია passkey-ების გამოყენება. ამ პარამეტრის შემთხვევაში, ავტორიზაციის გვერდი გახსნის თქვენს ბრაუზერს, რომელიც მოითხოვს passkey-ს და უბრუნდება აპლიკაციას. აპლიკაციამ და ბრაუზერმა Home Assistant-ს ერთსა და იმავე ქსელიდან უნდა მიუწოდონ მონაცემები. ამ ქსელში მყოფ ნებისმიერ პირს მაინც შეუძლია გამოგიგზავნოთ ბმული მათ მიერ დაწყებულ ავტორიზაციაზე, ამიტომ დაადასტურეთ მხოლოდ თქვენ მიერ დაწყებული ავტორიზაციები."
         }
       }
     },

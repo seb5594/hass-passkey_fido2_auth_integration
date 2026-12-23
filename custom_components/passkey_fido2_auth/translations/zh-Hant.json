@@ -9,10 +9,12 @@
           "rp_name": "依賴方顯示名稱",
           "allowed_origins": "允許的來源（以逗號分隔的 HTTPS 來源）",
           "require_user_verification": "需要 PIN 或生物辨識（僅適用於觸控式安全金鑰）",
-          "authenticator_mode": "支援的通行密鑰類型"
+          "authenticator_mode": "支援的通行密鑰類型",
+          "allow_app_sign_in": "讓 Companion App 透過瀏覽器使用通行金鑰登入"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "該應用程式無法自行使用通行金鑰。啟用此選項後，其登入頁面會開啟您的瀏覽器，瀏覽器會要求您輸入通行金鑰，並將您導回應用程式。應用程式與瀏覽器必須透過同一網路連線至 Home Assistant。該網路中的某人仍可能向您傳送由其自行啟動的登入連結，因此請僅確認您自行啟動的登入操作。"
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "依賴方顯示名稱",
           "allowed_origins": "允許的來源（以逗號分隔的 HTTPS 來源）",
           "require_user_verification": "需要 PIN 或生物識別",
-          "authenticator_mode": "支援的通行密鑰類型"
+          "authenticator_mode": "支援的通行密鑰類型",
+          "allow_app_sign_in": "讓 Companion App 透過瀏覽器使用通行金鑰登入"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "該應用程式無法自行使用通行金鑰。啟用此選項後，其登入頁面會開啟您的瀏覽器，瀏覽器會要求您輸入通行金鑰，並將您導回應用程式。應用程式與瀏覽器必須透過同一網路連線至 Home Assistant。該網路中的某人仍可能向您傳送由其自行啟動的登入連結，因此請僅確認您自行啟動的登入操作。"
         }
       }
     },

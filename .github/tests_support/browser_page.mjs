@@ -7,6 +7,7 @@ const FRONTEND = new URL(
   import.meta.url,
 );
 export const ASSETS_URL = "https://ha.example/passkey_fido2_auth_static/1.0";
+export const ANDROID_APP = "Mozilla/5.0 (Linux; Android 16) Home Assistant/2026.12.1-full";
 export const PKCE_CHALLENGE = "trNLd_Z5BU1TVa_g2Uh-QqVHVFcuHDCOme7Hf9jnD7c";
 
 export function readScript(name) {
@@ -28,6 +29,7 @@ class FakeElement {
     this.id = "";
     this.className = "";
     this.style = {};
+    this.dataset = {};
     this.children = [];
     this.parent = null;
     this.shadowRoot = null;
@@ -39,6 +41,11 @@ class FakeElement {
   append(...children) {
     for (const child of children) child.parent = this;
     this.children.push(...children);
+  }
+
+  replaceChildren(...children) {
+    this.children = [];
+    this.append(...children);
   }
 
   after(...siblings) {
@@ -173,10 +180,12 @@ export function createPage({
   url = "https://ha.example/",
   server = createServer(),
   languages = ["en"],
+  userAgent = "Mozilla/5.0 (X11; Linux x86_64)",
+  unreachableHosts = [],
   elements = [],
   globals = {},
 } = {}) {
-  const { pathname, search, origin } = new URL(url);
+  const { hash, host, hostname, href, origin, pathname, protocol, search } = new URL(url);
   const listeners = {};
   const root = createElement("html", { lang: "" });
   const body = createElement("body", {}, ...elements);
@@ -190,21 +199,41 @@ export function createPage({
     getElementById: (id) => root.querySelector(`#${id}`),
     querySelector: (selector) => root.querySelector(selector),
     querySelectorAll: () => [],
+    hidden: false,
     addEventListener: (type, listener) => {
       (listeners[type] ||= []).push(listener);
     },
+    removeEventListener: (type, listener) => {
+      listeners[type] = listeners[type].filter((item) => item !== listener);
+    },
   };
   const location = {
-    pathname,
-    search,
-    origin,
+    ...{ hash, host, hostname, href, origin, pathname, protocol, search },
+    assigned: null,
+    assign(target) {
+      this.assigned = target;
+    },
     replaced: null,
     replace(target) {
       this.replaced = target;
     },
   };
+  /** Loads at once, unless the page cannot reach the host. */
+  class FakeImage {
+    listeners = {};
+
+    addEventListener(type, listener) {
+      this.listeners[type] = listener;
+    }
+
+    set src(address) {
+      const reachable = !unreachableHosts.includes(new URL(address).hostname);
+      queueMicrotask(this.listeners[reachable ? "load" : "error"]);
+    }
+  }
   const navigator = {
     languages,
+    userAgent,
     credentials: { get: async () => createAssertion(), create: async () => null },
   };
   const window = {
@@ -212,6 +241,14 @@ export function createPage({
     location,
     isSecureContext: true,
     PublicKeyCredential: class {},
+    closed: false,
+    close() {
+      this.closed = true;
+    },
+    opened: [],
+    open(...target) {
+      this.opened.push(target);
+    },
   };
   const context = vm.createContext({
     window,
@@ -220,6 +257,8 @@ export function createPage({
     fetch: server.fetch,
     AbortController,
     ArrayBuffer,
+    DOMException,
+    Image: FakeImage,
     Uint8Array,
     MutationObserver: class {
       observe() {}
@@ -228,6 +267,9 @@ export function createPage({
     URLSearchParams,
     atob,
     btoa,
+    clearTimeout,
+    // Nobody wants to wait for the pauses between two requests.
+    setTimeout: (callback) => setTimeout(callback, 1),
     ...globals,
   });
   return {
@@ -236,5 +278,8 @@ export function createPage({
       for (const name of names) vm.runInContext(readScript(name), context);
     },
     evaluate: (source) => vm.runInContext(source, context),
+    dispatch(type) {
+      for (const listener of listeners[type] || []) listener();
+    },
   };
 }

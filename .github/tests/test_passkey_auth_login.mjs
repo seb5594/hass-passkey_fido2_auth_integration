@@ -105,6 +105,20 @@ for (const [name, parameters, error] of [
   });
 }
 
+test("accepts the Companion App, which sends no state", () => {
+  const { auth, context } = contextOf({
+    client_id: "https://home-assistant.io/iOS",
+    redirect_uri: "homeassistant://auth-callback",
+    response_type: "code",
+  });
+
+  auth.buildLoginFlowRequest(context, "passkey_fido2_auth");
+  assert.equal(
+    auth.buildCallbackUrl(context.redirectUri, "auth-code", context.state, context.storeToken),
+    "homeassistant://auth-callback?code=auth-code",
+  );
+});
+
 test("honors an explicit request not to store a token", () => {
   const { auth, context } = contextOf({ ...client, storeToken: "false" });
   const callback = auth.buildCallbackUrl(

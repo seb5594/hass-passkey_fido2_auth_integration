@@ -57,5 +57,16 @@
   "login_error": "No se pudo completar el inicio de sesión con contraseña. Inténtalo de nuevo o utiliza tu contraseña.",
   "login_no_credentials": "Aún no se han registrado claves de acceso. Primero inicie sesión con su contraseña y agregue una desde el panel Claves de acceso.",
   "login_unsupported": "Este navegador no admite el inicio de sesión con contraseña aquí. Pruebe con un navegador actual HTTPS.",
-  "login_pkce_required": "Para iniciar sesión de forma segura con una passkey desde el acceso estándar se requiere Home Assistant Core 2026.10 o posterior. Actualiza Core o abre /auth/passkey_fido2_auth directamente."
+  "login_pkce_required": "Para iniciar sesión de forma segura con una passkey desde el acceso estándar se requiere Home Assistant Core 2026.10 o posterior. Actualiza Core o abre /auth/passkey_fido2_auth directamente.",
+  "app_waiting": "Continúa en tu navegador. Esta página seguirá cargándose automáticamente cuando vuelvas.",
+  "app_open_browser": "Abre el navegador",
+  "app_cancel": "Cancelar",
+  "app_title": "Inicia sesión en la aplicación",
+  "app_intro": "Sigue adelante solo si acabas de iniciar tú mismo este proceso de inicio de sesión en la aplicación Home Assistant de este dispositivo. Quien lo haya iniciado tendrá acceso a tu cuenta.",
+  "app_done": "Ya está. Ya puedes volver a la aplicación.",
+  "app_return": "Volver a la aplicación",
+  "app_sign_in_expired": "Esta sesión ha caducado o ya se ha utilizado. Vuelve a la aplicación y vuelve a intentarlo.",
+  "app_other_network": "La aplicación y este navegador utilizan conexiones diferentes. Desactiva la VPN y el Relé privado de iCloud, o conecta ambos a la misma red. A continuación, vuelve a iniciar la aplicación.",
+  "app_network_unknown": "Home Assistant no puede ver la dirección de tu dispositivo. Un administrador debe configurar el proxy inverso para que transmita las direcciones de los visitantes.",
+  "app_sign_in_disabled": "La aplicación no puede utilizar claves de acceso por sí sola. Un administrador puede habilitar el uso del navegador en las opciones de integración de claves de acceso. Hasta entonces, inicia sesión con tu contraseña."
 }

@@ -9,10 +9,12 @@
           "rp_name": "Nome de exibição da parte confiável",
           "allowed_origins": "Origens permitidas (origens HTTPS separadas por vírgula)",
           "require_user_verification": "Exigir PIN ou biometria (desative para chaves que exigem apenas toque)",
-          "authenticator_mode": "Tipos de chave de acesso compatíveis"
+          "authenticator_mode": "Tipos de chave de acesso compatíveis",
+          "allow_app_sign_in": "Permita que o aplicativo complementar faça login com chaves de acesso pelo navegador"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "O aplicativo não pode usar chaves de acesso por conta própria. Com essa opção, a página de login do aplicativo abre seu navegador, que solicita a chave de acesso e retorna ao aplicativo. O aplicativo e o navegador devem acessar o Home Assistant a partir da mesma rede. Alguém nessa rede ainda poderia enviar a você um link para um login iniciado por essa pessoa; portanto, confirme apenas os logins que você mesmo iniciou."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Nome de exibição da parte confiável",
           "allowed_origins": "Origens permitidas (origens HTTPS separadas por vírgula)",
           "require_user_verification": "Exigir PIN ou biometria",
-          "authenticator_mode": "Tipos de chave de acesso compatíveis"
+          "authenticator_mode": "Tipos de chave de acesso compatíveis",
+          "allow_app_sign_in": "Permita que o aplicativo complementar faça login com chaves de acesso pelo navegador"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "O aplicativo não pode usar chaves de acesso por conta própria. Com essa opção, a página de login do aplicativo abre seu navegador, que solicita a chave de acesso e retorna ao aplicativo. O aplicativo e o navegador devem acessar o Home Assistant a partir da mesma rede. Alguém nessa rede ainda poderia enviar a você um link para um login iniciado por essa pessoa; portanto, confirme apenas os logins que você mesmo iniciou."
         }
       }
     },

@@ -57,5 +57,16 @@
   "login_error": "Ekki tókst að ljúka innskráningu með lykillykli. Reyndu aftur eða notaðu lykilorðið þitt.",
   "login_no_credentials": "Engir aðgangslyklar eru skráðir ennþá. Skráðu þig fyrst inn með lykilorðinu þínu og bættu einu við frá lykillyklaspjaldinu.",
   "login_unsupported": "Þessi vafri styður ekki innskráningu með lykillykli hér. Prófaðu núverandi vafra yfir HTTPS.",
-  "login_pkce_required": "Örugg innskráning með aðgangslykli frá hefðbundinni innskráningarsíðu krefst Home Assistant Core 2026.10 eða nýrra. Uppfærðu Core eða opnaðu /auth/passkey_fido2_auth beint."
+  "login_pkce_required": "Örugg innskráning með aðgangslykli frá hefðbundinni innskráningarsíðu krefst Home Assistant Core 2026.10 eða nýrra. Uppfærðu Core eða opnaðu /auth/passkey_fido2_auth beint.",
+  "app_waiting": "Haltu áfram í vafranum þínum. Þessi síða heldur áfram sjálfkrafa þegar þú kemur aftur.",
+  "app_open_browser": "Opnaðu vafrann",
+  "app_cancel": "Hætta",
+  "app_title": "Innganga í forritið",
+  "app_intro": "Haltu aðeins áfram ef þú hafir sjálfur nýlega hafið þessa innskráningu í Home Assistant-forritinu á þessu tæki. Sá sem hóf hana fær aðgang að reikningnum þínum.",
+  "app_done": "Klárt. Þú getur farið aftur í forritið núna.",
+  "app_return": "Aftur í forritið",
+  "app_sign_in_expired": "Þessi innskráning er útrunnið eða hefur þegar verið notuð. Farðu aftur í forritið og byrjaðu aftur.",
+  "app_other_network": "Forritið og þessi vafri nota mismunandi tengingar. Slökkvaðu á VPN og iCloud Private Relay eða tengdu þau bæði við sama netið. Ræstu síðan forritið aftur.",
+  "app_network_unknown": "Home Assistant sér ekki vistfang tækisins þíns. Stjórnandi þarf að setja upp öfuga millilið til að hann sendi áfram vistföng gesta.",
+  "app_sign_in_disabled": "Forritið getur ekki notað aðgangslykla sjálft. Stjórnandi getur leyft því að nota vafrann í valkostum aðgangslyklasamþættingarinnar. Þangað til skaltu skrá þig inn með lykilorðinu þínu."
 }

@@ -57,5 +57,16 @@
   "login_error": "No s'ha pogut completar l'inici de sessió amb clau d'accés. Torna-ho a provar o utilitza la teva contrasenya.",
   "login_no_credentials": "Encara no hi ha cap contrasenya registrada. Inicieu la sessió primer amb la vostra contrasenya i afegiu-ne una des del tauler Claus de contrasenya.",
   "login_unsupported": "Aquest navegador no admet l'inici de sessió amb clau d'accés aquí. Proveu un navegador actual a HTTPS.",
-  "login_pkce_required": "L'inici de sessió segur amb una clau d'accés des de la pàgina estàndard requereix Home Assistant Core 2026.10 o posterior. Actualitza Core o obre directament /auth/passkey_fido2_auth."
+  "login_pkce_required": "L'inici de sessió segur amb una clau d'accés des de la pàgina estàndard requereix Home Assistant Core 2026.10 o posterior. Actualitza Core o obre directament /auth/passkey_fido2_auth.",
+  "app_waiting": "Continua al teu navegador. Aquesta pàgina es reprendrà automàticament quan tornis.",
+  "app_open_browser": "Obre el navegador",
+  "app_cancel": "Cancel·lar",
+  "app_title": "Inicia la sessió a l'aplicació",
+  "app_intro": "Només continua si tu mateix acabes de començar aquest inici de sessió a l'aplicació Home Assistant d'aquest dispositiu. Qui l'hagi iniciat obtindrà accés al teu compte.",
+  "app_done": "Ja està. Ara pots tornar a l'aplicació.",
+  "app_return": "Tornar a l'aplicació",
+  "app_sign_in_expired": "Aquest inici de sessió ha expirat o ja s'ha utilitzat. Torna a l'aplicació i torna a començar.",
+  "app_other_network": "L'aplicació i aquest navegador utilitzen connexions diferents. Desactiva la VPN i el relleu privat d'iCloud o connecta-les totes dues a la mateixa xarxa. A continuació, reinicia l'aplicació.",
+  "app_network_unknown": "Home Assistant no pot veure l'adreça del teu dispositiu. Un administrador ha de configurar el proxy invers perquè transmeti les adreces dels visitants.",
+  "app_sign_in_disabled": "L'aplicació no pot utilitzar passkeys per si sola. Un administrador pot permetre que utilitzi el navegador a les opcions de la integració de passkeys. Fins llavors, si us plau, inicieu la sessió amb la vostra contrasenya."
 }

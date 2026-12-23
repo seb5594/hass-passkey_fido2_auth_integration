@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 MAX_HINT_LENGTH = 128
 
 
-async def _async_json_body(request: web.Request) -> dict[str, Any]:
+async def async_json_body(request: web.Request) -> dict[str, Any]:
     """Return the JSON object of a request; anything else counts as empty."""
     if not request.can_read_body:
         return {}
@@ -37,7 +37,8 @@ async def _async_json_body(request: web.Request) -> dict[str, Any]:
     return body if isinstance(body, dict) else {}
 
 
-def _error(code: str, message: str, status: int) -> web.Response:
+def error_response(code: str, message: str, status: int) -> web.Response:
+    """Refuse a request with a code for clients and a message for people."""
     return web.json_response(
         {"error": code, "message": message, "attribution": ATTRIBUTION_TEXT},
         status=status,
@@ -90,7 +91,7 @@ class LoginOptionsScope:
     @classmethod
     async def async_from_request(cls, request: web.Request) -> LoginOptionsScope:
         """Read the hints and ignore everything malformed."""
-        body = await _async_json_body(request)
+        body = await async_json_body(request)
         return cls(
             username=_bounded_text(body.get("username")),
             flow_id=_bounded_text(body.get("flow_id")),
@@ -144,27 +145,23 @@ async def _async_user_ids_for_login_name(
     return user_ids
 
 
-class PasskeyLoginOptionsView(PasskeyView):
-    """Unauthenticated endpoint issuing the request for a sign-in.
+class SignInRequestView(PasskeyView):
+    """Base for the public views that let a visitor begin a sign-in.
 
-    Options never list credential IDs of other accounts. Only in external key
+    Requests never list credential IDs of other accounts. Only in external key
     mode, and only when the visitor names an account (by username or by its
     pending MFA login flow), the IDs of that single account are returned so
     older non-discoverable security keys can answer.
     """
 
-    url = f"{API_BASE_PATH}/login/options"
-    name = "api:passkey_fido2_auth:login_options"
-    requires_auth = False
-
-    async def post(self, request: web.Request) -> web.Response:
-        """Return options for navigator.credentials.get()."""
-        runtime = await self._async_runtime()
+    async def _async_begin_sign_in(
+        self, runtime: PasskeyRuntime, request: web.Request
+    ) -> dict[str, Any]:
+        """Return the options for navigator.credentials.get() and their challenge."""
         if not runtime.repository.list_all():
-            return _error(
-                "no_credentials_registered",
+            raise PasskeyDomainError(
                 "No passkeys are registered yet. Sign in with your password first.",
-                status=404,
+                code="no_credentials_registered",
             )
 
         username_lookup = runtime.webauthn.external_keys_only
@@ -179,15 +176,11 @@ class PasskeyLoginOptionsView(PasskeyView):
             allowed_credentials
         )
         runtime.prepare_verification(self._hass)
-        return web.json_response(
-            {
-                "challenge_id": challenge_id,
-                "publicKey": options,
-                "username_lookup": username_lookup,
-                "attribution": ATTRIBUTION_TEXT,
-                "attribution_url": ATTRIBUTION_URL,
-            }
-        )
+        return {
+            "challenge_id": challenge_id,
+            "publicKey": options,
+            "username_lookup": username_lookup,
+        }
 
     async def _async_credentials_for_scope(
         self, runtime: PasskeyRuntime, scope: LoginOptionsScope
@@ -204,6 +197,29 @@ class PasskeyLoginOptionsView(PasskeyView):
             for user_id in sorted(user_ids)
             for credential in runtime.repository.list_for_user(user_id)
         ]
+
+
+class PasskeyLoginOptionsView(SignInRequestView):
+    """Unauthenticated endpoint issuing the request for a sign-in."""
+
+    url = f"{API_BASE_PATH}/login/options"
+    name = "api:passkey_fido2_auth:login_options"
+    requires_auth = False
+
+    async def post(self, request: web.Request) -> web.Response:
+        """Return options for navigator.credentials.get()."""
+        runtime = await self._async_runtime()
+        try:
+            options = await self._async_begin_sign_in(runtime, request)
+        except PasskeyDomainError as err:
+            return error_response(err.code, str(err), status=404)
+        return web.json_response(
+            {
+                **options,
+                "attribution": ATTRIBUTION_TEXT,
+                "attribution_url": ATTRIBUTION_URL,
+            }
+        )
 
 
 class PasskeyLoginPageView(HomeAssistantView):
@@ -274,7 +290,7 @@ class PasskeyRegisterOptionsView(PasskeyView):
         """Return options for navigator.credentials.create()."""
         user = request["hass_user"]
         runtime = await self._async_runtime()
-        body = await _async_json_body(request)
+        body = await async_json_body(request)
         challenge_id, options = runtime.webauthn.begin_registration(
             user_id=user.id,
             username=user.name or user.id,
@@ -303,10 +319,12 @@ class PasskeyRegisterVerifyView(PasskeyView):
         """Store the passkey if every check passes."""
         user = request["hass_user"]
         runtime = await self._async_runtime()
-        body = await _async_json_body(request)
+        body = await async_json_body(request)
         response = body.get("credential")
         if not isinstance(response, dict):
-            return _error("invalid_request", "The passkey response is missing.", 400)
+            return error_response(
+                "invalid_request", "The passkey response is missing.", 400
+            )
 
         try:
             credential = await self._hass.async_add_executor_job(
@@ -321,7 +339,7 @@ class PasskeyRegisterVerifyView(PasskeyView):
             )
             await runtime.repository.async_add(credential)
         except PasskeyDomainError as err:
-            return _error(err.code, str(err), 400)
+            return error_response(err.code, str(err), 400)
 
         return web.json_response(
             {
@@ -359,7 +377,7 @@ class PasskeyCredentialsView(PasskeyView):
         """Rename a passkey; an empty name restores the detected one."""
         user = request["hass_user"]
         runtime = await self._async_runtime()
-        body = await _async_json_body(request)
+        body = await async_json_body(request)
         own_credentials = runtime.repository.list_for_user(user.id)
         credential = next(
             (
@@ -370,7 +388,7 @@ class PasskeyCredentialsView(PasskeyView):
             None,
         )
         if credential is None:
-            return _error("not_found", "This passkey does not exist.", 404)
+            return error_response("not_found", "This passkey does not exist.", 404)
 
         await runtime.repository.async_rename(
             credential, _choose_label(body, credential, own_credentials)
@@ -381,7 +399,7 @@ class PasskeyCredentialsView(PasskeyView):
         """Remove a passkey, unless the user still needs it for MFA."""
         user = request["hass_user"]
         runtime = await self._async_runtime()
-        body = await _async_json_body(request)
+        body = await async_json_body(request)
         credential_id = str(body.get("credential_id", ""))
         if runtime.mfa_module is None:
             removed = await runtime.repository.async_remove(
@@ -392,7 +410,7 @@ class PasskeyCredentialsView(PasskeyView):
                 credential_id, user_id=user.id
             )
             if result == "protected":
-                return _error(
+                return error_response(
                     "last_passkey_required_for_mfa",
                     "Disable Passkey / WebAuthn MFA or register another passkey "
                     "before removing this one.",
@@ -400,5 +418,5 @@ class PasskeyCredentialsView(PasskeyView):
                 )
             removed = result == "removed"
         if not removed:
-            return _error("not_found", "This passkey does not exist.", 404)
+            return error_response("not_found", "This passkey does not exist.", 404)
         return web.json_response({"status": "deleted"})

@@ -9,10 +9,12 @@
           "rp_name": "Εμφανιζόμενο όνομα Τρίτου Κόμματος",
           "allowed_origins": "Επιτρεπόμενες προελεύσεις (αρχές HTTPS διαχωρισμένες με κόμματα)",
           "require_user_verification": "Απαιτούνται PIN ή βιομετρικά στοιχεία (αφήστε τα για κλειδιά ασφαλείας μόνο αφής)",
-          "authenticator_mode": "Υποστηριζόμενοι τύποι passkey"
+          "authenticator_mode": "Υποστηριζόμενοι τύποι passkey",
+          "allow_app_sign_in": "Να επιτρέπεται η σύνδεση της εφαρμογής Companion με κλειδιά πρόσβασης μέσω του προγράμματος περιήγησης"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Η εφαρμογή δεν μπορεί να χρησιμοποιήσει από μόνη της κλειδιά πρόσβασης. Με αυτήν την επιλογή, η σελίδα σύνδεσης της εφαρμογής ανοίγει τον περιηγητή σας, ο οποίος ζητά το κλειδί πρόσβασης και επιστρέφει στην εφαρμογή. Η εφαρμογή και ο περιηγητής πρέπει να συνδέονται στο Home Assistant από το ίδιο δίκτυο. Κάποιος μέσα σε αυτό το δίκτυο θα μπορούσε ακόμα να σας στείλει έναν σύνδεσμο προς μια διαδικασία σύνδεσης που ξεκίνησε ο ίδιος, οπότε επιβεβαιώστε μόνο τις συνδέσεις που ξεκινήσατε εσείς."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Εμφανιζόμενο όνομα Τρίτου Κόμματος",
           "allowed_origins": "Επιτρεπόμενες προελεύσεις (αρχές HTTPS διαχωρισμένες με κόμματα)",
           "require_user_verification": "Απαιτούνται PIN ή βιομετρικά στοιχεία",
-          "authenticator_mode": "Υποστηριζόμενοι τύποι passkey"
+          "authenticator_mode": "Υποστηριζόμενοι τύποι passkey",
+          "allow_app_sign_in": "Να επιτρέπεται η σύνδεση της εφαρμογής Companion με κλειδιά πρόσβασης μέσω του προγράμματος περιήγησης"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Η εφαρμογή δεν μπορεί να χρησιμοποιήσει από μόνη της κλειδιά πρόσβασης. Με αυτήν την επιλογή, η σελίδα σύνδεσης της εφαρμογής ανοίγει τον περιηγητή σας, ο οποίος ζητά το κλειδί πρόσβασης και επιστρέφει στην εφαρμογή. Η εφαρμογή και ο περιηγητής πρέπει να συνδέονται στο Home Assistant από το ίδιο δίκτυο. Κάποιος μέσα σε αυτό το δίκτυο θα μπορούσε ακόμα να σας στείλει έναν σύνδεσμο προς μια διαδικασία σύνδεσης που ξεκίνησε ο ίδιος, οπότε επιβεβαιώστε μόνο τις συνδέσεις που ξεκινήσατε εσείς."
         }
       }
     },

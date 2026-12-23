@@ -9,10 +9,12 @@
           "rp_name": "Vertrauen Partei Affichage Numm",
           "allowed_origins": "Erlaabt Originen (komma-getrennt HTTPS Originen)",
           "require_user_verification": "Erfuerdert PIN oder Biometrie (loosst aus fir Touch-nëmme Sécherheetsschlësselen)",
-          "authenticator_mode": "Ënnerstëtzt Passkey-Typen"
+          "authenticator_mode": "Ënnerstëtzt Passkey-Typen",
+          "allow_app_sign_in": "Loosst d'Companion-App sech mam Browser iwwer Passkeys aschreiwen"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "D'App kann Passkeys net eleng benotzen. Mat dëser Optioun opgemaach se d'App hir Login-Säit Äre Browser, deen no der Passkey freet an duerno zréck an d'App geet. App an Browser mussen aus dem selwechte Netzwierk op Home Assistant zougräifen. Jemand an deem Netzwierk kéint Iech nach ëmmer e Link op e Login schécken, deen si selwer ugefaangen hunn, also bestätegt nëmmen déi Logins, déi Dir selwer ugefaangen hutt."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Vertrauen Partei Affichage Numm",
           "allowed_origins": "Erlaabt Originen (komma-getrennt HTTPS Originen)",
           "require_user_verification": "Erfuerdert PIN oder Biometrie",
-          "authenticator_mode": "Ënnerstëtzt Passkey-Typen"
+          "authenticator_mode": "Ënnerstëtzt Passkey-Typen",
+          "allow_app_sign_in": "Loosst d'Companion-App sech mam Browser iwwer Passkeys aschreiwen"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "D'App kann Passkeys net eleng benotzen. Mat dëser Optioun opgemaach se d'App hir Login-Säit Äre Browser, deen no der Passkey freet an duerno zréck an d'App geet. App an Browser mussen aus dem selwechte Netzwierk op Home Assistant zougräifen. Jemand an deem Netzwierk kéint Iech nach ëmmer e Link op e Login schécken, deen si selwer ugefaangen hunn, also bestätegt nëmmen déi Logins, déi Dir selwer ugefaangen hutt."
         }
       }
     },

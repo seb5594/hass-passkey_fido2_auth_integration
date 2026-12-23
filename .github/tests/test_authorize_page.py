@@ -1,4 +1,4 @@
-"""Core's sign-in page gets two scripts and keeps working without them."""
+"""Core's sign-in page gets a few scripts and keeps working without them."""
 
 from __future__ import annotations
 
@@ -47,10 +47,17 @@ async def _open(app: web.Application, method: str = "GET") -> web.StreamResponse
 
 def test_scripts_are_added_once_and_in_order() -> None:
     extended = add_scripts(PAGE, ASSETS_URL)
-    helper = extended.index(f"{ASSETS_URL}/passkey-auth-login.js")
-    bridge = extended.index(f"{ASSETS_URL}/passkey-auth-redirect.js")
+    positions = [
+        extended.index(f"{ASSETS_URL}/{name}.js")
+        for name in (
+            "passkey-auth-login",
+            "passkey-companion-app",
+            "passkey-auth-redirect",
+        )
+    ]
 
-    assert helper < bridge < extended.index("</body>")
+    assert positions == sorted(positions)
+    assert positions[-1] < extended.index("</body>")
     assert add_scripts(extended, ASSETS_URL) == extended
 
 
@@ -84,7 +91,7 @@ def test_core_file_is_read_once_and_served_as_a_page(tmp_path) -> None:
             assert response.charset == "utf-8"
             assert response.headers["X-Frame-Options"] == "SAMEORIGIN"
             assert "Content-Disposition" not in response.headers
-            assert response.body.count(b"data-passkey-fido2-auth") == 3
+            assert response.body.count(b"data-passkey-fido2-auth") == 4
         assert hass.file_reads == 1
 
         page.detach()
@@ -145,7 +152,7 @@ def test_reloading_never_wraps_the_page_twice() -> None:
             page.detach()
             assert page.attach()
 
-        assert (await _open(app)).body.count(b"data-passkey-fido2-auth") == 3
+        assert (await _open(app)).body.count(b"data-passkey-fido2-auth") == 4
 
     asyncio.run(scenario())
 

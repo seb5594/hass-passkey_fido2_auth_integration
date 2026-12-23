@@ -9,10 +9,12 @@
           "rp_name": "Paļaujamās puses parādāmais nosaukums",
           "allowed_origins": "Atļautie izcelsme (ar komatu atdalīti HTTPS izcelsme)",
           "require_user_verification": "Nepieciešama PIN vai biometriskā informācija (atstājiet izslēgtu tikai pieskāriena drošības atslēgām)",
-          "authenticator_mode": "Atbalstītie piekļuves atslēgu veidi"
+          "authenticator_mode": "Atbalstītie piekļuves atslēgu veidi",
+          "allow_app_sign_in": "Ļaujiet Companion lietotnei pieteikties, izmantojot piekļuves atslēgas, caur pārlūku"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Lietotne pati nevar izmantot piekļuves atslēgas. Izvēloties šo opciju, lietotnes pieteikšanās lapa atver jūsu pārlūku, kurš pieprasa piekļuves atslēgu un pēc tam atgriežas lietotnē. Lietotnei un pārlūkam ir jāpievienojas „Home Assistant” no viena un tā paša tīkla. Kāds no šī tīkla lietotājiem joprojām varētu nosūtīt jums saiti uz pieteikšanos, ko viņš pats ir uzsācis, tāpēc apstipriniet tikai tās pieteikšanās, kuras esat uzsācis pats."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Paļaujamās puses parādāmais nosaukums",
           "allowed_origins": "Atļautie izcelsme (ar komatu atdalīti HTTPS izcelsme)",
           "require_user_verification": "Nepieciešama PIN vai biometriskā informācija",
-          "authenticator_mode": "Atbalstītie piekļuves atslēgu veidi"
+          "authenticator_mode": "Atbalstītie piekļuves atslēgu veidi",
+          "allow_app_sign_in": "Ļaujiet Companion lietotnei pieteikties, izmantojot piekļuves atslēgas, caur pārlūku"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Lietotne pati nevar izmantot piekļuves atslēgas. Izvēloties šo opciju, lietotnes pieteikšanās lapa atver jūsu pārlūku, kurš pieprasa piekļuves atslēgu un pēc tam atgriežas lietotnē. Lietotnei un pārlūkam ir jāpievienojas „Home Assistant” no viena un tā paša tīkla. Kāds no šī tīkla lietotājiem joprojām varētu nosūtīt jums saiti uz pieteikšanos, ko viņš pats ir uzsācis, tāpēc apstipriniet tikai tās pieteikšanās, kuras esat uzsācis pats."
         }
       }
     },

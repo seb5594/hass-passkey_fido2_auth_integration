@@ -57,5 +57,16 @@
   "login_error": "Prihlásenie prístupovým kľúčom sa nepodarilo dokončiť. Skúste to znova alebo použite svoje heslo.",
   "login_no_credentials": "Zatiaľ nie sú zaregistrované žiadne prístupové kľúče. Najprv sa prihláste pomocou svojho hesla a pridajte ho z panela Prístupové kľúče.",
   "login_unsupported": "Tento prehliadač tu nepodporuje prihlásenie pomocou prístupového kľúča. Vyskúšajte aktuálny prehliadač cez HTTPS.",
-  "login_pkce_required": "Bezpečné prihlásenie pomocou prístupového kľúča zo štandardnej stránky vyžaduje Home Assistant Core 2026.10 alebo novší. Aktualizujte Core alebo priamo otvorte /auth/passkey_fido2_auth."
+  "login_pkce_required": "Bezpečné prihlásenie pomocou prístupového kľúča zo štandardnej stránky vyžaduje Home Assistant Core 2026.10 alebo novší. Aktualizujte Core alebo priamo otvorte /auth/passkey_fido2_auth.",
+  "app_waiting": "Pokračujte v prehliadači. Táto stránka sa načíta automaticky, keď sa na ňu vrátite.",
+  "app_open_browser": "Otvorte prehliadač",
+  "app_cancel": "Zrušiť",
+  "app_title": "Prihláste sa do aplikácie",
+  "app_intro": "Pokračujte len vtedy, ak ste toto prihlásenie práve sami spustili v aplikácii Home Assistant na tomto zariadení. Prístup k vášmu účtu získa ten, kto ho spustil.",
+  "app_done": "Hotovo. Teraz sa môžete vrátiť do aplikácie.",
+  "app_return": "Späť do aplikácie",
+  "app_sign_in_expired": "Platnosť tohto prihlásenia vypršala alebo už bolo použité. Vráťte sa do aplikácie a začnite znova.",
+  "app_other_network": "Aplikácia a tento prehliadač používajú rôzne pripojenia. Vypnite VPN a službu iCloud Private Relay alebo pripojte obe zariadenia k tej istej sieti. Potom spustite aplikáciu znova.",
+  "app_network_unknown": "Home Assistant nevidí adresu vášho zariadenia. Správca musí nakonfigurovať reverzný proxy tak, aby prenášal adresy návštevníkov.",
+  "app_sign_in_disabled": "Aplikácia sama o sebe nemôže používať prístupové kľúče. Správca jej môže povoliť používanie prehliadača v nastaveniach integrácie prístupových kľúčov. Do tej doby sa prosím prihlasujte pomocou hesla."
 }

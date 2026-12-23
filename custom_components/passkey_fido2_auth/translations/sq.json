@@ -9,10 +9,12 @@
           "rp_name": "Emri i shfaqur i Palës së mbështetur",
           "allowed_origins": "Origjina e lejuar (origjina HTTPS e ndarë me presje)",
           "require_user_verification": "Kërkoni PIN ose biometrikë (lini për çelësat e sigurisë vetëm me prekje)",
-          "authenticator_mode": "Llojet e mbështetura të çelësave të kalimit"
+          "authenticator_mode": "Llojet e mbështetura të çelësave të kalimit",
+          "allow_app_sign_in": "Lejo që Aplikacioni Shoqërues të hyjë me çelësa kalimi përmes shfletuesit"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Aplikacioni nuk mund të përdorë passkeys vetë. Me këtë opsion, faqja e tij e hyrjes hap shfletuesin tuaj, i cili kërkon passkey-n dhe kthehet te aplikacioni. Aplikacioni dhe shfletuesi duhet të lidhen me Home Assistant nga i njëjti rrjet. Dikush në atë rrjet mund t'ju dërgojë një lidhje për një hyrje që e ka nisur vetë, prandaj konfirmoni vetëm hyrjet që i keni nisur vetë."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Emri i shfaqur i Palës së mbështetur",
           "allowed_origins": "Origjina e lejuar (origjina HTTPS e ndarë me presje)",
           "require_user_verification": "Kërkoni PIN ose biometrikë",
-          "authenticator_mode": "Llojet e mbështetura të çelësave të kalimit"
+          "authenticator_mode": "Llojet e mbështetura të çelësave të kalimit",
+          "allow_app_sign_in": "Lejo që Aplikacioni Shoqërues të hyjë me çelësa kalimi përmes shfletuesit"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Aplikacioni nuk mund të përdorë passkeys vetë. Me këtë opsion, faqja e tij e hyrjes hap shfletuesin tuaj, i cili kërkon passkey-n dhe kthehet te aplikacioni. Aplikacioni dhe shfletuesi duhet të lidhen me Home Assistant nga i njëjti rrjet. Dikush në atë rrjet mund t'ju dërgojë një lidhje për një hyrje që e ka nisur vetë, prandaj konfirmoni vetëm hyrjet që i keni nisur vetë."
         }
       }
     },

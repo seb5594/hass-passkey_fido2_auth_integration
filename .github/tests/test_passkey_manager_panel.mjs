@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  ANDROID_APP,
   ASSETS_URL,
   createAssertion,
   createPage,
@@ -45,9 +46,16 @@ class FakeHTMLElement {
   }
 }
 
-async function openPanel({ credentials = [PASSKEY], externalKeysOnly = false, api = {} } = {}) {
+async function openPanel({
+  credentials = [PASSKEY],
+  externalKeysOnly = false,
+  api = {},
+  inApp = false,
+  ...options
+} = {}) {
   let Panel;
   const page = createPage({
+    ...options,
     globals: {
       HTMLElement: FakeHTMLElement,
       customElements: {
@@ -58,7 +66,11 @@ async function openPanel({ credentials = [PASSKEY], externalKeysOnly = false, ap
       },
     },
   });
-  page.run("passkey-messages.js", "passkey-auth-login.js");
+  if (inApp) {
+    page.window.externalApp = {};
+    delete page.window.PublicKeyCredential;
+  }
+  page.run("passkey-messages.js", "passkey-auth-login.js", "passkey-companion-app.js");
   page.evaluate(
     readScript("passkey-manager-panel.js")
       .replace(/^import .*$/gm, "")
@@ -227,4 +239,22 @@ test("reports a lost connection instead of an empty list", async () => {
 
   assert.match(list(), /Could not load your passkeys/);
   assert.equal(list().includes("No passkeys registered"), false);
+});
+
+test("leads from the app to the panel in the browser", async () => {
+  const { click, page, registration } = await openPanel({ inApp: true, userAgent: ANDROID_APP });
+  assert.match(registration(), /does not provide WebAuthn passkeys here/);
+
+  await click("open-browser");
+
+  assert.equal(
+    page.location.assigned,
+    "intent://ha.example/passkey-fido2-auth#Intent;scheme=https;end",
+  );
+});
+
+test("offers the browser only inside the app", async () => {
+  const { registration } = await openPanel();
+
+  assert.equal(registration().includes("open-browser"), false);
 });

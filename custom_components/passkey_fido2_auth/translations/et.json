@@ -9,10 +9,12 @@
           "rp_name": "Toetuva osapoole kuvatav nimi",
           "allowed_origins": "Lubatud päritolu (komadega eraldatud HTTPS-i päritolu)",
           "require_user_verification": "Nõua PIN või biomeetriat (puutetundlike turvavõtmete puhul jätke välja)",
-          "authenticator_mode": "Toetatud pääsuvõtmete tüübid"
+          "authenticator_mode": "Toetatud pääsuvõtmete tüübid",
+          "allow_app_sign_in": "Luba kaasrakendusel sisse logida veebibrauseri kaudu pääsuvõtmete abil"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Rakendus ei saa pääsuvõtmeid ise kasutada. Selle valiku korral avab rakenduse sisselogimisleht su brauseri, mis küsib pääsuvõtit ja suunab sind tagasi rakendusse. Rakendus ja brauser peavad Home Assistantiga ühendust looma samast võrgust. Keegi selles võrgus võib sulle siiski saata lingi sisselogimislehele, mille ta ise avas, seega kinnita ainult neid sisselogimisi, mille oled ise alustanud."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Toetuva osapoole kuvatav nimi",
           "allowed_origins": "Lubatud päritolu (komadega eraldatud HTTPS-i päritolu)",
           "require_user_verification": "Nõua PIN või biomeetriat",
-          "authenticator_mode": "Toetatud pääsuvõtmete tüübid"
+          "authenticator_mode": "Toetatud pääsuvõtmete tüübid",
+          "allow_app_sign_in": "Luba kaasrakendusel sisse logida veebibrauseri kaudu pääsuvõtmete abil"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Rakendus ei saa pääsuvõtmeid ise kasutada. Selle valiku korral avab rakenduse sisselogimisleht su brauseri, mis küsib pääsuvõtit ja suunab sind tagasi rakendusse. Rakendus ja brauser peavad Home Assistantiga ühendust looma samast võrgust. Keegi selles võrgus võib sulle siiski saata lingi sisselogimislehele, mille ta ise avas, seega kinnita ainult neid sisselogimisi, mille oled ise alustanud."
         }
       }
     },

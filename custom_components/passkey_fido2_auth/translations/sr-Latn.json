@@ -9,10 +9,12 @@
           "rp_name": "Prikazano ime pouzdane strane",
           "allowed_origins": "Dozvoljeno poreklo (HTTPS poreklo razdvojeno zarezima)",
           "require_user_verification": "Zahtevajte PIN ili biometriju (ostavite isključeno za bezbednosne ključeve samo na dodir)",
-          "authenticator_mode": "Podržane vrste pristupnih ključeva"
+          "authenticator_mode": "Podržane vrste pristupnih ključeva",
+          "allow_app_sign_in": "Neka prateća aplikacija se prijavi pomoću pristupnih ključeva preko pregledača"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Aplikacija sama po sebi ne može da koristi paskji. Sa ovom opcijom, stranica za prijavu otvara vaš pregledač, koji traži paskji i vraća se u aplikaciju. Aplikacija i pregledač moraju da pristupe Home Assistant-u sa iste mreže. Neko u toj mreži i dalje može da vam pošalje link za prijavu koju je sam pokrenuo, pa potvrđujte samo prijave koje ste sami pokrenuli."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Prikazano ime pouzdane strane",
           "allowed_origins": "Dozvoljeno poreklo (HTTPS poreklo razdvojeno zarezima)",
           "require_user_verification": "Zahteva PIN ili biometriju",
-          "authenticator_mode": "Podržane vrste pristupnih ključeva"
+          "authenticator_mode": "Podržane vrste pristupnih ključeva",
+          "allow_app_sign_in": "Neka prateća aplikacija se prijavi pomoću pristupnih ključeva preko pregledača"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Aplikacija sama po sebi ne može da koristi paskji. Sa ovom opcijom, stranica za prijavu otvara vaš pregledač, koji traži paskji i vraća se u aplikaciju. Aplikacija i pregledač moraju da pristupe Home Assistant-u sa iste mreže. Neko u toj mreži i dalje može da vam pošalje link za prijavu koju je sam pokrenuo, pa potvrđujte samo prijave koje ste sami pokrenuli."
         }
       }
     },

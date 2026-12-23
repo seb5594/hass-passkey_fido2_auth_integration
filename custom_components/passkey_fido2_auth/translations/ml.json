@@ -9,10 +9,12 @@
           "rp_name": "ആശ്രയിക്കുന്ന പാർട്ടി പ്രദർശന നാമം",
           "allowed_origins": "അനുവദനീയമായ ഉറവിടങ്ങൾ (കോമയാൽ വേർതിരിച്ച HTTPS ഉത്ഭവങ്ങൾ)",
           "require_user_verification": "PIN അല്ലെങ്കിൽ ബയോമെട്രിക്സ് ആവശ്യമാണ് (ടച്ച്-ഒൺലി സെക്യൂരിറ്റി കീകൾക്കായി വിടുക)",
-          "authenticator_mode": "പിന്തുണയ്ക്കുന്ന പാസ്കി തരങ്ങൾ"
+          "authenticator_mode": "പിന്തുണയ്ക്കുന്ന പാസ്കി തരങ്ങൾ",
+          "allow_app_sign_in": "ബ്രൗസർ വഴി പാസ്‌കീകൾ ഉപയോഗിച്ച് കമ്പാനിയൻ ആപ്പ് സൈൻ ഇൻ ചെയ്യാൻ അനുവദിക്കുക"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "ആപ്പിന് സ്വന്തമായി പാസ്‌കീകൾ ഉപയോഗിക്കാൻ കഴിയില്ല. ഈ ഓപ്ഷൻ ഉപയോഗിക്കുമ്പോൾ, അതിൻ്റെ സൈൻ-ഇൻ പേജ് നിങ്ങളുടെ ബ്രൗസർ തുറക്കുകയും, പാസ്‌കീ ആവശ്യപ്പെട്ട് ആപ്പിലേക്ക് മടങ്ങുകയും ചെയ്യും. ആപ്പും ബ്രൗസറും ഒരേ നെറ്റ്‌വർക്കിൽ നിന്ന് ഹോം അസിസ്റ്റൻ്റിൽ എത്തണം. അതേ നെറ്റ്‌വർക്കിലുള്ള ആർക്കെങ്കിലും അവർ സ്വയം തുടങ്ങിയ ഒരു സൈൻ-ഇന്നിലേക്കുള്ള ലിങ്ക് നിങ്ങൾക്ക് അയക്കാൻ കഴിഞ്ഞേക്കാം, അതിനാൽ നിങ്ങൾ തുടങ്ങിയ സൈൻ-ഇന്നുകൾ മാത്രം സ്ഥിരീകരിക്കുക."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "ആശ്രയിക്കുന്ന പാർട്ടി പ്രദർശന നാമം",
           "allowed_origins": "അനുവദനീയമായ ഉറവിടങ്ങൾ (കോമയാൽ വേർതിരിച്ച HTTPS ഉത്ഭവങ്ങൾ)",
           "require_user_verification": "PIN അല്ലെങ്കിൽ ബയോമെട്രിക്‌സ് ആവശ്യമാണ്",
-          "authenticator_mode": "പിന്തുണയ്ക്കുന്ന പാസ്കി തരങ്ങൾ"
+          "authenticator_mode": "പിന്തുണയ്ക്കുന്ന പാസ്കി തരങ്ങൾ",
+          "allow_app_sign_in": "ബ്രൗസർ വഴി പാസ്‌കീകൾ ഉപയോഗിച്ച് കമ്പാനിയൻ ആപ്പ് സൈൻ ഇൻ ചെയ്യാൻ അനുവദിക്കുക"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "ആപ്പിന് സ്വന്തമായി പാസ്‌കീകൾ ഉപയോഗിക്കാൻ കഴിയില്ല. ഈ ഓപ്ഷൻ ഉപയോഗിക്കുമ്പോൾ, അതിൻ്റെ സൈൻ-ഇൻ പേജ് നിങ്ങളുടെ ബ്രൗസർ തുറക്കുകയും, പാസ്‌കീ ആവശ്യപ്പെട്ട് ആപ്പിലേക്ക് മടങ്ങുകയും ചെയ്യും. ആപ്പും ബ്രൗസറും ഒരേ നെറ്റ്‌വർക്കിൽ നിന്ന് ഹോം അസിസ്റ്റൻ്റിൽ എത്തണം. അതേ നെറ്റ്‌വർക്കിലുള്ള ആർക്കെങ്കിലും അവർ സ്വയം തുടങ്ങിയ ഒരു സൈൻ-ഇന്നിലേക്കുള്ള ലിങ്ക് നിങ്ങൾക്ക് അയക്കാൻ കഴിഞ്ഞേക്കാം, അതിനാൽ നിങ്ങൾ തുടങ്ങിയ സൈൻ-ഇന്നുകൾ മാത്രം സ്ഥിരീകരിക്കുക."
         }
       }
     },

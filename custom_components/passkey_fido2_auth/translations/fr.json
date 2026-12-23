@@ -9,10 +9,12 @@
           "rp_name": "Nom affiché du tiers de confiance",
           "allowed_origins": "Origines autorisées (origines HTTPS séparées par des virgules)",
           "require_user_verification": "Exiger un code PIN ou la biométrie (désactivez pour les clés à toucher uniquement)",
-          "authenticator_mode": "Types de clés d’accès pris en charge"
+          "authenticator_mode": "Types de clés d’accès pris en charge",
+          "allow_app_sign_in": "Autoriser l'application compagnon à se connecter à l'aide de clés d'accès via le navigateur"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "L'application ne peut pas utiliser les clés d'accès de manière autonome. Avec cette option, sa page de connexion ouvre votre navigateur, qui vous demande la clé d'accès avant de revenir à l'application. L'application et le navigateur doivent se connecter à Home Assistant depuis le même réseau. Une personne se trouvant sur ce réseau pourrait toutefois vous envoyer un lien vers une connexion qu'elle a elle-même lancée ; ne validez donc que les connexions que vous avez vous-même initiées."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Nom affiché du tiers de confiance",
           "allowed_origins": "Origines autorisées (origines HTTPS séparées par des virgules)",
           "require_user_verification": "Exiger un code PIN ou la biométrie",
-          "authenticator_mode": "Types de clés d’accès pris en charge"
+          "authenticator_mode": "Types de clés d’accès pris en charge",
+          "allow_app_sign_in": "Autoriser l'application compagnon à se connecter à l'aide de clés d'accès via le navigateur"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "L'application ne peut pas utiliser les clés d'accès de manière autonome. Avec cette option, sa page de connexion ouvre votre navigateur, qui vous demande la clé d'accès avant de revenir à l'application. L'application et le navigateur doivent se connecter à Home Assistant depuis le même réseau. Une personne se trouvant sur ce réseau pourrait toutefois vous envoyer un lien vers une connexion qu'elle a elle-même lancée ; ne validez donc que les connexions que vous avez vous-même initiées."
         }
       }
     },

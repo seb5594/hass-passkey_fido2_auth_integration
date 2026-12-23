@@ -57,5 +57,16 @@
   "login_error": "Parooliga sisselogimist ei saanud lõpule viia. Proovige uuesti või kasutage oma parooli.",
   "login_no_credentials": "Pääsmeid pole veel registreeritud. Logige esmalt sisse oma parooliga ja lisage see paneelilt Passkeys.",
   "login_unsupported": "See brauser ei toeta siin pääsukoodiga sisselogimist. Proovige praegust brauserit HTTPS.",
-  "login_pkce_required": "Turvaline pääsuvõtmega sisselogimine tavaliselt sisselogimislehelt nõuab Home Assistant Core'i versiooni 2026.10 või uuemat. Uuenda Core'i või ava otse /auth/passkey_fido2_auth."
+  "login_pkce_required": "Turvaline pääsuvõtmega sisselogimine tavaliselt sisselogimislehelt nõuab Home Assistant Core'i versiooni 2026.10 või uuemat. Uuenda Core'i või ava otse /auth/passkey_fido2_auth.",
+  "app_waiting": "Jätka oma brauseris. See leht jätkab tööd ise, kui sa tagasi tuled.",
+  "app_open_browser": "Ava brauser",
+  "app_cancel": "Tühista",
+  "app_title": "Logi rakendusse sisse",
+  "app_intro": "Jätka ainult juhul, kui oled just ise käivitanud selle sisselogimise protsessi Home Assistant’i rakenduses sellel seadmel. See, kes protsessi käivitas, saab juurdepääsu sinu kontole.",
+  "app_done": "Valmis. Nüüd võid rakendusse tagasi minna.",
+  "app_return": "Tagasi rakendusse",
+  "app_sign_in_expired": "See sisselogimine on aegunud või seda on juba kasutatud. Mine tagasi rakendusse ja alusta uuesti.",
+  "app_other_network": "Rakendus ja see brauser kasutavad erinevaid ühendusi. Lülita VPN ja iCloud Private Relay välja või ühenda mõlemad sama võrguga. Seejärel alusta rakenduses uuesti.",
+  "app_network_unknown": "Home Assistant ei näe teie seadme aadressi. Administraator peab seadistama pöördproksi nii, et see edastaks külastajate aadresse.",
+  "app_sign_in_disabled": "Rakendus ei saa ise pääsuvõtmeid kasutada. Süsteemiadministraator saab pääsuvõtmete integreerimise seadetes lubada rakendusel kasutada brauserit. Seni palun logige sisse oma parooliga."
 }

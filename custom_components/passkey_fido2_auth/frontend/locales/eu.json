@@ -57,5 +57,16 @@
   "login_error": "Ezin izan da pasa-giltzaren saioa hasi. Saiatu berriro edo erabili pasahitza.",
   "login_no_credentials": "Oraindik ez dago pasahitzik erregistratuta. Hasi saioa zure pasahitzarekin lehenik eta gehitu pasahitz paneleko bat.",
   "login_unsupported": "Arakatzaile honek ez du onartzen pasahitz-giltza hemen saioa hastea. Saiatu oraingo arakatzailea HTTPS bidez.",
-  "login_pkce_required": "Saioa pasahitz-gakoarekin modu seguruan hasteko saio-hasiera estandarreko orrialdetik, Home Assistant Core 2026.10 edo berriagoa behar da. Eguneratu Core edo ireki zuzenean /auth/passkey_fido2_auth."
+  "login_pkce_required": "Saioa pasahitz-gakoarekin modu seguruan hasteko saio-hasiera estandarreko orrialdetik, Home Assistant Core 2026.10 edo berriagoa behar da. Eguneratu Core edo ireki zuzenean /auth/passkey_fido2_auth.",
+  "app_waiting": "Zure nabigatzailean jarraitu. Orri hau bere kabuz jarraituko du itzultzen zarenean.",
+  "app_open_browser": "Irek ezazu nabigatzailea",
+  "app_cancel": "Ezeztatu",
+  "app_title": "Sartu aplikaziora",
+  "app_intro": "Egin jarraitu soilik zuk zeuk Home Assistant aplikazioan, gailu honetan, saioa hasi baduzu. Saioa hasi zuenak zure konturako sarbidea izango du.",
+  "app_done": "Bukatu da. Orain aplikaziora itzuli zaitezke.",
+  "app_return": "Aplikaziora itzuli",
+  "app_sign_in_expired": "Saio honen iraungitze-epea igaro da edo jada erabili da. Itzuli aplikaziora eta hasi berriro.",
+  "app_other_network": "Aplikazioak eta nabigatzaile honek konexio desberdinak erabiltzen dituzte. Itzali VPN eta iCloud Private Relay edo konektatu biak sare berean. Ondoren, hasi berriro aplikazioan.",
+  "app_network_unknown": "Home Assistant-ek ezin du zure gailuaren helbidea ikusi. Administratzaile batek proxy alderantzizkoa konfiguratu behar du bisitarien helbideak aurrera pasatzeko.",
+  "app_sign_in_disabled": "Aplikazioak ezin ditu passkeyak bere kabuz erabili. Administratzaile batek passkey integrazioaren aukeretan nabigatzailea erabiltzea baimendu dezake. Ordu arte, mesedez, saioa hasi zure pasahitzarekin."
 }

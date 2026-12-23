@@ -9,10 +9,12 @@
           "rp_name": "Zobrazované meno spoliehajúcej sa strany",
           "allowed_origins": "Povolené zdroje (prvky HTTPS oddelené čiarkami)",
           "require_user_verification": "Vyžadovať PIN alebo biometrické údaje (ponechajte vypnuté pre bezpečnostné kľúče iba na dotyk)",
-          "authenticator_mode": "Podporované typy prístupových kľúčov"
+          "authenticator_mode": "Podporované typy prístupových kľúčov",
+          "allow_app_sign_in": "Nech sa sprievodná aplikácia prihlási pomocou prístupových kľúčov cez prehliadač"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Aplikácia sama o sebe nemôže používať prístupové kľúče. Pri tejto možnosti sa na jej prihlasovacej stránke otvorí váš prehliadač, ktorý vás požiada o zadanie prístupového kľúča a následne sa vráti späť do aplikácie. Aplikácia aj prehliadač musia byť pripojené k Home Assistant cez tú istú sieť. Niekto v tejto sieti by vám však stále mohol poslať odkaz na prihlásenie, ktoré sám spustil, preto potvrdzujte len prihlásenia, ktoré ste spustili vy sami."
         }
       }
     },
@@ -33,10 +35,12 @@
           "rp_name": "Zobrazované meno spoliehajúcej sa strany",
           "allowed_origins": "Povolené zdroje (prvky HTTPS oddelené čiarkami)",
           "require_user_verification": "Vyžadovať PIN alebo biometrické údaje",
-          "authenticator_mode": "Podporované typy prístupových kľúčov"
+          "authenticator_mode": "Podporované typy prístupových kľúčov",
+          "allow_app_sign_in": "Nech sa sprievodná aplikácia prihlási pomocou prístupových kľúčov cez prehliadač"
         },
         "data_description": {
-          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
+          "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation.",
+          "allow_app_sign_in": "Aplikácia sama o sebe nemôže používať prístupové kľúče. Pri tejto možnosti sa na jej prihlasovacej stránke otvorí váš prehliadač, ktorý vás požiada o zadanie prístupového kľúča a následne sa vráti späť do aplikácie. Aplikácia aj prehliadač musia byť pripojené k Home Assistant cez tú istú sieť. Niekto v tejto sieti by vám však stále mohol poslať odkaz na prihlásenie, ktoré sám spustil, preto potvrdzujte len prihlásenia, ktoré ste spustili vy sami."
         }
       }
     },

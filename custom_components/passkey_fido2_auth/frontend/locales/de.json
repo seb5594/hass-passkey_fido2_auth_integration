@@ -57,5 +57,16 @@
   "login_error": "Die Passkey-Anmeldung konnte nicht abgeschlossen werden. Versuche es erneut oder verwende dein Passwort.",
   "login_no_credentials": "Es sind noch keine Passkeys registriert. Melde dich zunächst mit deinem Passwort an und füge im Bereich „Passkeys“ einen hinzu.",
   "login_unsupported": "Dieser Browser unterstützt hier keine Passkey-Anmeldung. Probiere einen aktuellen Browser über HTTPS aus.",
-  "login_pkce_required": "Die sichere Passkey-Anmeldung über den Standard-Login erfordert Home Assistant Core 2026.10 oder neuer. Aktualisiere Core oder öffne /auth/passkey_fido2_auth direkt."
+  "login_pkce_required": "Die sichere Passkey-Anmeldung über den Standard-Login erfordert Home Assistant Core 2026.10 oder neuer. Aktualisiere Core oder öffne /auth/passkey_fido2_auth direkt.",
+  "app_waiting": "Weiter geht es im Browser. Diese Seite macht von selbst weiter, sobald du zurückkommst.",
+  "app_open_browser": "Browser öffnen",
+  "app_cancel": "Abbrechen",
+  "app_title": "In der App anmelden",
+  "app_intro": "Fahre nur fort, wenn du diese Anmeldung gerade selbst in der Home-Assistant-App auf diesem Gerät gestartet hast. Wer sie gestartet hat, erhält Zugriff auf dein Konto.",
+  "app_done": "Fertig. Du kannst jetzt zur App zurückkehren.",
+  "app_return": "Zurück zur App",
+  "app_sign_in_expired": "Diese Anmeldung ist abgelaufen oder wurde bereits verwendet. Geh zurück zur App und beginne von vorne.",
+  "app_other_network": "Die App und dieser Browser nutzen unterschiedliche Verbindungen. Deaktiviere VPN und iCloud Private Relay oder verbinde beide mit demselben Netzwerk. Starte die Anmeldung anschließend in der App neu.",
+  "app_network_unknown": "Home Assistant kann die Adresse deines Geräts nicht erkennen. Ein Administrator muss den Reverse-Proxy so einrichten, dass er die Adressen der Besucher weiterleitet.",
+  "app_sign_in_disabled": "Die App kann Passkeys nicht eigenständig verwenden. Ein Administrator kann in den Optionen der Passkey-Integration erlauben, dass sie dafür den Browser nutzt. Melde dich bis dahin bitte mit deinem Passwort an."
 }
