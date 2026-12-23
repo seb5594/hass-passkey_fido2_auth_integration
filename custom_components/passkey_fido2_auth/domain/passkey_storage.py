@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Iterable, NamedTuple
 
-PASSWORD_MANAGER = "password_manager"
+PASSWORD_MANAGER = "password_manager"  # nosec B105 - a kind of storage
 SECURITY_KEY = "security_key"
 DEVICE = "device"
 PHONE = "phone"
