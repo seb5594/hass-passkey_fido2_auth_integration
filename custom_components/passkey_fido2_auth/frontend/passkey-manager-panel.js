@@ -1,448 +1,492 @@
-/* Home Assistant passkey manager panel. */
-const API_BASE = "/api/passkey_fido2_auth";
-const STATIC_BASE = "/passkey_fido2_auth_static";
+/* Panel to add, rename, and remove passkeys. */
+import "./passkey-messages.js";
+import "./passkey-auth-login.js";
 
-const ENGLISH = {
-  title: "Passkeys",
-  intro: "Choose Bitwarden, your device's passkey manager, or a security key when the browser asks where to save your passkey.",
-  device_label: "Name this passkey",
-  device_placeholder: "For example: phone, Bitwarden, or YubiKey",
-  this_device: "This device",
-  add_passkey: "Add a passkey",
-  registered_title: "Your passkeys",
-  empty_title: "No passkeys registered",
-  empty_text: "Add a passkey here. You can still sign in with your Home Assistant password.",
-  loading: "Loading your passkeys…",
-  refresh: "Refresh list",
-  starting: "Preparing secure registration…",
-  removing: "Removing passkey…",
-  waiting: "Follow the prompt from your device or security key.",
-  success: "Passkey added.",
-  load_error: "Could not load your passkeys. Check your connection and try again.",
-  register_error: "Could not add this passkey. Please try again.",
-  cancelled: "Registration was cancelled or timed out. Start again when you are ready.",
-  already_registered: "This passkey is already registered to this account.",
-  rp_mismatch: "Check the integration’s domain and origin settings.",
-  secure_context: "Passkey registration requires a secure HTTPS connection.",
-  unsupported: "This app or browser does not provide WebAuthn passkeys here. Open Home Assistant in an up-to-date system browser such as Chrome or Safari, then return to this page.",
-  webview_note: "Passkey support inside an embedded app window depends on the Companion App and device operating system.",
-  created: "Added",
-  last_used: "Last used",
-  remove: "Remove",
-  confirm_remove: "Remove this passkey? It will no longer work for this account.",
-  confirm: "Remove passkey",
-  cancel: "Keep it",
-  delete_success: "Passkey removed.",
-  delete_error: "Could not remove this passkey. If Passkey MFA is enabled, disable it or add another passkey first.",
-  session_error: "Your Home Assistant session is not ready. Sign in again and reopen this page.",
-  support: "Passkey support provided by seb5594",
+const ASSETS_URL = new URL(".", import.meta.url).href.replace(/\/$/, "");
+const { haPasskeyAuth: auth, haPasskeyMessages: messages } = window;
+
+const MAX_LABEL_LENGTH = 80;
+
+const TARGET_AUTO = "auto";
+const TARGET_KEY = "key";
+const TARGET_OLD_KEY = "old_key";
+
+const REGISTRATION_ERRORS = {
+  // Names of browser errors
+  AbortError: "cancelled",
+  InvalidStateError: "already_registered",
+  NotAllowedError: "cancelled",
+  SecurityError: "rp_mismatch",
+  // Codes of the server
+  already_registered: "already_registered",
+  challenge_expired: "cancelled",
+  external_key_required: "external_key_required",
+  session_error: "session_error",
 };
 
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[char]);
+const STYLE = `
+  :host { display:block; color:var(--primary-text-color); }
+  * { box-sizing:border-box; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 40px; }
+  h1 { margin:0 0 8px; font-size:var(--ha-font-size-3xl, 2rem); font-weight:400; }
+  h2 { margin:0; font-size:1.2rem; font-weight:500; }
+  h3 { margin:0 0 8px; font-size:1rem; }
+  p { line-height:1.5; }
+  .intro { margin:0 0 24px; color:var(--secondary-text-color); }
+  .panel-heading { display:flex; align-items:flex-start; gap:8px; margin-bottom:8px; }
+  ha-menu-button { flex:0 0 auto; margin:4px 0 0 -12px; }
+  .heading-copy { min-width:0; flex:1; }
+  .section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .card { margin:0 0 20px; padding:20px; border:1px solid var(--divider-color,#444); border-radius:var(--ha-card-border-radius,12px); background:var(--ha-card-background,var(--card-background-color,#1c1c1c)); box-shadow:var(--ha-card-box-shadow,none); }
+  .fields { display:grid; gap:16px; margin-top:18px; }
+  label { display:block; font-size:.9rem; font-weight:500; }
+  input, select { display:block; width:100%; min-height:46px; margin-top:7px; padding:10px 12px; border:1px solid var(--input-idle-line-color,var(--divider-color,#777)); border-radius:8px; background:var(--card-background-color,transparent); color:var(--primary-text-color); font:inherit; }
+  input:focus, select:focus { outline:2px solid var(--primary-color,#03a9f4); outline-offset:1px; }
+  button { min-height:44px; padding:9px 16px; border:0; border-radius:8px; font:inherit; font-weight:600; cursor:pointer; }
+  button:focus-visible { outline:2px solid var(--primary-color,#03a9f4); outline-offset:2px; }
+  button:disabled { opacity:.55; cursor:default; }
+  .primary { background:var(--primary-color,#03a9f4); color:var(--text-primary-color,#fff); }
+  .secondary { color:var(--primary-text-color); background:var(--secondary-background-color,var(--card-background-color,#333)); }
+  .danger { color:var(--text-primary-color,#fff); background:var(--error-color,#db4437); }
+  .status { margin-top:16px; padding:12px 14px; border-radius:8px; line-height:1.45; }
+  .status.info { background:var(--secondary-background-color,#333); }
+  .status.success { background:rgba(67,160,71,.18); }
+  .status.warning { background:rgba(255,166,0,.18); }
+  .status.error { background:rgba(219,68,55,.18); }
+  .hint, .muted { color:var(--secondary-text-color); font-size:.9rem; }
+  .hint { margin:14px 0 0; }
+  .empty { margin-top:18px; padding:16px; border-radius:8px; background:var(--secondary-background-color,rgba(127,127,127,.12)); }
+  .empty p { margin:0; color:var(--secondary-text-color); }
+  ul { list-style:none; padding:0; margin:14px 0 0; }
+  .credential { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:12px 16px; padding:16px 0; border-top:1px solid var(--divider-color,#444); }
+  .credential-info { min-width:0; flex:1 1 260px; overflow-wrap:anywhere; }
+  .meta { margin:5px 0 0; color:var(--secondary-text-color); font-size:.82rem; line-height:1.5; }
+  .actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+  .editor { flex:1 1 100%; padding:14px; border-radius:8px; background:var(--secondary-background-color,#333); font-size:.9rem; }
+  .editor .secondary { background:var(--card-background-color,#444); }
+  .editor .actions { margin-top:12px; }
+  .footer { margin-top:20px; padding:18px 0 4px; text-align:center; font-size:.8rem; line-height:1.6; color:var(--secondary-text-color); }
+  .footer-actions, .footer-attribution { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 12px; }
+  .footer-attribution { margin-top:10px; }
+  .footer a { color:inherit; text-decoration:none; }
+  .footer a:hover, .footer a:focus-visible { text-decoration:underline; }
+  .footer .footer-button { display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:6px 12px; border:1px solid currentColor; border-radius:999px; }
+  @media(max-width:560px) { main { padding:16px 12px 28px; } .card { padding:16px; } .fields > button { width:100%; } }
+`;
+
+const FOOTER = `
+  <footer class="footer" aria-label="Application information">
+    <div class="footer-actions">
+      <a class="footer-button" href="https://github.com/seb5594/Home-Assistant-Hub" target="_blank" rel="noopener noreferrer">Take a look at my other Home Assistant Projects!</a>
+      <a class="footer-button" href="https://PayPal.me/seb5594" target="_blank" rel="noopener noreferrer">☕ Support my work 🍺</a>
+    </div>
+    <div class="footer-attribution">
+      <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration" target="_blank" rel="noopener noreferrer">Application developed by seb5594 (Sebastian Schmidt)</a>
+      <a href="https://github.com/seb5594" target="_blank" rel="noopener noreferrer">Made with ❤️‍🔥 in Germany 🇩🇪</a>
+    </div>
+  </footer>
+`;
+
+/** Marks text that `html` already made safe. */
+class Markup extends String {}
+
+function toMarkup(value) {
+  if (value instanceof Markup) return value;
+  if (Array.isArray(value)) return value.map(toMarkup).join("");
+  if (value === null || value === undefined || value === false) return "";
+  return String(value).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 }
 
-function decodeBase64Url(value) {
-  const padded = value + "=".repeat((4 - (value.length % 4)) % 4);
-  const binary = atob(padded.replace(/-/g, "+").replace(/_/g, "/"));
-  return Uint8Array.from(binary, (char) => char.charCodeAt(0)).buffer;
-}
-
-function encodeBase64Url(buffer) {
-  const bytes = new Uint8Array(buffer);
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-
-function prepareCreateOptions(options) {
-  return {
-    ...options,
-    challenge: decodeBase64Url(options.challenge),
-    user: { ...options.user, id: decodeBase64Url(options.user.id) },
-    excludeCredentials: (options.excludeCredentials || []).map((credential) => ({
-      ...credential,
-      id: decodeBase64Url(credential.id),
-    })),
-  };
-}
-
-function serializeAttestation(credential) {
-  const response = credential.response;
-  return {
-    id: credential.id,
-    rawId: encodeBase64Url(credential.rawId),
-    type: credential.type,
-    authenticatorAttachment: credential.authenticatorAttachment || null,
-    response: {
-      clientDataJSON: encodeBase64Url(response.clientDataJSON),
-      attestationObject: encodeBase64Url(response.attestationObject),
-      transports:
-        typeof response.getTransports === "function" ? response.getTransports() : [],
-    },
-  };
+/** Template tag that escapes every value except nested templates. */
+function html(strings, ...values) {
+  return new Markup(String.raw({ raw: strings }, ...values.map(toMarkup)));
 }
 
 class PasskeyManagerPanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
+    this.shadowRoot.innerHTML = `
+      <style>${STYLE}</style>
+      <main>
+        <header class="panel-heading">
+          <ha-menu-button></ha-menu-button>
+          <div class="heading-copy"></div>
+        </header>
+        <section class="card" id="register" aria-labelledby="register-heading"></section>
+        <section class="card" id="registered" aria-labelledby="registered-heading"></section>
+        ${FOOTER}
+      </main>
+    `;
+    this._menuButton = this.shadowRoot.querySelector("ha-menu-button");
+    this.shadowRoot.addEventListener("submit", (event) => this._handleSubmit(event));
+    this.shadowRoot.addEventListener("click", (event) => this._handleClick(event));
+
+    this._texts = messages.ENGLISH;
+    this._language = undefined;
+    this._userId = undefined;
     this._credentials = [];
-    this._messages = { en: ENGLISH };
-    this._locale = "en";
-    this._status = null;
-    this._label = "";
+    this._externalKeysOnly = false;
     this._loading = true;
     this._busy = false;
-    this._pendingDeleteId = null;
-    this._loadedUserId = null;
-    this._stringsReady = false;
-    this._listenersReady = false;
+    // Messages of the two cards: { kind, key } or nothing
+    this._registerStatus = null;
+    this._listStatus = null;
+    // The passkey that is being renamed or removed: { id, action } or nothing
+    this._editing = null;
   }
 
-  set hass(value) {
-    const previousLocale = this._locale;
-    this._hass = value;
-    this._locale = this._resolveLocale(value?.language || navigator.language);
-    if (this.isConnected && this._stringsReady && previousLocale !== this._locale) {
-      this._render();
-    }
-    this._loadForCurrentUser();
-  }
+  // --- Properties set by Home Assistant ----------------------------------------------------
 
-  connectedCallback() {
-    if (!this._listenersReady) {
-      this.shadowRoot.addEventListener("submit", (event) => {
-        if (event.target.id === "register-form") {
-          event.preventDefault();
-          this._registerPasskey();
-        }
-      });
-      this.shadowRoot.addEventListener("input", (event) => {
-        if (event.target.id === "passkey-label") this._label = event.target.value;
-      });
-      this.shadowRoot.addEventListener("click", (event) => {
-        const button = event.target.closest("[data-action]");
-        if (!button) return;
-        const { action, credentialId } = button.dataset;
-        if (action === "refresh") this._loadCredentials(true);
-        if (action === "remove") {
-          this._pendingDeleteId = credentialId;
-          this._render();
-        }
-        if (action === "cancel-remove") {
-          this._pendingDeleteId = null;
-          this._render();
-        }
-        if (action === "confirm-remove") this._removePasskey(credentialId);
-      });
-      this._listenersReady = true;
-    }
-
-    this._render();
-    this._loadMessages();
-    this._loadForCurrentUser();
-  }
-
-  _resolveLocale(language) {
-    const value = String(language || "en").replace("_", "-");
-    const available = Object.keys(this._messages);
-    const exact = available.find((locale) => locale.toLowerCase() === value.toLowerCase());
-    if (exact) return exact;
-    const languageCode = value.split("-")[0].toLowerCase();
-    const languageMatch = available.find((locale) => locale.toLowerCase() === languageCode);
-    if (languageMatch) return languageMatch;
-    if (languageCode === "pt" && available.includes("pt-BR")) return "pt-BR";
-    if (languageCode === "zh" && /^(zh-Hant|zh-TW|zh-HK|zh-MO)/i.test(value) && available.includes("zh-Hant")) {
-      return "zh-Hant";
-    }
-    if (languageCode === "zh" && available.includes("zh-Hans")) return "zh-Hans";
-    return "en";
-  }
-
-  _t(key) {
-    return this._messages[this._locale]?.[key] || ENGLISH[key] || key;
-  }
-
-  async _loadMessages() {
-    try {
-      const response = await fetch(`${STATIC_BASE}/passkey-panel-translations.json`, {
-        credentials: "same-origin",
-      });
-      if (response.ok) this._messages = await response.json();
-    } catch (_error) {
-      // English strings bundled above keep the panel usable if translations fail.
-    }
-    this._locale = this._resolveLocale(this._hass?.language || navigator.language);
-    this._stringsReady = true;
-    this._render();
-  }
-
-  _loadForCurrentUser() {
-    const userId = this._hass?.user?.id;
-    if (userId && userId !== this._loadedUserId && !this._busy) {
+  set hass(hass) {
+    this._hass = hass;
+    this._menuButton.hass = hass;
+    if (hass.language !== this._language) this._translate(hass.language);
+    if (hass.user?.id !== this._userId) {
+      this._userId = hass.user?.id;
       this._credentials = [];
-      this._loading = true;
-      this._loadedUserId = userId;
       this._loadCredentials();
     }
   }
 
-  _webAuthnSupport() {
-    if (!window.isSecureContext) return "insecure";
-    if (
-      typeof window.PublicKeyCredential === "undefined" ||
-      typeof navigator.credentials?.create !== "function"
-    ) {
-      return "unsupported";
-    }
-    return "available";
+  set narrow(narrow) {
+    this._menuButton.narrow = narrow;
   }
 
-  async _request(path, options = {}) {
-    const token = this._hass?.auth?.data?.access_token;
-    if (!token) throw new Error("session_error");
-    const response = await fetch(`${API_BASE}${path}`, {
-      credentials: "same-origin",
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-        ...(options.headers || {}),
-      },
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const error = new Error(data.message || data.error || "request_failed");
-      error.status = response.status;
-      throw error;
-    }
-    return data;
+  async _translate(language) {
+    this._language = language;
+    const { texts } = await messages.load([language, ...(navigator.languages || [])], ASSETS_URL);
+    if (language !== this._language) return;
+    this._texts = texts;
+    this._renderHeading();
+    this._renderRegistration();
+    this._renderCredentials();
   }
 
-  async _loadCredentials(showStatus = false) {
-    if (!this._hass?.user?.id || this._loading && this._loadedUserId === null) return;
+  // --- Actions ------------------------------------------------------------------------------
+
+  async _loadCredentials() {
     this._loading = true;
-    if (showStatus) this._status = { kind: "info", text: this._t("loading") };
-    this._render();
+    this._listStatus = null;
+    this._editing = null;
+    this._renderCredentials();
     try {
-      const result = await this._request("/credentials");
-      this._credentials = result.credentials || [];
-      this._status = showStatus ? null : this._status;
+      const result = await auth.requestAsUser(this._hass, "/credentials", { method: "GET" });
+      this._credentials = result.credentials;
+      this._externalKeysOnly = result.external_keys_only;
     } catch (_error) {
-      this._status = { kind: "error", text: this._t("load_error") };
+      this._listStatus = { kind: "error", key: "load_error" };
+    }
+    this._loading = false;
+    this._renderRegistration();
+    this._renderCredentials();
+  }
+
+  /** Run one change at a time and keep the buttons disabled meanwhile. */
+  async _runExclusively(action) {
+    if (this._busy) return;
+    this._busy = true;
+    try {
+      await action();
     } finally {
-      this._loading = false;
-      this._render();
+      this._busy = false;
+      this._renderRegistration();
+      this._renderCredentials();
     }
   }
 
-  async _registerPasskey() {
-    if (this._busy) return;
-    const support = this._webAuthnSupport();
-    if (support !== "available") {
-      this._status = {
+  async _registerPasskey(label, target) {
+    const showStatus = (key) => {
+      this._registerStatus = { kind: "info", key };
+      this._renderRegistration();
+    };
+    showStatus("starting");
+    this._renderCredentials();
+    try {
+      const credential = await auth.registerPasskey(
+        this._hass,
+        {
+          label,
+          fallbackLabels: {
+            platform: this._texts.this_device,
+            "cross-platform": this._texts.security_key,
+          },
+          securityKey: target !== TARGET_AUTO,
+          discoverable: target !== TARGET_OLD_KEY,
+        },
+        showStatus,
+      );
+      this._credentials = [...this._credentials, credential];
+      const wrongTarget = target !== TARGET_AUTO && credential.storage === "password_manager";
+      this._registerStatus = wrongTarget
+        ? { kind: "warning", key: "wrong_target" }
+        : { kind: "success", key: "success" };
+      this.shadowRoot.querySelector("#passkey-label").value = "";
+    } catch (error) {
+      const key = REGISTRATION_ERRORS[error?.name] || REGISTRATION_ERRORS[error?.message];
+      this._registerStatus = { kind: "error", key: key || "register_error" };
+    }
+  }
+
+  async _renamePasskey(credential, label) {
+    this._listStatus = null;
+    try {
+      const result = await auth.requestAsUser(this._hass, "/credentials", {
+        method: "PATCH",
+        body: {
+          credential_id: credential.credential_id,
+          label,
+          fallback_label: this._describeStorage(credential) || this._texts.this_device,
+        },
+      });
+      this._credentials = this._credentials.map((item) =>
+        item === credential ? result.credential : item,
+      );
+      this._editing = null;
+    } catch (_error) {
+      this._listStatus = { kind: "error", key: "rename_error" };
+    }
+  }
+
+  async _removePasskey(credential) {
+    this._listStatus = { kind: "info", key: "removing" };
+    this._renderCredentials();
+    try {
+      await auth.requestAsUser(this._hass, "/credentials", {
+        method: "DELETE",
+        body: { credential_id: credential.credential_id },
+      });
+      this._credentials = this._credentials.filter((item) => item !== credential);
+      this._listStatus = { kind: "success", key: "delete_success" };
+    } catch (error) {
+      const neededForMfa = error.message === "last_passkey_required_for_mfa";
+      this._listStatus = {
         kind: "error",
-        text: this._t(support === "insecure" ? "secure_context" : "unsupported"),
+        key: neededForMfa ? "remove_mfa_error" : "delete_error",
       };
-      this._render();
+    }
+    this._editing = null;
+  }
+
+  // --- Events ---------------------------------------------------------------------------------
+
+  _handleSubmit(event) {
+    event.preventDefault();
+    const { label, target } = event.target.elements;
+    if (event.target.id === "register-form") {
+      this._runExclusively(() => this._registerPasskey(label.value, target.value));
       return;
     }
+    const credential = this._findCredential(this._editing?.id);
+    if (credential) this._runExclusively(() => this._renamePasskey(credential, label.value));
+  }
 
-    const input = this.shadowRoot.querySelector("#passkey-label");
-    this._label = input?.value?.trim() || this._t("this_device");
-    this._busy = true;
-    this._status = { kind: "info", text: this._t("starting") };
-    this._render();
-
-    try {
-      const options = await this._request("/register/options", { method: "POST" });
-      this._status = { kind: "info", text: this._t("waiting") };
-      this._render();
-      const credential = await navigator.credentials.create({
-        publicKey: prepareCreateOptions(options.publicKey),
-      });
-      if (!credential) throw new DOMException("No credential returned", "NotAllowedError");
-
-      await this._request("/register/verify", {
-        method: "POST",
-        body: JSON.stringify({
-          challenge_id: options.challenge_id,
-          label: this._label,
-          credential: serializeAttestation(credential),
-        }),
-      });
-      this._label = "";
-      this._pendingDeleteId = null;
-      this._status = { kind: "success", text: this._t("success") };
-      await this._loadCredentials();
-    } catch (error) {
-      let message = this._t("register_error");
-      if (error?.name === "NotAllowedError" || error?.name === "AbortError") {
-        message = this._t("cancelled");
-      } else if (error?.name === "InvalidStateError") {
-        message = this._t("already_registered");
-      } else if (error?.name === "SecurityError") {
-        message = this._t("rp_mismatch");
-      } else if (error?.message === "session_error") {
-        message = this._t("session_error");
-      }
-      this._status = { kind: "error", text: message };
-    } finally {
-      this._busy = false;
-      this._render();
+  _handleClick(event) {
+    const button = event.target.closest("[data-action]");
+    if (!button) return;
+    const { action, id } = button.dataset;
+    if (action === "refresh") {
+      this._loadCredentials();
+    } else if (action === "confirm-remove") {
+      const credential = this._findCredential(id);
+      if (credential) this._runExclusively(() => this._removePasskey(credential));
+    } else {
+      this._editing = action === "close" ? null : { id, action };
+      this._listStatus = null;
+      this._renderCredentials();
+      this.shadowRoot.querySelector(".editor input, .editor button")?.focus();
     }
   }
 
-  async _removePasskey(credentialId) {
-    if (this._busy) return;
-    this._busy = true;
-    this._status = { kind: "info", text: this._t("removing") };
-    this._render();
-    try {
-      await this._request("/credentials", {
-        method: "DELETE",
-        body: JSON.stringify({ credential_id: credentialId }),
-      });
-      this._credentials = this._credentials.filter(
-        (credential) => credential.credential_id !== credentialId
-      );
-      this._pendingDeleteId = null;
-      this._status = { kind: "success", text: this._t("delete_success") };
-    } catch (_error) {
-      this._status = { kind: "error", text: this._t("delete_error") };
-    } finally {
-      this._busy = false;
-      this._render();
-    }
+  _findCredential(id) {
+    return this._credentials.find((item) => item.credential_id === id);
   }
 
-  _formatDate(value) {
-    if (!value) return "—";
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString(this._locale);
+  // --- Rendering --------------------------------------------------------------------------------
+
+  _render(selector, content) {
+    this.shadowRoot.querySelector(selector).innerHTML = content;
+  }
+
+  _renderHeading() {
+    this._render(
+      ".heading-copy",
+      html`<h1>${this._texts.title}</h1>
+        <p class="intro">${this._texts.intro}</p>`,
+    );
+  }
+
+  _renderStatus(status) {
+    if (!status) return "";
+    const role = status.kind === "error" ? "alert" : "status";
+    return html`<div class="status ${status.kind}" role="${role}">${this._texts[status.key]}</div>`;
+  }
+
+  _renderRegistration() {
+    const t = this._texts;
+    const form = this.shadowRoot.querySelector("#register-form");
+    const label = form?.elements.label.value || "";
+    const targets = this._externalKeysOnly
+      ? [TARGET_KEY, TARGET_OLD_KEY]
+      : [TARGET_AUTO, TARGET_KEY];
+    const selected = form?.elements.target.value;
+    const supported = auth.isSupported("create");
+    const disabled = this._busy || !supported ? "disabled" : "";
+    // Only the Companion App has restrictions that depend on the device.
+    const embedded = window.externalApp || window.webkit?.messageHandlers?.getExternalAuth;
+
+    this._render(
+      "#register",
+      html`<h2 id="register-heading">${t.add_passkey}</h2>
+        <form id="register-form" class="fields">
+          <label>
+            ${t.target_label}
+            <select name="target" ${disabled}>
+              ${targets.map(
+                (target) =>
+                  html`<option value="${target}" ${target === selected && "selected"}>
+                    ${t[`target_${target}`]}
+                  </option>`,
+              )}
+            </select>
+          </label>
+          <label>
+            ${t.device_label}
+            <input
+              id="passkey-label"
+              name="label"
+              maxlength="${MAX_LABEL_LENGTH}"
+              autocomplete="off"
+              placeholder="${t.label_placeholder}"
+              value="${label}"
+              ${disabled}
+            />
+          </label>
+          <button class="primary" type="submit" ${disabled}>${t.add_passkey}</button>
+        </form>
+        ${this._renderStatus(
+          supported
+            ? this._registerStatus
+            : { kind: "error", key: window.isSecureContext ? "unsupported" : "secure_context" },
+        )}
+        ${embedded && supported && html`<p class="hint">${t.webview_note}</p>`}`,
+    );
+  }
+
+  _renderCredentials() {
+    const t = this._texts;
+    let content;
+    if (this._loading) {
+      content = html`<p class="muted">${t.loading}</p>`;
+    } else if (this._credentials.length) {
+      content = html`<ul>
+        ${this._credentials.map((item) => this._renderCredential(item))}
+      </ul>`;
+    } else if (!this._listStatus || this._listStatus.kind !== "error") {
+      content = html`<div class="empty">
+        <h3>${t.empty_title}</h3>
+        <p>${t.empty_text}</p>
+      </div>`;
+    }
+    const disabled = this._loading || this._busy ? "disabled" : "";
+    this._render(
+      "#registered",
+      html`<div class="section-heading">
+          <h2 id="registered-heading">${t.registered_title}</h2>
+          <button class="secondary" type="button" data-action="refresh" ${disabled}>
+            ${t.refresh}
+          </button>
+        </div>
+        ${this._renderStatus(this._listStatus)} ${content}`,
+    );
   }
 
   _renderCredential(credential) {
-    const credentialId = escapeHtml(credential.credential_id);
-    const label = escapeHtml(credential.label || this._t("title"));
-    const created = escapeHtml(this._formatDate(credential.created_at));
-    const lastUsed = credential.last_used_at
-      ? `<div class="meta"><span>${escapeHtml(this._t("last_used"))}</span><span>${escapeHtml(this._formatDate(credential.last_used_at))}</span></div>`
-      : "";
-    const confirmation = this._pendingDeleteId === credential.credential_id
-      ? `<div class="confirmation"><span>${escapeHtml(this._t("confirm_remove"))}</span><div class="actions"><button class="secondary" type="button" data-action="cancel-remove">${escapeHtml(this._t("cancel"))}</button><button class="danger" type="button" data-action="confirm-remove" data-credential-id="${credentialId}" ${this._busy ? "disabled" : ""}>${escapeHtml(this._t("confirm"))}</button></div></div>`
-      : `<button class="secondary remove" type="button" data-action="remove" data-credential-id="${credentialId}" ${this._busy ? "disabled" : ""}>${escapeHtml(this._t("remove"))}</button>`;
-    return `<li class="credential"><div class="credential-info"><strong>${label}</strong><div class="meta"><span>${escapeHtml(this._t("created"))}</span><span>${created}</span></div>${lastUsed}</div>${confirmation}</li>`;
+    const t = this._texts;
+    const details = [
+      this._describeStorage(credential),
+      credential.synced && t.synced,
+      `${t.created}: ${this._formatDate(credential.created_at)}`,
+      credential.last_used_at && `${t.last_used}: ${this._formatDate(credential.last_used_at)}`,
+    ];
+    const notOnKey = credential.storage === "security_key" && credential.discoverable === false;
+    return html`<li class="credential">
+      <div class="credential-info">
+        <strong>${credential.label}</strong>
+        <p class="meta">${details.filter(Boolean).join(" · ")}</p>
+        ${notOnKey && html`<p class="meta">${t.not_discoverable}</p>`}
+      </div>
+      ${this._renderEditor(credential)}
+    </li>`;
   }
 
-  _render() {
-    if (!this.shadowRoot) return;
-    const support = this._webAuthnSupport();
-    const status = this._status
-      ? `<div class="status ${escapeHtml(this._status.kind)}" role="${this._status.kind === "error" ? "alert" : "status"}" aria-live="polite">${escapeHtml(this._status.text)}</div>`
-      : "";
-    const credentialContent = this._loading
-      ? `<p class="muted">${escapeHtml(this._t("loading"))}</p>`
-      : this._credentials.length
-        ? `<ul>${this._credentials.map((credential) => this._renderCredential(credential)).join("")}</ul>`
-        : `<div class="empty"><h3>${escapeHtml(this._t("empty_title"))}</h3><p>${escapeHtml(this._t("empty_text"))}</p></div>`;
-    const capabilityNote = support === "available"
-      ? `<p class="hint">${escapeHtml(this._t("webview_note"))}</p>`
-      : `<div class="status error" role="alert">${escapeHtml(this._t(support === "insecure" ? "secure_context" : "unsupported"))}</div>`;
+  _renderEditor(credential) {
+    const t = this._texts;
+    const id = credential.credential_id;
+    const disabled = this._busy ? "disabled" : "";
+    const action = this._editing?.id === id ? this._editing.action : "";
+    if (action === "rename") {
+      return html`<form class="editor">
+        <label>
+          ${t.device_label}
+          <input
+            name="label"
+            maxlength="${MAX_LABEL_LENGTH}"
+            autocomplete="off"
+            placeholder="${t.label_placeholder}"
+            value="${credential.label}"
+            ${disabled}
+          />
+        </label>
+        <div class="actions">
+          <button class="secondary" type="button" data-action="close" ${disabled}>
+            ${t.cancel}
+          </button>
+          <button class="primary" type="submit" ${disabled}>${t.save}</button>
+        </div>
+      </form>`;
+    }
+    if (action === "remove") {
+      return html`<div class="editor">
+        ${t.confirm_remove}
+        <div class="actions">
+          <button class="secondary" type="button" data-action="close" ${disabled}>
+            ${t.cancel}
+          </button>
+          <button
+            class="danger"
+            type="button"
+            data-action="confirm-remove"
+            data-id="${id}"
+            ${disabled}
+          >
+            ${t.confirm}
+          </button>
+        </div>
+      </div>`;
+    }
+    return html`<div class="actions">
+      <button class="secondary" type="button" data-action="rename" data-id="${id}" ${disabled}>
+        ${t.rename}
+      </button>
+      <button class="secondary" type="button" data-action="remove" data-id="${id}" ${disabled}>
+        ${t.remove}
+      </button>
+    </div>`;
+  }
 
-    this.shadowRoot.innerHTML = `
-      <style>
-        :host { display:block; color:var(--primary-text-color); }
-        * { box-sizing:border-box; }
-        main { max-width:760px; margin:0 auto; padding:24px 16px 40px; }
-        h1 { margin:0 0 8px; font-size:var(--ha-font-size-3xl, 2rem); font-weight:400; }
-        h2 { margin:0; font-size:1.2rem; font-weight:500; }
-        h3 { margin:0 0 8px; font-size:1rem; }
-        p { line-height:1.5; }
-        .intro { margin:0 0 24px; color:var(--secondary-text-color); }
-        .panel-heading { display:flex; align-items:flex-start; gap:8px; margin-bottom:8px; }
-        ha-menu-button { flex:0 0 auto; margin:4px 0 0 -12px; }
-        .heading-copy { min-width:0; flex:1; }
-        .card { margin:0 0 20px; padding:20px; border:1px solid var(--divider-color,#444); border-radius:var(--ha-card-border-radius,12px); background:var(--ha-card-background,var(--card-background-color,#1c1c1c)); box-shadow:var(--ha-card-box-shadow,none); }
-        .form-row { display:flex; gap:12px; align-items:end; margin-top:18px; }
-        label { display:block; flex:1; font-size:.9rem; font-weight:500; }
-        input { display:block; width:100%; min-height:46px; margin-top:7px; padding:10px 12px; border:1px solid var(--input-idle-line-color,var(--divider-color,#777)); border-radius:8px; background:var(--input-fill-color,transparent); color:var(--primary-text-color); font:inherit; }
-        input:focus { outline:2px solid var(--primary-color,#03a9f4); outline-offset:1px; }
-        button { min-height:44px; padding:9px 16px; border:0; border-radius:8px; font:inherit; font-weight:600; cursor:pointer; }
-        button:focus-visible { outline:2px solid var(--primary-color,#03a9f4); outline-offset:2px; }
-        button:disabled { opacity:.55; cursor:wait; }
-        .primary { background:var(--primary-color,#03a9f4); color:var(--text-primary-color,#fff); }
-        .secondary { color:var(--primary-text-color); background:var(--secondary-background-color,var(--card-background-color,#333)); }
-        .danger { color:var(--text-primary-color,#fff); background:var(--error-color,#db4437); }
-        .status { margin-top:16px; padding:12px 14px; border-radius:8px; line-height:1.45; }
-        .status.info { background:var(--secondary-background-color,#333); }
-        .status.success { background:color-mix(in srgb,var(--success-color,#43a047) 18%,transparent); }
-        .status.error { background:color-mix(in srgb,var(--error-color,#db4437) 18%,transparent); }
-        .hint,.muted { color:var(--secondary-text-color); font-size:.9rem; }
-        .hint { margin:14px 0 0; }
-        .empty { margin-top:18px; padding:16px; border-radius:8px; background:var(--secondary-background-color,rgba(127,127,127,.12)); }
-        .empty p { margin:0; color:var(--secondary-text-color); }
-        ul { list-style:none; padding:0; margin:14px 0 0; }
-        .credential { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:16px 0; border-top:1px solid var(--divider-color,#444); }
-        .credential-info { min-width:0; flex:1; overflow-wrap:anywhere; }
-        .meta { display:flex; flex-wrap:wrap; gap:6px; margin-top:5px; color:var(--secondary-text-color); font-size:.82rem; }
-        .meta span:first-child::after { content:":"; }
-        .remove { flex:0 0 auto; }
-        .confirmation { max-width:340px; padding:12px; border-radius:8px; background:var(--secondary-background-color,#333); font-size:.9rem; }
-        .actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:10px; }
-        .footer { margin-top:20px; padding:18px 0 4px; text-align:center; font-size:.8rem; line-height:1.6; color:var(--secondary-text-color); }
-        .footer-actions, .footer-attribution { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 12px; }
-        .footer-attribution { margin-top:10px; }
-        .footer a { color:inherit; text-decoration:none; }
-        .footer a:hover, .footer a:focus-visible { text-decoration:underline; }
-        .footer .footer-button { display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:6px 12px; border:1px solid currentColor; border-radius:999px; }
-        @media(max-width:560px) { main { padding:16px 12px 28px; } .card { padding:16px; } .form-row { flex-direction:column; align-items:stretch; } .form-row button { width:100%; } .credential { flex-direction:column; } .remove,.confirmation { width:100%; max-width:none; } }
-      </style>
-      <main>
-        <header class="panel-heading">
-          <ha-menu-button></ha-menu-button>
-          <div class="heading-copy">
-            <h1>${escapeHtml(this._t("title"))}</h1>
-            <p class="intro">${escapeHtml(this._t("intro"))}</p>
-          </div>
-        </header>
-        <section class="card" aria-labelledby="register-heading">
-          <h2 id="register-heading">${escapeHtml(this._t("add_passkey"))}</h2>
-          <form id="register-form">
-            <div class="form-row">
-              <label for="passkey-label">${escapeHtml(this._t("device_label"))}
-                <input id="passkey-label" name="label" maxlength="80" autocomplete="off" placeholder="${escapeHtml(this._t("device_placeholder"))}" value="${escapeHtml(this._label)}" ${this._busy ? "disabled" : ""}>
-              </label>
-              <button class="primary" type="submit" ${this._busy || this._loading || support !== "available" ? "disabled" : ""}>${escapeHtml(this._busy ? this._t("starting") : this._t("add_passkey"))}</button>
-            </div>
-          </form>
-          ${status}
-          ${capabilityNote}
-        </section>
-        <section class="card" aria-labelledby="registered-heading">
-          <div class="section-heading"><h2 id="registered-heading">${escapeHtml(this._t("registered_title"))}</h2><button class="secondary" type="button" data-action="refresh" ${this._loading || this._busy ? "disabled" : ""}>${escapeHtml(this._t("refresh"))}</button></div>
-          ${credentialContent}
-        </section>
-        <footer class="footer" aria-label="Application information">
-          <div class="footer-actions">
-            <a class="footer-button" href="https://github.com/seb5594/Home-Assistant-Hub" target="_blank" rel="noopener noreferrer">Take a look at my other Home Assistant Projects!</a>
-            <a class="footer-button" href="https://PayPal.me/seb5594" target="_blank" rel="noopener noreferrer">☕ Support my work 🍺</a>
-          </div>
-          <div class="footer-attribution">
-            <a href="https://github.com/seb5594/hass-passkey_fido2_auth_integration" target="_blank" rel="noopener noreferrer">Application developed by seb5594 (Sebastian Schmidt)</a>
-            <a href="https://github.com/seb5594" target="_blank" rel="noopener noreferrer">Made with ❤️‍🔥 in Germany 🇩🇪</a>
-          </div>
-        </footer>
-      </main>
-      <style>.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}</style>
-    `;
+  /** Name the place of a passkey, unless nothing certain is known about it. */
+  _describeStorage(credential) {
+    if (credential.provider) return credential.provider;
+    if (credential.storage === "security_key") return this._texts.security_key;
+    if (credential.storage === "phone") return this._texts.phone;
+    return "";
+  }
+
+  _formatDate(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "—";
+    return date.toLocaleString(this._language, { dateStyle: "medium", timeStyle: "short" });
   }
 }
 

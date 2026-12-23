@@ -1,28 +1,114 @@
-/* Home Assistant Native Passkey / YubiKey (FIDO2/WebAuthn) Frontend Bridge
+/* WebAuthn and sign-in helpers shared by all passkey pages.
  * Passkey support provided by seb5594 (https://github.com/seb5594)
  */
 (function () {
-  if (window.__haPasskeyAuthLoaded) return;
-  window.__haPasskeyAuthLoaded = true;
+  if (window.haPasskeyAuth) return;
+
+  const DOMAIN = "passkey_fido2_auth";
+  const API_BASE = `/api/${DOMAIN}`;
+  const LOGIN_FLOW_URL = "/auth/login_flow";
   const LOGIN_OPTIONS_MAX_AGE_MS = 90_000;
+  const noStatus = () => {};
+
   let cachedLoginOptions = null;
-  let loginOptionsPromise = null;
+  let loginOptionsRequest = null;
+  let pkceCheck = null;
 
-  function b64urlToBuffer(b64url) {
-    const pad = "=".repeat((4 - (b64url.length % 4)) % 4);
-    const base64 = (b64url + pad).replace(/-/g, "+").replace(/_/g, "/");
-    const raw = atob(base64);
-    const out = new Uint8Array(raw.length);
-    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-    return out.buffer;
+  // --- Conversion between JSON and the binary fields of WebAuthn -----------------------
+
+  function b64urlToBuffer(text) {
+    const base64 = text.replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
+    return Uint8Array.from(binary, (char) => char.charCodeAt(0)).buffer;
   }
 
-  function bufferToB64url(buf) {
-    const bytes = new Uint8Array(buf);
-    let bin = "";
-    for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  function bufferToB64url(buffer) {
+    let binary = "";
+    for (const byte of new Uint8Array(buffer)) binary += String.fromCharCode(byte);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
+
+  function prepareCredentials(credentials) {
+    return credentials.map((item) => ({ ...item, id: b64urlToBuffer(item.id) }));
+  }
+
+  function prepareGetOptions(publicKey) {
+    const options = { ...publicKey, challenge: b64urlToBuffer(publicKey.challenge) };
+    // Password managers offer their passkeys only if this field is missing.
+    if (publicKey.allowCredentials) {
+      options.allowCredentials = prepareCredentials(publicKey.allowCredentials);
+    }
+    return options;
+  }
+
+  function prepareCreateOptions(publicKey) {
+    return {
+      ...publicKey,
+      challenge: b64urlToBuffer(publicKey.challenge),
+      user: { ...publicKey.user, id: b64urlToBuffer(publicKey.user.id) },
+      excludeCredentials: prepareCredentials(publicKey.excludeCredentials || []),
+    };
+  }
+
+  function serializeCredential(credential, response) {
+    return {
+      id: credential.id,
+      rawId: bufferToB64url(credential.rawId),
+      type: credential.type,
+      authenticatorAttachment: credential.authenticatorAttachment || null,
+      response: {
+        clientDataJSON: bufferToB64url(credential.response.clientDataJSON),
+        ...response,
+      },
+    };
+  }
+
+  function serializeAssertion(credential) {
+    const { authenticatorData, signature, userHandle } = credential.response;
+    return serializeCredential(credential, {
+      authenticatorData: bufferToB64url(authenticatorData),
+      signature: bufferToB64url(signature),
+      userHandle: userHandle ? bufferToB64url(userHandle) : null,
+    });
+  }
+
+  function serializeAttestation(credential) {
+    const { response } = credential;
+    const { credProps } = credential.getClientExtensionResults?.() || {};
+    return {
+      ...serializeCredential(credential, {
+        attestationObject: bufferToB64url(response.attestationObject),
+        transports: response.getTransports?.() || [],
+      }),
+      clientExtensionResults: credProps ? { credProps } : {},
+    };
+  }
+
+  // --- Requests -------------------------------------------------------------------------
+
+  /** Send JSON and return the JSON answer; a refusal becomes an Error with its code. */
+  async function requestJson(url, { body, send = fetch, ...init } = {}) {
+    const response = await send(url, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      ...init,
+      body: body && JSON.stringify(body),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "request_failed");
+    return data;
+  }
+
+  function isSupported(method) {
+    return Boolean(
+      window.isSecureContext &&
+        window.PublicKeyCredential &&
+        typeof navigator.credentials?.[method] === "function",
+    );
+  }
+
+  // --- OAuth parameters of the sign-in page ----------------------------------------------
 
   function getAuthorizationContext(search, origin) {
     const params = new URLSearchParams(search);
@@ -37,17 +123,13 @@
       "code_challenge_method",
       "response_type",
     ].some((key) => params.has(key));
-    const requestedState = params.get("state");
 
     return {
       clientId,
-      redirectUri:
-        params.get("redirect_uri") || `${origin}/?auth_callback=1`,
+      redirectUri: params.get("redirect_uri") || `${origin}/?auth_callback=1`,
       state:
-        requestedState ||
-        (hasOAuthParameters
-          ? null
-          : btoa(JSON.stringify({ hassUrl: origin, clientId }))),
+        params.get("state") ||
+        (hasOAuthParameters ? null : btoa(JSON.stringify({ hassUrl: origin, clientId }))),
       codeChallenge: params.get("code_challenge") || undefined,
       codeChallengeMethod: params.get("code_challenge_method") || undefined,
       responseType: params.get("response_type") || undefined,
@@ -58,29 +140,26 @@
     };
   }
 
+  function getPageContext() {
+    return getAuthorizationContext(window.location.search, window.location.origin);
+  }
+
   function buildLoginFlowRequest(context, providerType) {
     if (context.responseType && context.responseType !== "code") {
       throw new Error("unsupported_response_type");
     }
+    if (!context.state) throw new Error("oauth_state_missing");
 
+    // Older Core releases refuse a response_type here. The authorization code is the
+    // default anyway, so the field is checked above and then left out.
     const request = {
       client_id: context.clientId,
       redirect_uri: context.redirectUri,
       handler: [providerType, null],
     };
-
-    if (!context.state) {
-      throw new Error("oauth_state_missing");
-    }
-
-    // Home Assistant Core versions in our compatibility window do not all
-    // accept response_type on /auth/login_flow. Authorization-code is the
-    // endpoint's default, so validate the input above and omit that field.
-    // PKCE is only sent when the complete S256 pair is present and valid.
     if (context.codeChallenge || context.codeChallengeMethod) {
       if (
-        !context.codeChallenge ||
-        !/^[A-Za-z0-9_-]{43}$/.test(context.codeChallenge) ||
+        !/^[A-Za-z0-9_-]{43}$/.test(context.codeChallenge || "") ||
         context.codeChallengeMethod !== "S256"
       ) {
         throw new Error("invalid_pkce_parameters");
@@ -94,9 +173,7 @@
   function buildCallbackUrl(redirectUri, authCode, state, storeToken) {
     const target = new URL(redirectUri);
     target.searchParams.set("code", authCode);
-    if (state !== null && state !== undefined) {
-      target.searchParams.set("state", state);
-    }
+    if (state !== null && state !== undefined) target.searchParams.set("state", state);
     if (storeToken) {
       target.searchParams.set("storeToken", "true");
     } else {
@@ -105,223 +182,239 @@
     return target.toString();
   }
 
-  function prepareGetOptions(pk) {
-    const options = {
-      ...pk,
-      challenge: b64urlToBuffer(pk.challenge),
-    };
-    if (Array.isArray(pk.allowCredentials)) {
-      options.allowCredentials = pk.allowCredentials.map((c) => ({
-        ...c,
-        id: b64urlToBuffer(c.id),
-      }));
-    } else {
-      // Keep username-less requests discoverable for browser passkey managers.
-      delete options.allowCredentials;
+  /** Refuse to continue if the client asked for PKCE and Core would ignore it. */
+  function ensureCorePkceSupport(context = getPageContext()) {
+    if (!context.codeChallenge && !context.codeChallengeMethod) return Promise.resolve();
+    if (!pkceCheck) {
+      pkceCheck = requestJson("/.well-known/oauth-authorization-server", { method: "GET" })
+        .then((metadata) => {
+          const methods = metadata.code_challenge_methods_supported;
+          return Array.isArray(methods) && methods.includes("S256");
+        })
+        .catch((error) => {
+          pkceCheck = null;
+          throw error;
+        });
     }
-    return options;
+    return pkceCheck.then((supported) => {
+      if (!supported) throw new Error("oauth_pkce_unsupported");
+    });
   }
 
-  function prepareCreateOptions(pk) {
+  // --- Asking an authenticator for a passkey ----------------------------------------------
+
+  // A scope names one account: `username` from the sign-in page, or `flowId` of a Core
+  // login flow that waits for the second factor. Without a scope, every passkey that is
+  // stored together with its username can answer.
+  function loginOptionsBody({ username, flowId }) {
     return {
-      ...pk,
-      challenge: b64urlToBuffer(pk.challenge),
-      user: {
-        ...pk.user,
-        id: b64urlToBuffer(pk.user.id),
-      },
-      excludeCredentials: (pk.excludeCredentials || []).map((c) => ({
-        ...c,
-        id: b64urlToBuffer(c.id),
-      })),
+      ...(username && { username }),
+      ...(flowId && { flow_id: flowId }),
     };
   }
 
-  function serializeAssertion(cred) {
-    const resp = cred.response;
-    return {
-      id: cred.id,
-      rawId: bufferToB64url(cred.rawId),
-      type: cred.type,
-      authenticatorAttachment: cred.authenticatorAttachment || null,
-      response: {
-        clientDataJSON: bufferToB64url(resp.clientDataJSON),
-        authenticatorData: bufferToB64url(resp.authenticatorData),
-        signature: bufferToB64url(resp.signature),
-        userHandle: resp.userHandle ? bufferToB64url(resp.userHandle) : null,
-      },
-    };
-  }
-
-  function serializeAttestation(cred) {
-    const resp = cred.response;
-    return {
-      id: cred.id,
-      rawId: bufferToB64url(cred.rawId),
-      type: cred.type,
-      authenticatorAttachment: cred.authenticatorAttachment || null,
-      response: {
-        clientDataJSON: bufferToB64url(resp.clientDataJSON),
-        attestationObject: bufferToB64url(resp.attestationObject),
-        transports: typeof resp.getTransports === "function" ? resp.getTransports() : [],
-      },
-    };
-  }
-
-  // A scope names one account: `username` from the sign-in page, or `flowId`
-  // of a Core login flow waiting for passkey MFA. Without a scope the request
-  // stays username-less, which every discoverable passkey can answer.
-  function loginOptionsScopeKey(scope = {}) {
-    return JSON.stringify([scope.username || "", scope.flowId || ""]);
-  }
-
-  function loginOptionsRequestBody(scope = {}) {
-    const body = {};
-    if (scope.username) body.username = scope.username;
-    if (scope.flowId) body.flow_id = scope.flowId;
-    return Object.keys(body).length ? JSON.stringify(body) : undefined;
-  }
-
-  function isFreshLoginOptions(entry, key) {
-    return Boolean(
-      entry
-      && entry.key === key
-      && Date.now() - entry.createdAt < LOGIN_OPTIONS_MAX_AGE_MS,
-    );
+  function isFresh(entry, key) {
+    return entry?.key === key && Date.now() - entry.createdAt < LOGIN_OPTIONS_MAX_AGE_MS;
   }
 
   async function preloadPasskeyLoginOptions(scope = {}) {
-    if (!window.PublicKeyCredential) {
-      throw new Error("WebAuthn is not supported in this browser or requires HTTPS.");
-    }
-    const key = loginOptionsScopeKey(scope);
-    if (isFreshLoginOptions(cachedLoginOptions, key)) {
-      return cachedLoginOptions.value;
-    }
-    if (loginOptionsPromise?.key === key) return loginOptionsPromise.promise;
+    if (!isSupported("get")) throw new Error("login_unsupported");
+    const body = loginOptionsBody(scope);
+    const key = JSON.stringify(body);
+    if (isFresh(cachedLoginOptions, key)) return cachedLoginOptions.value;
+    if (loginOptionsRequest?.key === key) return loginOptionsRequest.promise;
 
-    const promise = (async () => {
-      const optResp = await fetch("/api/passkey_fido2_auth/login/options", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: loginOptionsRequestBody(scope),
+    const promise = requestJson(`${API_BASE}/login/options`, { body })
+      .then((data) => {
+        const value = {
+          challengeId: data.challenge_id,
+          publicKey: data.publicKey,
+          usernameLookup: data.username_lookup === true,
+        };
+        cachedLoginOptions = { key, value, createdAt: Date.now() };
+        return value;
+      })
+      .finally(() => {
+        if (loginOptionsRequest?.promise === promise) loginOptionsRequest = null;
       });
-      const optData = await optResp.json();
-      if (!optResp.ok) {
-        throw new Error(optData.error || "login_options_failed");
-      }
-
-      const value = {
-        challengeId: optData.challenge_id,
-        publicKey: optData.publicKey,
-        usernameLookup: optData.username_lookup === true,
-      };
-      cachedLoginOptions = { key, value, createdAt: Date.now() };
-      return value;
-    })();
-    loginOptionsPromise = { key, promise };
-    try {
-      return await promise;
-    } finally {
-      if (loginOptionsPromise?.promise === promise) loginOptionsPromise = null;
-    }
+    loginOptionsRequest = { key, promise };
+    return promise;
   }
 
+  /** Return preloaded options once, because a challenge is valid for one answer only. */
   function takePreloadedPasskeyLoginOptions(scope = {}) {
-    if (!isFreshLoginOptions(cachedLoginOptions, loginOptionsScopeKey(scope))) {
-      return null;
-    }
+    if (!isFresh(cachedLoginOptions, JSON.stringify(loginOptionsBody(scope)))) return null;
     const { value } = cachedLoginOptions;
     cachedLoginOptions = null;
     return value;
   }
 
-  async function loadPasskeyLoginOptions(statusCb = () => {}, scope = {}) {
-    statusCb("login_starting");
+  async function loadPasskeyLoginOptions(onStatus = noStatus, scope = {}) {
+    onStatus("login_starting");
     const options = await preloadPasskeyLoginOptions(scope);
     if (cachedLoginOptions?.value === options) cachedLoginOptions = null;
     return options;
   }
 
-  async function completePasskeyLogin(loginOptions, statusCb = () => {}, signal) {
-    statusCb("login_touch");
-    const request = {
-      publicKey: prepareGetOptions(loginOptions.publicKey),
-    };
-    if (signal) request.signal = signal;
-    const assertion = await navigator.credentials.get(request);
-    if (!assertion) {
-      throw new Error("No credential returned by authenticator.");
-    }
-
+  async function completePasskeyLogin(options, onStatus = noStatus, signal = undefined) {
+    onStatus("login_touch");
+    const credential = await navigator.credentials.get({
+      publicKey: prepareGetOptions(options.publicKey),
+      ...(signal && { signal }),
+    });
+    if (!credential) throw new Error("no_credential");
     return {
-      challenge_id: loginOptions.challengeId,
-      assertion: JSON.stringify(serializeAssertion(assertion)),
+      challenge_id: options.challengeId,
+      assertion: JSON.stringify(serializeAssertion(credential)),
     };
   }
 
-  async function triggerPasskeyLogin(statusCb) {
-    const loginOptions = await loadPasskeyLoginOptions(statusCb);
-    return completePasskeyLogin(loginOptions, statusCb);
+  /** Let the user pick a passkey and return the signed answer for the server. */
+  async function triggerPasskeyLogin(onStatus = noStatus, scope = {}, signal = undefined) {
+    // Browsers only open their prompt while a click is fresh. Preloaded options avoid
+    // waiting for the network in between.
+    const options =
+      takePreloadedPasskeyLoginOptions(scope) ||
+      (await loadPasskeyLoginOptions(onStatus, scope));
+    return completePasskeyLogin(options, onStatus, signal);
   }
 
-  async function registerNewPasskey(label) {
-    const ha = document.querySelector("home-assistant");
-    const token = ha && ha.hass && ha.hass.auth && ha.hass.auth.data
-      ? ha.hass.auth.data.access_token
-      : null;
-    if (!token) {
-      throw new Error("Must be logged in to Home Assistant to register a Passkey.");
-    }
+  // --- Home Assistant's login flow ---------------------------------------------------------
 
-    const optResp = await fetch("/api/passkey_fido2_auth/register/options", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
+  async function createLoginFlow(context) {
+    const flow = await requestJson(LOGIN_FLOW_URL, {
+      body: buildLoginFlowRequest(context, DOMAIN),
     });
-    const optData = await optResp.json();
-    if (!optResp.ok) {
-      throw new Error(optData.error || "Failed to start Passkey registration.");
-    }
+    if (!flow.flow_id) throw new Error("login_flow_failed");
+    return flow.flow_id;
+  }
 
-    const attestation = await navigator.credentials.create({
-      publicKey: prepareCreateOptions(optData.publicKey),
+  function submitLoginFlow(flowId, answer) {
+    return requestJson(`${LOGIN_FLOW_URL}/${encodeURIComponent(flowId)}`, { body: answer });
+  }
+
+  function deleteLoginFlow(flowId) {
+    // Core forgets unfinished flows on its own, so a failure does not matter.
+    fetch(`${LOGIN_FLOW_URL}/${encodeURIComponent(flowId)}`, {
+      method: "DELETE",
+      credentials: "same-origin",
+    }).catch(() => {});
+  }
+
+  /** Sign in with a passkey and return the address that finishes the login. */
+  async function signIn(onStatus = noStatus, scope = {}) {
+    onStatus("login_starting");
+    if (!isSupported("get")) throw new Error("login_unsupported");
+
+    const context = getPageContext();
+    const prompt = typeof AbortController === "function" ? new AbortController() : null;
+    // The flow is created while the browser prompt is already open.
+    const flow = ensureCorePkceSupport(context).then(() => createLoginFlow(context));
+    let flowError = null;
+    flow.catch((error) => {
+      flowError = error;
+      prompt?.abort();
     });
-    if (!attestation) {
-      throw new Error("Authenticator cancelled registration.");
-    }
 
-    const verResp = await fetch("/api/passkey_fido2_auth/register/verify", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        challenge_id: optData.challenge_id,
-        label: label || "Passkey",
-        credential: serializeAttestation(attestation),
+    try {
+      const answer = await triggerPasskeyLogin(onStatus, scope, prompt?.signal);
+      const flowId = await flow;
+      onStatus("login_submitting");
+      const result = await submitLoginFlow(flowId, {
+        ...answer,
+        client_id: context.clientId,
+      });
+      if (result.type !== "create_entry" || !result.result) {
+        throw new Error(result.errors?.base || "invalid_auth");
+      }
+      return buildCallbackUrl(
+        context.redirectUri,
+        result.result,
+        context.state,
+        context.storeToken,
+      );
+    } catch (error) {
+      flow.then(deleteLoginFlow, () => {});
+      throw flowError || error;
+    }
+  }
+
+  /** Answer the second step of a password login and return Core's next step. */
+  async function confirmLogin(flowId, clientId, onStatus = noStatus) {
+    if (!isSupported("get")) throw new Error("login_unsupported");
+    // Naming the flow lets older keys answer that do not store passkeys.
+    const answer = await triggerPasskeyLogin(onStatus, { flowId });
+    onStatus("login_submitting");
+    return submitLoginFlow(flowId, {
+      client_id: clientId,
+      passkey_response: JSON.stringify({
+        challenge_id: answer.challenge_id,
+        assertion: JSON.parse(answer.assertion),
       }),
     });
-    const verData = await verResp.json();
-    if (!verResp.ok) {
-      throw new Error(verData.error || "Passkey verification failed.");
-    }
-    return verData.credential;
   }
 
-  // Expose helper globally for custom Lovelace cards / profile enrollment dialogs
+  // --- Registration ------------------------------------------------------------------------
+
+  /** Send an authenticated request; the frontend renews an expired token by itself. */
+  function requestAsUser(hass, path, init = {}) {
+    if (!hass?.fetchWithAuth) return Promise.reject(new Error("session_error"));
+    return requestJson(`${API_BASE}${path}`, {
+      ...init,
+      send: (url, options) => hass.fetchWithAuth(url, options),
+    });
+  }
+
+  /** Create a passkey for the signed-in user and return its public details.
+   *
+   * Without a `label` the server names the passkey after its provider. The
+   * `fallbackLabels` are used for unknown providers, by authenticator attachment.
+   */
+  async function registerPasskey(
+    hass,
+    { label = "", fallbackLabels = {}, securityKey = false, discoverable = true } = {},
+    onStatus = noStatus,
+  ) {
+    const options = await requestAsUser(hass, "/register/options", {
+      body: { security_key: securityKey, discoverable },
+    });
+    onStatus("waiting");
+    const credential = await navigator.credentials.create({
+      publicKey: prepareCreateOptions(options.publicKey),
+    });
+    if (!credential) throw new Error("no_credential");
+    const result = await requestAsUser(hass, "/register/verify", {
+      body: {
+        challenge_id: options.challenge_id,
+        credential: serializeAttestation(credential),
+        label,
+        fallback_label: fallbackLabels[credential.authenticatorAttachment],
+      },
+    });
+    return result.credential;
+  }
+
+  function registerNewPasskey(label = "") {
+    return registerPasskey(document.querySelector("home-assistant")?.hass, { label });
+  }
+
+  // Also available to custom cards and dialogs.
   window.haPasskeyAuth = {
-    triggerPasskeyLogin,
+    buildCallbackUrl,
+    buildLoginFlowRequest,
+    completePasskeyLogin,
+    confirmLogin,
+    ensureCorePkceSupport,
+    getAuthorizationContext,
+    getPageContext,
+    isSupported,
     loadPasskeyLoginOptions,
     preloadPasskeyLoginOptions,
-    takePreloadedPasskeyLoginOptions,
-    completePasskeyLogin,
     registerNewPasskey,
-    getAuthorizationContext,
-    buildLoginFlowRequest,
-    buildCallbackUrl,
+    registerPasskey,
+    requestAsUser,
+    signIn,
+    takePreloadedPasskeyLoginOptions,
+    triggerPasskeyLogin,
   };
 })();

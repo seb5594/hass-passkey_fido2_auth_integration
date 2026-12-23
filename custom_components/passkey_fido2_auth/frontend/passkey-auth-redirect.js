@@ -1,369 +1,193 @@
-/* Start WebAuthn from the original Home Assistant provider selection. */
+/* Passkeys on Home Assistant's own sign-in page.
+ *
+ * Core renders the page and stays in charge of it. This script only steps in where a
+ * passkey is needed: after a click on the passkey provider, and in the second step of a
+ * password login.
+ */
 (function () {
   const DOMAIN = "passkey_fido2_auth";
-  const STATIC_BASE = `/${DOMAIN}_static`;
-  const currentPath = window.location.pathname.replace(/\/+$/, "");
-  const loginPath = currentPath.replace(
-    /\/auth\/authorize$/,
-    `/auth/${DOMAIN}`,
-  );
-  const auth = window.haPasskeyAuth;
-
-  if (
-    loginPath === currentPath ||
-    window.__haPasskeyAuthRedirectLoaded ||
-    !window.document?.addEventListener ||
-    !auth
-  ) {
-    return;
-  }
-
-  window.__haPasskeyAuthRedirectLoaded = true;
-  let busy = false;
-  let loadingOverlay = null;
-  let loadingStyle = null;
-  let loadingStatus = null;
-  let currentStatusKey = "login_starting";
-  let translations = {};
-  let translationsPromise = null;
-  let corePkceCheckPromise = null;
-
-  const FALLBACK_MESSAGES = {
-    de: {
-      login_starting: "Passkey-Anmeldung wird vorbereitet …",
-      login_touch: "Folge der Aufforderung auf deinem Gerät oder Sicherheitsschlüssel.",
-      login_submitting: "Dein Passkey wird überprüft …",
-    },
-    en: {
-      login_starting: "Preparing passkey sign-in…",
-      login_touch: "Follow the prompt from your device or security key.",
-      login_submitting: "Checking your passkey…",
-    },
+  const ASSETS_URL = document.currentScript.src.replace(/\/[^/]*$/, "");
+  const MFA_BUTTON_ID = "ha-passkey-mfa-action";
+  const MFA_FEEDBACK_ID = "ha-passkey-mfa-feedback";
+  const OVERLAY_ID = "ha-passkey-auth-overlay";
+  const ERROR_TEXTS = {
+    login_unsupported: "login_unsupported",
+    no_credentials_registered: "login_no_credentials",
+    oauth_pkce_unsupported: "login_pkce_required",
   };
 
-  function localeCandidates() {
-    const locales = Array.isArray(navigator.languages) && navigator.languages.length
-      ? navigator.languages
-      : [navigator.language || "en"];
-    const candidates = [];
-    const aliases = {
-      "zh-cn": "zh-Hans",
-      "zh-sg": "zh-Hans",
-      "zh-tw": "zh-Hant",
-      "zh-hk": "zh-Hant",
-      "zh-mo": "zh-Hant",
-    };
+  const auth = window.haPasskeyAuth;
+  if (window.__haPasskeyAuthRedirectLoaded || !auth) return;
+  if (!/\/auth\/authorize\/?$/.test(window.location.pathname)) return;
+  window.__haPasskeyAuthRedirectLoaded = true;
 
-    for (const rawLocale of locales) {
-      const locale = String(rawLocale).replace(/_/g, "-");
-      const exact = Object.keys(translations).find(
-        (key) => key.toLowerCase() === locale.toLowerCase(),
-      );
-      if (exact) candidates.push(exact);
-      const alias = aliases[locale.toLowerCase()];
-      if (alias && translations[alias]) candidates.push(alias);
-      const language = locale.split("-")[0].toLowerCase();
-      const base = Object.keys(translations).find(
-        (key) => key.toLowerCase() === language,
-      );
-      if (base) candidates.push(base);
+  let texts = window.haPasskeyMessages.ENGLISH;
+  let busy = false;
+
+  // --- Progress and errors ----------------------------------------------------------------
+
+  const OVERLAY_STYLE = `
+    @keyframes ha-passkey-auth-spin { to { transform: rotate(360deg); } }
+    #ha-passkey-auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      padding: 24px;
+      background: rgba(8, 10, 14, .48);
+      -webkit-backdrop-filter: blur(9px);
+      backdrop-filter: blur(9px);
+      font: 500 1rem/1.5 Roboto, "Noto Sans", Arial, sans-serif;
     }
-
-    candidates.push("en");
-    return [...new Set(candidates)];
-  }
-
-  function statusText() {
-    for (const locale of localeCandidates()) {
-      const translated = translations[locale]?.[currentStatusKey];
-      if (translated) return translated;
+    #ha-passkey-auth-card {
+      display: flex;
+      width: min(100%, 520px);
+      box-sizing: border-box;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      padding: 32px 28px;
+      border: 1px solid var(--divider-color, rgba(255,255,255,.14));
+      border-radius: 28px;
+      background: var(--card-background-color, rgb(28,30,34));
+      color: var(--primary-text-color, #fff);
+      box-shadow: 0 16px 56px rgba(0,0,0,.35);
+      text-align: center;
     }
-    const language = String(navigator.language || "en").toLowerCase().split(/[-_]/)[0];
-    return FALLBACK_MESSAGES[language]?.[currentStatusKey]
-      || FALLBACK_MESSAGES.en[currentStatusKey];
-  }
-
-  function updateLoadingStatus() {
-    if (loadingStatus) loadingStatus.textContent = statusText();
-  }
-
-  function loadTranslations() {
-    if (!translationsPromise) {
-      translationsPromise = (async () => {
-        try {
-          const response = await fetch(`${STATIC_BASE}/passkey-panel-translations.json`, {
-            credentials: "same-origin",
-          });
-          if (response.ok) translations = await response.json();
-        } catch (_error) {
-          // Short English and German defaults keep the overlay available offline.
-        }
-        updateLoadingStatus();
-      })();
+    #ha-passkey-auth-spinner {
+      width: 104px;
+      height: 104px;
+      box-sizing: border-box;
+      border: 3px solid rgba(3,169,244,.18);
+      border-top-color: var(--primary-color, #03a9f4);
+      border-right-color: var(--primary-color, #03a9f4);
+      border-radius: 50%;
+      animation: ha-passkey-auth-spin .9s linear infinite;
     }
-    return translationsPromise;
+    #ha-passkey-auth-logo {
+      display: block;
+      width: min(100%, 440px);
+      height: auto;
+      max-height: min(38vh, 220px);
+      object-fit: contain;
+    }
+    #ha-passkey-auth-status { margin: 0; }
+    #ha-passkey-auth-close {
+      min-height: 44px;
+      padding: 9px 20px;
+      border: 0;
+      border-radius: 22px;
+      background: var(--primary-color, #03a9f4);
+      color: var(--text-primary-color, #07151b);
+      font: inherit;
+      cursor: pointer;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #ha-passkey-auth-spinner { animation: none; }
+    }
+  `;
+
+  function createElement(tag, name, properties = {}) {
+    return Object.assign(document.createElement(tag), {
+      id: `ha-passkey-auth-${name}`,
+      ...properties,
+    });
   }
 
-  function createLoadingOverlay() {
-    if (loadingOverlay) return;
+  function closeOverlay() {
+    document.getElementById(OVERLAY_ID)?.remove();
+  }
 
-    loadingStyle = document.createElement("style");
-    loadingStyle.id = "ha-passkey-auth-loading-style";
-    loadingStyle.textContent = `
-      @keyframes ha-passkey-auth-spin { to { transform: rotate(360deg); } }
-      #ha-passkey-auth-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 2147483647;
-        display: grid;
-        place-items: center;
-        box-sizing: border-box;
-        padding: 24px;
-        background: rgba(8, 10, 14, .48);
-        -webkit-backdrop-filter: blur(9px);
-        backdrop-filter: blur(9px);
-      }
-      #ha-passkey-auth-card {
-        display: flex;
-        width: min(100%, 520px);
-        box-sizing: border-box;
-        flex-direction: column;
-        align-items: center;
-        gap: 22px;
-        padding: 32px 28px;
-        border: 1px solid var(--divider-color, rgba(255,255,255,.14));
-        border-radius: 28px;
-        background: var(--card-background-color, rgba(28,30,34,.97));
-        color: var(--primary-text-color, #fff);
-        box-shadow: 0 16px 56px rgba(0,0,0,.35);
-        text-align: center;
-      }
-      #ha-passkey-auth-spinner {
-        display: grid;
-        width: 104px;
-        height: 104px;
-        box-sizing: border-box;
-        place-items: center;
-        border: 3px solid rgba(3,169,244,.18);
-        border-top-color: var(--primary-color, #03a9f4);
-        border-right-color: var(--primary-color, #03a9f4);
-        border-radius: 50%;
-        animation: ha-passkey-auth-spin .9s linear infinite;
-      }
-      #ha-passkey-auth-logo {
-        display: block;
-        width: min(100%, 440px);
-        height: auto;
-        max-height: min(38vh, 220px);
-        object-fit: contain;
-        animation: none;
-      }
-      #ha-passkey-auth-status {
-        margin: 0;
-        font: 500 1rem/1.5 Roboto, "Noto Sans", Arial, sans-serif;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        #ha-passkey-auth-spinner { animation: none; }
-      }
-    `;
-    document.head.append(loadingStyle);
-
-    const overlay = document.createElement("div");
-    overlay.id = "ha-passkey-auth-overlay";
-    overlay.setAttribute("role", "status");
-    overlay.setAttribute("aria-live", "polite");
-    overlay.setAttribute("aria-atomic", "true");
-    overlay.setAttribute("aria-busy", "true");
-
-    const card = document.createElement("div");
-    card.id = "ha-passkey-auth-card";
-
-    const spinner = document.createElement("div");
-    spinner.id = "ha-passkey-auth-spinner";
-    spinner.setAttribute("aria-hidden", "true");
-
-    const logo = document.createElement("img");
-    logo.id = "ha-passkey-auth-logo";
-    logo.src = `${STATIC_BASE}/logo.png`;
-    logo.alt = "";
-
-    const status = document.createElement("p");
-    status.id = "ha-passkey-auth-status";
-    card.append(spinner, logo, status);
-    overlay.append(card);
+  function showOverlay(role, ...content) {
+    closeOverlay();
+    const card = createElement("div", "card");
+    card.append(...content);
+    const overlay = createElement("div", "overlay");
+    overlay.setAttribute("role", role);
+    overlay.append(createElement("style", "style", { textContent: OVERLAY_STYLE }), card);
     document.body.append(overlay);
-
-    loadingOverlay = overlay;
-    loadingStatus = status;
-    updateLoadingStatus();
   }
 
-  function setStatus(step) {
-    currentStatusKey = step;
-    createLoadingOverlay();
-    updateLoadingStatus();
-  }
-
-  function clearLoadingOverlay() {
-    loadingOverlay?.remove();
-    loadingStyle?.remove();
-    loadingOverlay = null;
-    loadingStyle = null;
-    loadingStatus = null;
-  }
-
-  async function ensureCorePkceSupport(context) {
-    if (!context.codeChallenge && !context.codeChallengeMethod) return;
-    if (corePkceCheckPromise) return corePkceCheckPromise;
-
-    corePkceCheckPromise = (async () => {
-      const response = await fetch("/.well-known/oauth-authorization-server", {
-        credentials: "same-origin",
-      });
-      if (!response.ok) throw new Error("oauth_pkce_metadata_unavailable");
-
-      const metadata = await response.json();
-      if (
-        !Array.isArray(metadata.code_challenge_methods_supported) ||
-        !metadata.code_challenge_methods_supported.includes("S256")
-      ) {
-        throw new Error("oauth_pkce_unsupported");
-      }
-    })().catch((error) => {
-      corePkceCheckPromise = null;
-      throw error;
-    });
-    return corePkceCheckPromise;
-  }
-
-  async function createLoginFlow(context) {
-    const response = await fetch("/auth/login_flow", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(auth.buildLoginFlowRequest(context, DOMAIN)),
-    });
-    const flow = await response.json();
-    if (!response.ok || !flow.flow_id) throw new Error("login_flow_failed");
-    return { ...context, flow };
-  }
-
-  async function deleteLoginFlow(login) {
-    const flowId = login?.flow?.flow_id;
-    if (!flowId) return;
-    try {
-      await fetch(`/auth/login_flow/${encodeURIComponent(flowId)}`, {
-        method: "DELETE",
-        credentials: "same-origin",
-      });
-    } catch (_err) {
-      // The short-lived Core flow will expire if it cannot be deleted.
+  function showStatus(key) {
+    const status = document.getElementById("ha-passkey-auth-status");
+    if (status) {
+      status.textContent = texts[key];
+      return;
     }
-  }
-
-  async function completeLogin(login, assertion) {
-    const flowId = encodeURIComponent(login.flow.flow_id);
-    const response = await fetch(`/auth/login_flow/${flowId}`, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...assertion, client_id: login.clientId }),
-    });
-    const result = await response.json();
-    if (!response.ok || result.type !== "create_entry" || !result.result) {
-      throw new Error(result.errors?.base || "invalid_auth");
-    }
-
-    return auth.buildCallbackUrl(
-      login.redirectUri,
-      result.result,
-      login.state,
-      login.storeToken,
+    const spinner = createElement("div", "spinner");
+    spinner.setAttribute("aria-hidden", "true");
+    showOverlay(
+      "status",
+      spinner,
+      createElement("img", "logo", { src: `${ASSETS_URL}/logo.png`, alt: "" }),
+      createElement("p", "status", { textContent: texts[key] }),
     );
   }
 
-  async function signInFromProviderSelection() {
+  function showError(error) {
+    closeOverlay();
+    // Closing the browser prompt is a decision of the user, not a problem.
+    if (["AbortError", "NotAllowedError"].includes(error?.name)) return;
+    const close = createElement("button", "close", { textContent: texts.login_back });
+    close.addEventListener("click", closeOverlay);
+    showOverlay(
+      "alertdialog",
+      createElement("p", "status", {
+        textContent: texts[ERROR_TEXTS[error?.message] || "login_error"],
+      }),
+      close,
+    );
+    close.focus();
+  }
+
+  // --- Sign-in with a passkey instead of a password -----------------------------------------
+
+  async function signIn() {
     if (busy) return;
     busy = true;
-    let login;
-    let loginAttemptFailed = false;
-    let credentialController;
-    setStatus("login_starting");
-    void loadTranslations();
-
     try {
-      if (
-        !window.isSecureContext ||
-        typeof window.PublicKeyCredential === "undefined" ||
-        typeof navigator.credentials?.get !== "function"
-      ) {
-        throw new Error("login_unsupported");
-      }
-
-      const context = auth.getAuthorizationContext(
-        window.location.search,
-        window.location.origin,
-      );
-      const preloadedOptions = auth.takePreloadedPasskeyLoginOptions();
-      if (preloadedOptions) {
-        credentialController = typeof AbortController === "function"
-          ? new AbortController()
-          : null;
-      }
-      const flowPromise = ensureCorePkceSupport(context)
-        .then(() => createLoginFlow(context))
-        .then((createdLogin) => {
-          login = createdLogin;
-          if (loginAttemptFailed) void deleteLoginFlow(login);
-          return createdLogin;
-        });
-
-      let assertion;
-      if (preloadedOptions) {
-        // Start WebAuthn in the provider click's gesture. The HA flow and PKCE
-        // metadata can finish while the native authenticator chooser is open.
-        const assertionPromise = auth.completePasskeyLogin(
-          preloadedOptions,
-          setStatus,
-          credentialController?.signal,
-        );
-        flowPromise.catch(() => credentialController?.abort());
-        const [flowResult, assertionResult] = await Promise.allSettled([
-          flowPromise,
-          assertionPromise,
-        ]);
-        if (flowResult.status === "rejected") throw flowResult.reason;
-        if (assertionResult.status === "rejected") throw assertionResult.reason;
-        login = flowResult.value;
-        assertion = assertionResult.value;
-      } else {
-        const [flowResult, optionsResult] = await Promise.allSettled([
-          flowPromise,
-          auth.loadPasskeyLoginOptions(),
-        ]);
-        if (flowResult.status === "rejected") throw flowResult.reason;
-        if (optionsResult.status === "rejected") throw optionsResult.reason;
-        login = flowResult.value;
-        assertion = await auth.completePasskeyLogin(optionsResult.value, setStatus);
-      }
-      setStatus("login_submitting");
-      const callbackUrl = await completeLogin(login, assertion);
-      clearLoadingOverlay();
-      window.location.replace(callbackUrl);
-    } catch {
-      // Cancellation (NotAllowedError/AbortError) and setup failures both
-      // return to the untouched Home Assistant authorization form.
-      loginAttemptFailed = true;
-      credentialController?.abort();
-      clearLoadingOverlay();
-      await deleteLoginFlow(login);
+      window.location.replace(await auth.signIn(showStatus));
+      closeOverlay();
+    } catch (error) {
+      showError(error);
     } finally {
       busy = false;
     }
   }
 
-  function isPasskeyMfaStep(flow) {
-    const step = flow?.step;
+  document.addEventListener(
+    "pick-auth-provider",
+    (event) => {
+      if (event.detail?.type !== DOMAIN) return undefined;
+      // Core would open a text form now. The event is sent while the click is handled,
+      // which allows opening the browser prompt.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return signIn();
+    },
+    true,
+  );
+
+  // --- Passkey as the second step of a password login -----------------------------------------
+
+  // Older Core releases keep the form in shadow roots and name some parts differently.
+  const contentOf = (element) => element?.shadowRoot || element;
+
+  function findInLoginPage(selector) {
+    return contentOf(document.querySelector("ha-authorize"))?.querySelector(selector);
+  }
+
+  function getStep(flow) {
+    return flow.step || flow._step;
+  }
+
+  function setStep(flow, step) {
+    flow["step" in flow ? "step" : "_step"] = step;
+  }
+
+  function needsPasskey(step) {
     return (
       step?.type === "form" &&
       step.step_id === "mfa" &&
@@ -371,253 +195,115 @@
     );
   }
 
-  function mfaButtonLabel() {
-    for (const locale of localeCandidates()) {
-      const label = translations[locale]?.mfa_action
-        || translations[locale]?.login_action;
-      if (label) return label;
-    }
-    return String(navigator.language || "en").toLowerCase().startsWith("de")
-      ? "Mit Passkey bestätigen"
-      : "Verify with a passkey";
-  }
-
-  function mfaErrorText() {
-    for (const locale of localeCandidates()) {
-      const message = translations[locale]?.mfa_error
-        || translations[locale]?.login_invalid;
-      if (message) return message;
-    }
-    return String(navigator.language || "en").toLowerCase().startsWith("de")
-      ? "Der Passkey wurde nicht bestätigt. Versuche es erneut oder nutze eine andere MFA-Methode."
-      : "The passkey was not accepted. Try again or use another MFA method.";
-  }
-
-  async function submitPasskeyMfa(flow, button, feedback) {
+  async function confirmLogin(flow) {
     if (busy) return;
     busy = true;
-    button.disabled = true;
-    feedback.textContent = "";
-    void loadTranslations();
-
+    const step = getStep(flow);
     try {
-      if (
-        !window.isSecureContext ||
-        typeof window.PublicKeyCredential === "undefined" ||
-        typeof navigator.credentials?.get !== "function"
-      ) {
-        throw new Error("login_unsupported");
-      }
-
-      const step = flow.step;
-      if (!isPasskeyMfaStep(flow) || !step.flow_id) {
-        throw new Error("mfa_flow_unavailable");
-      }
-
-      // Naming the MFA flow lets older non-discoverable keys of this user answer.
-      const mfaScope = { flowId: step.flow_id };
-      const preloadedOptions = auth.takePreloadedPasskeyLoginOptions(mfaScope);
-      let assertion;
-      if (preloadedOptions) {
-        assertion = await auth.completePasskeyLogin(preloadedOptions, setStatus);
+      const result = await auth.confirmLogin(step.flow_id, flow.clientId, showStatus);
+      if (result.type === "create_entry") {
+        const context = auth.getPageContext();
+        window.location.replace(
+          auth.buildCallbackUrl(
+            flow.redirectUri || context.redirectUri,
+            result.result,
+            flow.oauth2State ?? context.state,
+            flow._storeToken ?? context.storeToken,
+          ),
+        );
       } else {
-        const options = await auth.loadPasskeyLoginOptions(setStatus, mfaScope);
-        assertion = await auth.completePasskeyLogin(options, setStatus);
+        // Core counts the attempts and decides how to continue.
+        setStep(flow, result);
       }
-      setStatus("login_submitting");
-
-      const response = await fetch(
-        `/auth/login_flow/${encodeURIComponent(step.flow_id)}`,
-        {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            client_id: flow.clientId,
-            passkey_response: JSON.stringify({
-              challenge_id: assertion.challenge_id,
-              assertion: JSON.parse(assertion.assertion),
-            }),
-          }),
-        },
-      );
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || "mfa_verification_failed");
-
-      if (result.type === "create_entry" && result.result) {
-        const context = auth.getAuthorizationContext(
-          window.location.search,
-          window.location.origin,
-        );
-        const storeToken = typeof flow._storeToken === "boolean"
-          ? flow._storeToken
-          : context.storeToken;
-        const callbackUrl = auth.buildCallbackUrl(
-          flow.redirectUri || context.redirectUri,
-          result.result,
-          flow.oauth2State ?? context.state,
-          storeToken,
-        );
-        clearLoadingOverlay();
-        window.location.replace(callbackUrl);
-        return;
-      }
-
-      if (result.type === "form") {
-        // Keep Home Assistant's built-in MFA flow active so its error and retry
-        // state remain authoritative after an invalid or mismatched passkey.
-        flow.step = result;
-        return;
-      }
-      if (result.type === "abort") {
-        flow.step = result;
-        return;
-      }
-      throw new Error("mfa_verification_failed");
+      closeOverlay();
     } catch (error) {
-      clearLoadingOverlay();
-      if (!(["NotAllowedError", "AbortError"].includes(error?.name))) {
-        feedback.textContent = mfaErrorText();
-      }
+      showError(error);
     } finally {
       busy = false;
-      button.disabled = false;
-      updateNativeMfaUi();
+      updatePage();
     }
   }
 
-  function updateNativeMfaUi() {
-    const flow = document.querySelector("ha-authorize ha-auth-flow");
-    // ha-auth-flow uses createRenderRoot() { return this }, so Core's form is
-    // rendered in the element itself rather than in a shadow root.
-    const root = flow?.shadowRoot || flow;
-    if (!root) return;
+  function createMfaElements(flow, coreButton) {
+    const button = document.createElement(coreButton.localName);
+    button.id = MFA_BUTTON_ID;
+    button.setAttribute("raised", "");
+    button.setAttribute("appearance", "filled");
+    button.addEventListener("click", () => confirmLogin(flow));
 
-    const action = root.querySelector(".action");
-    const form = root.querySelector("ha-auth-form");
-    if (!action || !form) return;
+    const feedback = document.createElement("p");
+    feedback.id = MFA_FEEDBACK_ID;
+    feedback.setAttribute("role", "alert");
+    feedback.style.cssText = "margin:12px 0 0;color:var(--error-color,#db4437)";
+    coreButton.after(button, feedback);
+  }
 
-    const step = flow.step;
-    if (isPasskeyMfaStep(flow)) {
-      void auth
-        .preloadPasskeyLoginOptions({ flowId: step.flow_id })
-        .catch(() => {});
-    }
-    const button = action.querySelector("#ha-passkey-mfa-action");
-    const feedback = action.querySelector("#ha-passkey-mfa-feedback");
-    const nativeSubmit = action.querySelector("ha-button:not(#ha-passkey-mfa-action)");
-    if (!isPasskeyMfaStep(flow)) {
-      form.style.display = "";
-      if (nativeSubmit) nativeSubmit.style.display = "";
-      button?.remove();
-      feedback?.remove();
+  function setText(element, text) {
+    // An unconditional change would wake up the observer again and again.
+    if (element.textContent !== text) element.textContent = text;
+  }
+
+  /** Show a passkey button in place of Core's text field, or restore Core's form. */
+  function updateMfaForm(flow) {
+    const content = contentOf(flow);
+    const form = content.querySelector("ha-auth-form, ha-form");
+    const coreButton = content.querySelector(`.action > :not(#${MFA_BUTTON_ID})`);
+    if (!form || !coreButton) return;
+
+    const step = getStep(flow);
+    const active = needsPasskey(step);
+    form.style.display = active ? "none" : "";
+    coreButton.style.display = active ? "none" : "";
+    if (!active) {
+      content.querySelector(`#${MFA_BUTTON_ID}`)?.remove();
+      content.querySelector(`#${MFA_FEEDBACK_ID}`)?.remove();
       return;
     }
 
-    // Core's native MFA form only supports text and selector inputs. WebAuthn
-    // needs a browser credential prompt, so replace that form with a native HA
-    // button while submitting the assertion to this same Core flow.
-    form.style.display = "none";
-    if (nativeSubmit) nativeSubmit.style.display = "none";
-
-    const passkeyButton = button || document.createElement("ha-button");
-    passkeyButton.id = "ha-passkey-mfa-action";
-    passkeyButton.setAttribute("appearance", "filled");
-    passkeyButton.textContent = mfaButtonLabel();
-    if (!button) {
-      passkeyButton.addEventListener("click", () => {
-        const currentFeedback = action.querySelector("#ha-passkey-mfa-feedback");
-        if (currentFeedback) {
-          return submitPasskeyMfa(flow, passkeyButton, currentFeedback);
-        }
-      });
-      action.append(passkeyButton);
+    if (!content.querySelector(`#${MFA_BUTTON_ID}`)) {
+      createMfaElements(flow, coreButton);
+      auth.preloadPasskeyLoginOptions({ flowId: step.flow_id }).catch(() => {});
     }
-
-    const errorMessage = feedback || document.createElement("p");
-    errorMessage.id = "ha-passkey-mfa-feedback";
-    errorMessage.setAttribute("role", "status");
-    errorMessage.style.cssText =
-      "margin:12px 0 0;color:var(--error-color,#db4437);text-align:center";
-    if (step.errors && Object.keys(step.errors).length > 0) {
-      errorMessage.textContent = mfaErrorText();
-    }
-    if (!feedback) action.append(errorMessage);
+    const failed = Object.keys(step.errors || {}).length > 0;
+    setText(content.querySelector(`#${MFA_BUTTON_ID}`), texts.login_action);
+    setText(content.querySelector(`#${MFA_FEEDBACK_ID}`), failed ? texts.login_invalid : "");
   }
 
-  function observeNativeMfaUi() {
-    if (typeof MutationObserver !== "function" || !document.documentElement) {
-      return;
+  // --- Following the page ------------------------------------------------------------------
+
+  const observer = new MutationObserver(updatePage);
+  let preloaded = false;
+
+  function observe(element) {
+    // Observing the same element again changes nothing.
+    if (element) observer.observe(element, { childList: true, subtree: true });
+  }
+
+  function preloadForProviderClick() {
+    const providers = findInLoginPage("ha-pick-auth-provider")?.authProviders || [];
+    if (preloaded || !providers.some((provider) => provider.type === DOMAIN)) return;
+    preloaded = true;
+    auth.preloadPasskeyLoginOptions().catch(() => {});
+    auth.ensureCorePkceSupport().catch(() => {});
+  }
+
+  function updatePage() {
+    observe(document.querySelector("ha-authorize")?.shadowRoot);
+    preloadForProviderClick();
+    const flow = findInLoginPage("ha-auth-flow");
+    if (flow) {
+      observe(flow.shadowRoot);
+      updateMfaForm(flow);
     }
-
-    let observedFlow = null;
-    let flowObserver = null;
-
-    const attach = () => {
-      const flow = document.querySelector("ha-authorize ha-auth-flow");
-      if (!flow || flow === observedFlow) {
-        updateNativeMfaUi();
-        return;
-      }
-      observedFlow = flow;
-      flowObserver?.disconnect();
-      flowObserver = new MutationObserver(updateNativeMfaUi);
-      flowObserver.observe(flow.shadowRoot || flow, {
-        childList: true,
-        subtree: true,
-      });
-      updateNativeMfaUi();
-    };
-
-    new MutationObserver(attach).observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-    });
-    attach();
-    void loadTranslations().then(updateNativeMfaUi);
   }
 
-  function observePasskeyProvider() {
-    if (typeof MutationObserver !== "function" || !document.documentElement) return;
-
-    let observer;
-    const check = () => {
-      const picker = document.querySelector("ha-authorize ha-pick-auth-provider");
-      if (!picker?.authProviders?.some((provider) => provider?.type === DOMAIN)) {
-        return;
-      }
-
-      observer?.disconnect();
-      const context = auth.getAuthorizationContext(
-        window.location.search,
-        window.location.origin,
-      );
-      // Only prefetch after Core has rendered the passkey provider. The form
-      // remains interactive while these same-origin requests warm the click.
-      void auth.preloadPasskeyLoginOptions().catch(() => {});
-      void ensureCorePkceSupport(context).catch(() => {});
-    };
-
-    observer = new MutationObserver(check);
-    observer.observe(document.documentElement, { childList: true, subtree: true });
-    check();
+  async function translatePage() {
+    const languages = navigator.languages || [navigator.language];
+    ({ texts } = await window.haPasskeyMessages.load(languages, ASSETS_URL));
+    updatePage();
   }
 
-  observeNativeMfaUi();
-  observePasskeyProvider();
-
-  document.addEventListener(
-    "pick-auth-provider",
-    (event) => {
-      if (event.detail?.type !== DOMAIN) return;
-
-      // This event bubbles from HA's provider button during its click handler.
-      // Stop Core from opening its generic text form and use that same gesture
-      // to start WebAuthn while preserving the original OAuth/PKCE URL.
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      return signInFromProviderSelection();
-    },
-    true,
-  );
+  observe(document.documentElement);
+  updatePage();
+  translatePage();
 })();
