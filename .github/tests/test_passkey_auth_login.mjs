@@ -272,6 +272,45 @@ test("explains missing WebAuthn support without contacting the server", async ()
   assert.equal(server.calls.length, 0);
 });
 
+// --- Password managers -----------------------------------------------------------------
+
+/** Password managers replace the functions of this page, but not those of the browser. */
+function installPasswordManager(page, method) {
+  const asked = [];
+  const { credentials } = page.navigator;
+  const builtIn = credentials[method];
+  page.window.CredentialsContainer = class {};
+  page.window.CredentialsContainer.prototype[method] = function (...args) {
+    assert.equal(this, credentials);
+    asked.push("browser");
+    return builtIn(...args);
+  };
+  credentials[method] = async (...args) => {
+    asked.push("password manager");
+    return builtIn(...args);
+  };
+  return asked;
+}
+
+for (const [hints, expected] of [
+  [["security-key"], "browser"],
+  [undefined, "password manager"],
+]) {
+  test(`asks the ${expected} to sign in with hints ${hints}`, async () => {
+    const page = loadHelpers({
+      server: createServer({
+        "POST /api/passkey_fido2_auth/login/options": () =>
+          jsonResponse({ challenge_id: "challenge-1", publicKey: { challenge: "AQID", hints } }),
+      }),
+    });
+    const asked = installPasswordManager(page, "get");
+
+    await page.auth.triggerPasskeyLogin();
+
+    assert.deepEqual(asked, [expected]);
+  });
+}
+
 // --- Registration ----------------------------------------------------------------------
 
 function createRegistrationPage(attachment) {
@@ -298,7 +337,11 @@ function createRegistrationPage(attachment) {
       return url.endsWith("/register/options")
         ? jsonResponse({
             challenge_id: "challenge-2",
-            publicKey: { challenge: "AQID", user: { id: "AQID", name: "anna" } },
+            publicKey: {
+              challenge: "AQID",
+              user: { id: "AQID", name: "anna" },
+              ...(body.security_key && { hints: ["security-key"] }),
+            },
           })
         : jsonResponse({ credential: { label: body.label || body.fallback_label } });
     },
@@ -322,6 +365,20 @@ test("registers a passkey and lets the server find a name", async () => {
   assert.deepEqual(answer.response.transports, ["internal"]);
   assert.deepEqual(answer.clientExtensionResults, { credProps: { rk: true } });
 });
+
+for (const [securityKey, expected] of [
+  [true, "browser"],
+  [false, "password manager"],
+]) {
+  test(`asks the ${expected} to register with securityKey: ${securityKey}`, async () => {
+    const page = createRegistrationPage("cross-platform");
+    const asked = installPasswordManager(page, "create");
+
+    await page.auth.registerPasskey(page.hass, { securityKey });
+
+    assert.deepEqual(asked, [expected]);
+  });
+}
 
 test("offers registration to custom cards", async () => {
   const { auth, document, hass, requests } = createRegistrationPage("platform");

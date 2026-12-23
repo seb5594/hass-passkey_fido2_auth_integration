@@ -108,6 +108,20 @@
     );
   }
 
+  /** Ask for a passkey; a security key is reached without a detour.
+   *
+   * Password managers replace the functions of `navigator.credentials` with their own
+   * dialog, which cannot use a security key. The browser's functions stay available on
+   * the prototype.
+   */
+  function askAuthenticator(method, request) {
+    const { hints = [] } = request.publicKey;
+    const builtIn = window.CredentialsContainer?.prototype[method];
+    const ask =
+      hints.includes("security-key") && builtIn ? builtIn : navigator.credentials[method];
+    return ask.call(navigator.credentials, request);
+  }
+
   // --- OAuth parameters of the sign-in page ----------------------------------------------
 
   function getAuthorizationContext(search, origin) {
@@ -258,7 +272,7 @@
 
   async function completePasskeyLogin(options, onStatus = noStatus, signal = undefined) {
     onStatus("login_touch");
-    const credential = await navigator.credentials.get({
+    const credential = await askAuthenticator("get", {
       publicKey: prepareGetOptions(options.publicKey),
       ...(signal && { signal }),
     });
@@ -379,7 +393,7 @@
       body: { security_key: securityKey, discoverable },
     });
     onStatus("waiting");
-    const credential = await navigator.credentials.create({
+    const credential = await askAuthenticator("create", {
       publicKey: prepareCreateOptions(options.publicKey),
     });
     if (!credential) throw new Error("no_credential");

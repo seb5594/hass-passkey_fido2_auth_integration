@@ -65,7 +65,7 @@ Melde dich in einem Browser oder in der Companion App bei Home Assistant an und 
 
 ### Warum ein Passkey nicht im Yubico Authenticator erscheint
 
-Das Panel zeigt an, wo ein Passkey gespeichert ist. Steht dort **Bitwarden**, obwohl du deinen YubiKey verwenden wolltest, hat die Browser-Erweiterung zuerst reagiert. Entferne den Eintrag, füge den Passkey erneut hinzu und wähle die Option für einen Hardware-Schlüssel, wenn sich Bitwarden öffnet. Mit **Sicherheitsschlüssel, zum Beispiel ein YubiKey** im Panel fragt die Integration den Browser direkt nach einem Schlüssel und warnt dich, wenn ein Passwortmanager den Passkey trotzdem gespeichert hat.
+Das Panel zeigt an, wo ein Passkey gespeichert ist. Steht dort **Bitwarden**, obwohl du deinen YubiKey verwenden wolltest, hat die Browser-Erweiterung zuerst reagiert. Entferne den Eintrag, wähle **Sicherheitsschlüssel, zum Beispiel ein YubiKey** und füge den Passkey erneut hinzu. Das Panel fragt dann direkt nach dem Schlüssel, ohne den Dialog des Passwortmanagers. Es warnt dich, falls ein Passwortmanager den Passkey trotzdem gespeichert hat.
 
 Yubico Authenticator listet nur Passkeys auf, die auf dem Schlüssel selbst gespeichert sind. Dazu sind Firmware 5.2.3 oder neuer sowie eine FIDO2-PIN erforderlich. Ein **älterer Sicherheitsschlüssel ohne eigenen Speicher** funktioniert zwar weiterhin zum Anmelden, aber keine App kann seine Passkeys auflisten.
 
