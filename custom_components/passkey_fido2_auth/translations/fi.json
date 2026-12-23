@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "Anna kelvollinen verkkotunnuksen nimi ilman mallia, polkua tai porttia.",
+      "invalid_origin": "Alkuperäisten on käytettävä https://:tä (tai http://localhost:tä paikallista testausta varten).",
+      "rp_id_in_use": "Jotkut käyttäjät tarvitsevat salasanakoodeja toisen tunnistautumistavan osana. Salasanakoodit lakkaavat toimimasta, kun verkkotunnus muuttuu, joten poista ensin salasanakoodipohjainen monivaiheinen tunnistautuminen käytöstä näiden käyttäjien osalta."
     }
   },
   "services": {

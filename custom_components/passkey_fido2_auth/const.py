@@ -5,6 +5,7 @@ from __future__ import annotations
 DOMAIN = "passkey_fido2_auth"
 PROVIDER_TYPE = "passkey_fido2_auth"
 PROVIDER_NAME = "Passkey / YubiKey (WebAuthn)"
+MFA_MODULE_NAME = "Passkey / WebAuthn"
 
 CONF_RP_ID = "rp_id"
 CONF_RP_NAME = "rp_name"
@@ -14,10 +15,13 @@ CONF_AUTHENTICATOR_MODE = "authenticator_mode"
 
 AUTHENTICATOR_MODE_ALL = "all"
 AUTHENTICATOR_MODE_EXTERNAL_KEYS = "external_keys"
-DEFAULT_AUTHENTICATOR_MODE = AUTHENTICATOR_MODE_ALL
 
 DEFAULT_RP_NAME = "Home Assistant"
-CHALLENGE_TTL_SECONDS = 120
+
+# Challenges outlive the browser prompt, because the sign-in page requests them
+# up to 90 seconds before the prompt opens.
+BROWSER_TIMEOUT_SECONDS = 180
+CHALLENGE_TTL_SECONDS = 300
 
 STORAGE_KEY = f"{DOMAIN}.credentials"
 LEGACY_STORAGE_KEY = "passkey_auth.credentials"
@@ -29,27 +33,10 @@ LOGIN_PAGE_PATH = f"/auth/{DOMAIN}"
 PANEL_URL_PATH = "passkey-fido2-auth"
 PANEL_NAME = "ha-passkey-fido2-auth-panel"
 
-# Fixed file list for the legacy asset view. Keeping it static avoids a
-# directory scan on the event loop and never exposes files added later.
-FRONTEND_ASSET_FILENAMES = frozenset(
-    {
-        "logo.png",
-        "passkey-auth-login.js",
-        "passkey-auth-redirect.js",
-        "passkey-login-page.js",
-        "passkey-login.css",
-        "passkey-login.html",
-        "passkey-manager-panel.js",
-        "passkey-panel-translations.json",
-    }
-)
-
-DATA_PROVIDER = "auth_provider"
-DATA_MFA_MODULE = "mfa_module"
+DATA_RUNTIME = "runtime"
 DATA_REPOSITORY = "credential_repository"
-DATA_WEBAUTHN = "webauthn_service"
-DATA_STATIC_REGISTERED = "static_registered"
-DATA_VIEWS_REGISTERED = "views_registered"
+DATA_ASSETS_URL = "assets_url"
+DATA_AUTHORIZE_PAGE = "authorize_page"
 
 ATTRIBUTION_TEXT = "Passkey support provided by seb5594"
 ATTRIBUTION_URL = "https://github.com/seb5594"

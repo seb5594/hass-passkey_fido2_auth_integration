@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "Sláðu inn gilt lén án kerfis, slóðar eða gáttar.",
+      "invalid_origin": "Uppruni verður að nota https:// (eða http://localhost fyrir staðbundnar prófanir).",
+      "rp_id_in_use": "Sumir notendur þurfa passlykla sem annan staðfestingarþátt. Passlyklar virka ekki lengur þegar lén breytist, svo slökkvið fyrst á MFA með passlyklum fyrir þessa notendur."
     }
   },
   "services": {

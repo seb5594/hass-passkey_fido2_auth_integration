@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "Εισαγάγετε ένα έγκυρο όνομα τομέα χωρίς σχήμα, διαδρομή ή θύρα.",
+      "invalid_origin": "Το Origins πρέπει να χρησιμοποιεί https:// (ή http://localhost για τοπικές δοκιμές).",
+      "rp_id_in_use": "Ορισμένοι χρήστες χρειάζονται τα κλειδιά πρόσβασης ως δεύτερο παράγοντα επαλήθευσης. Τα κλειδιά πρόσβασης παύουν να λειτουργούν όταν αλλάζει ο τομέας, οπότε απενεργοποιήστε πρώτα την πολυπαραγοντική επαλήθευση ταυτότητας (MFA) μέσω κλειδιών πρόσβασης για αυτούς τους χρήστες."
     }
   },
   "services": {

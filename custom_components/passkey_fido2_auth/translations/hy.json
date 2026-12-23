@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "Մուտքագրեք վավեր տիրույթի անուն առանց սխեմայի, ճանապարհի կամ միացքի:",
+      "invalid_origin": "Origins-ը պետք է օգտագործի https:// (կամ http://localhost տեղական փորձարկման համար):",
+      "rp_id_in_use": "Որոշ օգտվողների համար անցքաբառերը ծառայում են որպես երկրորդ գործոն։ Երբ տիրույթը փոխվում է, անցքաբառերը դադարում են աշխատել, ուստի նախապես անջատեք այս օգտվողների համար անցքաբառերի վրա հիմնված MFA-ն։"
     }
   },
   "services": {

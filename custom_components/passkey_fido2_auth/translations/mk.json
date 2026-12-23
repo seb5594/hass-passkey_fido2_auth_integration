@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "Внесете важечко име на домен без шема, патека или порта.",
+      "invalid_origin": "Origins мора да користи https:// (или http://localhost за локално тестирање).",
+      "rp_id_in_use": "Некои корисници ги користат своите пас-клучеви како втор фактор. Пас-клучевите престануваат да работат кога доменот ќе се смени, па прво оневозможете MFA со пас-клучеви за овие корисници."
     }
   },
   "services": {

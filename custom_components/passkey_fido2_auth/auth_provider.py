@@ -11,17 +11,22 @@ import voluptuous as vol
 
 from homeassistant.auth.models import Credentials, UserMeta
 from homeassistant.auth.providers import AUTH_PROVIDERS, AuthProvider, LoginFlow
-from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResult
 
 from .const import PROVIDER_NAME, PROVIDER_TYPE
 from .domain import PasskeyDomainError
-from .infrastructure import CredentialRepository
 
 if TYPE_CHECKING:
-    from .webauthn_loader import LazyWebAuthnService
+    from homeassistant.core import HomeAssistant
+    from homeassistant.data_entry_flow import FlowResult
+
+    from .application import WebAuthnService
+    from .infrastructure import CredentialRepository
 
 _LOGGER = logging.getLogger(__name__)
+
+# A real response has about one kilobyte. Anybody can submit one, so refuse to
+# parse anything that is far larger.
+_MAX_ASSERTION_LENGTH = 65_536
 _PASSKEY_LOGIN_SCHEMA = vol.Schema(
     {
         vol.Required("challenge_id"): str,
@@ -42,7 +47,7 @@ class PasskeyAuthProvider(AuthProvider):
         store: Any,
         config: dict[str, Any],
         repository: CredentialRepository | None = None,
-        webauthn_service: LazyWebAuthnService | None = None,
+        webauthn_service: WebAuthnService | None = None,
     ) -> None:
         super().__init__(hass, store, config)
         self.repository = repository
@@ -101,40 +106,44 @@ class PasskeyAuthProvider(AuthProvider):
             is_active=user.is_active if user else False,
         )
 
-    async def async_verify_assertion(
-        self, challenge_id: str, assertion_json_str: str
-    ) -> str:
-        """Verify a signed WebAuthn assertion and return the authenticated HA user_id."""
+    async def async_verify_assertion(self, challenge_id: str, assertion: str) -> str:
+        """Verify a signed sign-in response and return the Home Assistant user ID."""
         if self.repository is None or self.webauthn_service is None:
             raise PasskeyDomainError("Passkey provider is not initialized.")
 
-        try:
-            assertion_data = json.loads(assertion_json_str)
-        except json.JSONDecodeError as err:
-            raise PasskeyDomainError("Malformed WebAuthn assertion payload.") from err
-
-        credential_id = assertion_data.get("id") or assertion_data.get("rawId")
-        if not credential_id:
-            raise PasskeyDomainError("Missing credential ID in assertion.")
-
+        response = _parse_assertion(assertion)
         await self.repository.async_load()
-        stored_cred = self.repository.get_by_credential_id(credential_id)
-        if stored_cred is None:
-            raise PasskeyDomainError("Unrecognized Passkey / YubiKey.")
+        credential = self.repository.get_by_credential_id(response["id"])
+        if credential is None:
+            raise PasskeyDomainError("This passkey is not registered.")
 
-        user = await self.hass.auth.async_get_user(stored_cred.user_id)
+        user = await self.hass.auth.async_get_user(credential.user_id)
         if user is None or not user.is_active:
-            raise PasskeyDomainError("Associated Home Assistant user is missing or inactive.")
+            raise PasskeyDomainError(
+                "Associated Home Assistant user is missing or inactive."
+            )
 
-        webauthn = await self.webauthn_service.async_get()
-        new_sign_count = await self.hass.async_add_executor_job(
-            webauthn.complete_authentication,
+        sign_in = await self.hass.async_add_executor_job(
+            self.webauthn_service.complete_authentication,
             challenge_id,
-            assertion_data,
-            stored_cred,
+            response,
+            credential,
         )
-        await self.repository.async_update_usage(credential_id, new_sign_count)
-        return stored_cred.user_id
+        await self.repository.async_record_use(credential, sign_in)
+        return credential.user_id
+
+
+def _parse_assertion(assertion: str) -> dict[str, Any]:
+    """Return the browser's response if it at least names a passkey."""
+    if len(assertion) > _MAX_ASSERTION_LENGTH:
+        raise PasskeyDomainError("The passkey response is too large.")
+    try:
+        response = json.loads(assertion)
+    except (ValueError, RecursionError) as err:
+        raise PasskeyDomainError("The passkey response is not valid JSON.") from err
+    if not isinstance(response, dict) or not isinstance(response.get("id"), str):
+        raise PasskeyDomainError("The passkey response does not name a passkey.")
+    return response
 
 
 class PasskeyLoginFlow(LoginFlow):
@@ -153,8 +162,7 @@ class PasskeyLoginFlow(LoginFlow):
             assertion_payload = str(user_input.get("assertion", "")).strip()
             try:
                 user_id = await self._auth_provider.async_verify_assertion(
-                    challenge_id=challenge_id,
-                    assertion_json_str=assertion_payload,
+                    challenge_id, assertion_payload
                 )
                 return await self.async_finish({"user_id": user_id})
             except PasskeyDomainError as err:

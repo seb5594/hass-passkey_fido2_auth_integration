@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "구성표, 경로 또는 포트 없이 유효한 도메인 이름을 입력하세요.",
+      "invalid_origin": "오리진은 https://(또는 로컬 테스트의 경우 http://localhost)를 사용해야 합니다.",
+      "rp_id_in_use": "일부 사용자는 2단계 인증 수단으로 패스키가 필요합니다. 도메인이 변경되면 패스키가 작동하지 않으므로, 먼저 해당 사용자에 대한 패스키 기반 다단계 인증(MFA)을 비활성화하십시오."
     }
   },
   "services": {

@@ -5,41 +5,13 @@ from __future__ import annotations
 import pytest
 from homeassistant.core import Context
 from homeassistant.exceptions import Unauthorized
-from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from tests_support.passkey_integration import async_setup_passkeys
 
-from custom_components.passkey_fido2_auth.const import DATA_REPOSITORY, DOMAIN
+from custom_components.passkey_fido2_auth.const import DOMAIN
 from custom_components.passkey_fido2_auth.domain import StoredPasskeyCredential
+from custom_components.passkey_fido2_auth.runtime import get_runtime
 
 LOGIN_OPTIONS_URL = "/api/passkey_fido2_auth/login/options"
-
-
-async def _setup_integration(hass, authenticator_mode: str) -> None:
-    for component in ("http", "auth"):
-        components = hass.config.components
-        for attr in ("_all_components", "_top_level_components"):
-            tracked = getattr(components, attr, None)
-            if isinstance(tracked, set):
-                set.discard(tracked, component)
-        if isinstance(components, set):
-            set.discard(components, component)
-        else:
-            components.discard(component)
-        assert await async_setup_component(hass, component, {})
-
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        title="Passkey Auth (ha.example.com)",
-        data={
-            "rp_id": "ha.example.com",
-            "rp_name": "Home Assistant",
-            "allowed_origins": "https://ha.example.com",
-            "require_user_verification": False,
-            "authenticator_mode": authenticator_mode,
-        },
-    )
-    entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
 
 
 async def _password_provider(hass):
@@ -63,7 +35,7 @@ async def _user_with_passkey(hass, name: str, login_name: str, credential_id: st
         {"username": login_name}
     )
     await hass.auth.async_link_user(user, credentials)
-    await hass.data[DOMAIN][DATA_REPOSITORY].async_add(
+    await get_runtime(hass).repository.async_add(
         StoredPasskeyCredential(
             credential_id=credential_id,
             public_key="dGVzdC1wdWJsaWMta2V5",
@@ -116,7 +88,7 @@ def _credential_services() -> list[str]:
 
 
 async def test_credential_services_reject_regular_users(hass) -> None:
-    await _setup_integration(hass, "all")
+    await async_setup_passkeys(hass)
     # Core makes the first created user the owner, so create that one first.
     await hass.auth.async_create_user("Owner", group_ids=["system-admin"])
     regular_user = await hass.auth.async_create_user(
@@ -131,7 +103,7 @@ async def test_credential_services_reject_regular_users(hass) -> None:
 
 
 async def test_credential_services_remain_available_to_admins(hass) -> None:
-    await _setup_integration(hass, "all")
+    await async_setup_passkeys(hass)
     admin = await hass.auth.async_create_user("Admin", group_ids=["system-admin"])
 
     for service in _credential_services():
@@ -146,22 +118,18 @@ async def test_admin_check_survives_cores_without_admin_responses(
     """Older admin helpers cannot return responses; the fallback must still guard."""
     if not _supports_responses():
         return
-    from homeassistant.helpers import service as service_helper
+    from custom_components.passkey_fido2_auth import services
 
-    def legacy_admin_helper(hass, domain, service, service_func, schema=None):
-        raise AssertionError("response services must use the guarded fallback")
-
-    original = service_helper.async_register_admin_service
+    original = services.async_register_admin_service
 
     def admin_helper_without_responses(hass, domain, service, service_func, schema=None):
-        if service == "list_credentials":
-            legacy_admin_helper(hass, domain, service, service_func, schema)
+        assert service != "list_credentials", "needs the guarded fallback"
         original(hass, domain, service, service_func, schema)
 
     monkeypatch.setattr(
-        service_helper, "async_register_admin_service", admin_helper_without_responses
+        services, "async_register_admin_service", admin_helper_without_responses
     )
-    await _setup_integration(hass, "all")
+    await async_setup_passkeys(hass)
     await hass.auth.async_create_user("Owner", group_ids=["system-admin"])
     regular_user = await hass.auth.async_create_user(
         "Regular user", group_ids=["system-users"]
@@ -172,7 +140,7 @@ async def test_admin_check_survives_cores_without_admin_responses(
 
 
 async def test_login_options_never_list_other_accounts(hass, hass_client) -> None:
-    await _setup_integration(hass, "external_keys")
+    await async_setup_passkeys(hass, authenticator_mode="external_keys")
     await _user_with_passkey(hass, "Alice", "alice", "YWxpY2Uta2V5")
     await _user_with_passkey(hass, "Bob", "bob", "Ym9iLWtleQ")
     client = await hass_client()
@@ -194,7 +162,7 @@ async def test_login_options_never_list_other_accounts(hass, hass_client) -> Non
 async def test_login_options_ignore_usernames_in_discoverable_mode(
     hass, hass_client
 ) -> None:
-    await _setup_integration(hass, "all")
+    await async_setup_passkeys(hass)
     await _user_with_passkey(hass, "Alice", "alice", "YWxpY2Uta2V5")
     client = await hass_client()
 
@@ -207,7 +175,7 @@ async def test_login_options_ignore_usernames_in_discoverable_mode(
 
 
 async def test_login_options_scope_to_the_pending_mfa_user(hass, hass_client) -> None:
-    await _setup_integration(hass, "external_keys")
+    await async_setup_passkeys(hass, authenticator_mode="external_keys")
     alice = await _user_with_passkey(hass, "Alice", "alice", "YWxpY2Uta2V5")
     await _user_with_passkey(hass, "Bob", "bob", "Ym9iLWtleQ")
     await hass.auth.async_enable_user_mfa(alice, DOMAIN, {})

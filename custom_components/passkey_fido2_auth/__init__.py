@@ -1,600 +1,137 @@
-"""Home Assistant integration entrypoint dynamically registering PasskeyAuthProvider."""
+"""Passwordless sign-in to Home Assistant with passkeys and security keys."""
 
 from __future__ import annotations
 
-import asyncio
-import inspect
 import logging
-from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from .webauthn_loader import LazyWebAuthnService
+from .const import (
+    DATA_ASSETS_URL,
+    DATA_AUTHORIZE_PAGE,
+    DATA_REPOSITORY,
+    DATA_RUNTIME,
+    DOMAIN,
+    LOGIN_PAGE_PATH,
+    PANEL_NAME,
+    PANEL_URL_PATH,
+)
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
-    from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse
+    from homeassistant.core import HomeAssistant
+    from homeassistant.helpers.typing import ConfigType
 
-    from .auth_provider import PasskeyAuthProvider
-    from .infrastructure import CredentialRepository
+    from .application import WebAuthnService
 
 _LOGGER = logging.getLogger(__name__)
-_AUTHORIZE_ROUTE_PATCH = "authorize_route_patch"
+
+# Everything is set up in the user interface, so there is nothing to check in YAML.
+CONFIG_SCHEMA = dict
 
 
-def _inject_authorize_script(
-    html_document: str, helper_url: str, script_url: str
-) -> str:
-    """Add the WebAuthn helper and provider bridge to Core's authorize document."""
-    marker = "data-passkey-fido2-auth-bridge"
-    if marker in html_document:
-        return html_document
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the services; Core before 2021.6 also requires this function."""
+    from .services import async_register_services
 
-    closing_body = html_document.lower().rfind("</body>")
-    if closing_body < 0:
-        return html_document
-
-    scripts = (
-        f'<script src="{helper_url}" data-passkey-fido2-auth-helper></script>\n'
-        f'<script src="{script_url}" {marker}></script>\n'
-    )
-    return html_document[:closing_body] + scripts + html_document[closing_body:]
-
-
-async def _async_register_static_frontend(
-    hass: HomeAssistant, frontend_dir: Path
-) -> bool:
-    """Use Home Assistant's asynchronous static asset API when available."""
-    from .const import STATIC_BASE_URL
-
-    try:
-        from homeassistant.components.http import StaticPathConfig
-    except ImportError:
-        StaticPathConfig = None
-
-    register_paths = getattr(hass.http, "async_register_static_paths", None)
-    if StaticPathConfig is None or register_paths is None:
-        return False
-
-    await register_paths(
-        [
-            StaticPathConfig(
-                url_path=STATIC_BASE_URL,
-                path=str(frontend_dir),
-                cache_headers=False,
-            )
-        ]
-    )
+    async_register_services(hass)
     return True
 
 
-async def _async_patch_authorize_route(
-    hass: HomeAssistant, router: Any, helper_url: str, script_url: str
-) -> bool:
-    """Inject the passkey helper into only Core's static authorize response.
-
-    Core's `/auth/authorize` template is not part of the normal frontend app shell,
-    so `add_extra_js_url` does not load there. The guarded route wrapper is a private
-    aiohttp compatibility hook; if Core changes it, the dedicated login URL remains
-    available and the integration must not block startup.
-    """
-    from .const import DOMAIN
-
-    domain_data = hass.data.setdefault(DOMAIN, {})
-    existing = domain_data.get(_AUTHORIZE_ROUTE_PATCH)
-    if existing is not None:
-        route = existing["route"]
-        if getattr(route, "_handler", None) is existing["wrapper"]:
-            return True
-        domain_data.pop(_AUTHORIZE_ROUTE_PATCH, None)
-
-    resource_iterator = getattr(router, "resources", None)
-    try:
-        resources = tuple(resource_iterator()) if callable(resource_iterator) else ()
-    except (RuntimeError, TypeError):
-        resources = ()
-    if not resources:
-        resources = getattr(router, "_resources", None)
-    if resources is None:
-        return False
-
-    from aiohttp import web
-
-    for resource in tuple(resources):
-        if getattr(resource, "canonical", None) != "/auth/authorize":
-            continue
-        for route in resource:
-            if getattr(route, "method", None) not in ("GET", "*"):
-                continue
-            original = getattr(route, "_handler", None)
-            if not callable(original):
-                continue
-
-            body_cache: dict[str, bytes] = {}
-            body_lock = asyncio.Lock()
-
-            async def wrapped(
-                request: Any,
-                _original: Any = original,
-                _cache: dict[str, bytes] = body_cache,
-                _lock: asyncio.Lock = body_lock,
-            ) -> Any:
-                response = await _original(request)
-                if (
-                    getattr(request, "method", "GET") != "GET"
-                    or getattr(response, "status", 0) != 200
-                    or any(
-                        name.lower() == "content-encoding"
-                        for name in getattr(response, "headers", {})
-                    )
-                ):
-                    return response
-
-                body = getattr(response, "body", None)
-                if body is not None:
-                    cached_body = bytes(body)
-                    _cache.setdefault("html", cached_body)
-                else:
-                    response_path = getattr(response, "_path", None)
-                    if response_path is None:
-                        return response
-                    async with _lock:
-                        cached_body = _cache.get("html", b"")
-                        if not cached_body:
-                            try:
-                                cached_body = await hass.async_add_executor_job(
-                                    Path(response_path).read_bytes
-                                )
-                            except OSError:
-                                _LOGGER.debug(
-                                    "Could not read Core authorize page for bridge "
-                                    "injection",
-                                    exc_info=True,
-                                )
-                                return response
-                            _cache["html"] = cached_body
-
-                try:
-                    html_document = cached_body.decode("utf-8")
-                except UnicodeDecodeError:
-                    return response
-
-                updated_document = _inject_authorize_script(
-                    html_document, helper_url, script_url
-                )
-                if updated_document == html_document:
-                    return response
-
-                stale_headers = {
-                    "content-length",
-                    # Core serves this route from an extensionless file named
-                    # `authorize`. FileResponse may therefore advertise it as
-                    # application/octet-stream, which makes browsers download
-                    # the HTML instead of rendering the login page.
-                    "content-type",
-                    "content-disposition",
-                    "content-encoding",
-                    "transfer-encoding",
-                    "etag",
-                    "last-modified",
-                    "accept-ranges",
-                    "content-range",
-                }
-                headers = [
-                    (name, value)
-                    for name, value in response.headers.items()
-                    if name.lower() not in stale_headers
-                ]
-                return web.Response(
-                    body=updated_document.encode("utf-8"),
-                    status=response.status,
-                    headers=headers,
-                    content_type="text/html",
-                    charset="utf-8",
-                )
-
-            try:
-                route._handler = wrapped
-            except (AttributeError, TypeError):
-                _LOGGER.debug("Core authorize route handler is not replaceable")
-                continue
-
-            domain_data[_AUTHORIZE_ROUTE_PATCH] = {
-                "route": route,
-                "original": original,
-                "wrapper": wrapped,
-                "helper_url": helper_url,
-                "script_url": script_url,
-            }
-            return True
-
-    _LOGGER.debug(
-        "Core authorize route not found; router resources: %s",
-        [getattr(resource, "canonical", None) for resource in resources],
-    )
-    return False
-
-
-def _restore_authorize_route(hass: HomeAssistant) -> None:
-    """Remove our route wrapper without overwriting a later Core handler."""
-    from .const import DOMAIN
-
-    domain_data = hass.data.get(DOMAIN, {})
-    patch = domain_data.pop(_AUTHORIZE_ROUTE_PATCH, None)
-    if patch is None:
-        return
-
-    route = patch["route"]
-    if getattr(route, "_handler", None) is patch["wrapper"]:
-        try:
-            route._handler = patch["original"]
-        except (AttributeError, TypeError):
-            _LOGGER.debug("Could not restore the previous Core authorize handler")
-
-
-def _admin_only(hass: HomeAssistant, handler: Any) -> Any:
-    """Wrap a service handler with Core's admin check.
-
-    Mirrors ``async_register_admin_service`` for Core releases whose helper
-    cannot register services that return a response.
-    """
-    from homeassistant.exceptions import Unauthorized, UnknownUser
-
-    async def guarded(call: ServiceCall) -> Any:
-        if call.context.user_id:
-            user = await hass.auth.async_get_user(call.context.user_id)
-            if user is None:
-                raise UnknownUser(context=call.context)
-            if not user.is_admin:
-                raise Unauthorized(context=call.context)
-        return await handler(call)
-
-    return guarded
-
-
-def _async_register_admin_service(
-    hass: HomeAssistant,
-    service: str,
-    handler: Any,
-    schema: Any,
-    supports_response: Any | None = None,
-) -> None:
-    """Register a service that only Home Assistant administrators may call.
-
-    The credential services can list and revoke every user's passkeys, so a
-    regular user must never reach them.
-    """
-    from homeassistant.helpers.service import async_register_admin_service
-
-    from .const import DOMAIN
-
-    if hass.services.has_service(DOMAIN, service):
-        return
-
-    if supports_response is None:
-        async_register_admin_service(hass, DOMAIN, service, handler, schema)
-        return
-
-    parameters = inspect.signature(async_register_admin_service).parameters
-    if "supports_response" in parameters:
-        async_register_admin_service(
-            hass,
-            DOMAIN,
-            service,
-            handler,
-            schema,
-            supports_response=supports_response,
-        )
-        return
-
-    # Some Core releases support responses, but not for admin services.
-    hass.services.async_register(
-        DOMAIN,
-        service,
-        _admin_only(hass, handler),
-        schema=schema,
-        supports_response=supports_response,
-    )
-
-
-def _register_dynamic_auth_provider(
-    hass: HomeAssistant,
-    repository: CredentialRepository,
-    webauthn_service: LazyWebAuthnService,
-) -> PasskeyAuthProvider:
-    """Attach PasskeyAuthProvider to hass.auth without touching configuration.yaml.
-
-    Preserves the built-in 'homeassistant' username/password provider so users
-    can always fall back to password login.
-    """
-    from .auth_provider import PasskeyAuthProvider
-    from .const import ATTRIBUTION_TEXT, PROVIDER_TYPE
-
-    providers: dict[tuple[str, str | None], Any] = getattr(hass.auth, "_providers", {})
-    key = (PROVIDER_TYPE, None)
-
-    provider = PasskeyAuthProvider(
-        hass=hass,
-        store=hass.auth._store,
-        config={"type": PROVIDER_TYPE},
-        repository=repository,
-        webauthn_service=webauthn_service,
-    )
-    providers[key] = provider
-    _LOGGER.info(
-        "Registered native PasskeyAuthProvider (%s). %s",
-        webauthn_service.rp_id,
-        ATTRIBUTION_TEXT,
-    )
-    return provider
-
-
-def _unregister_dynamic_auth_provider(hass: HomeAssistant) -> None:
-    from .const import PROVIDER_TYPE
-
-    providers: dict[tuple[str, str | None], Any] = getattr(hass.auth, "_providers", {})
-    providers.pop((PROVIDER_TYPE, None), None)
-
-
-def _register_dynamic_mfa_module(
-    hass: HomeAssistant,
-    repository: CredentialRepository,
-    auth_provider: PasskeyAuthProvider,
-) -> Any | None:
-    """Expose the WebAuthn module through Core's native MFA manager.
-
-    Home Assistant currently builds MFA modules from a fixed ``homeassistant.auth``
-    import path and has no custom-integration registration API. Like the provider
-    bridge above, this guarded adapter uses the manager's existing module mapping.
-    """
-    from .const import DOMAIN
-
-    modules = getattr(hass.auth, "_mfa_modules", None)
-    if not isinstance(modules, dict):
-        _LOGGER.warning(
-            "This Home Assistant Core version does not expose the MFA manager; "
-            "native passkey MFA is unavailable"
-        )
-        return None
-
-    existing = modules.get(DOMAIN)
-    try:
-        from .mfa_provider import PasskeyMfaAuthModule
-    except (ImportError, AttributeError, TypeError):
-        _LOGGER.warning(
-            "This Home Assistant Core version does not provide the native MFA "
-            "module API; passwordless passkey login remains available",
-            exc_info=True,
-        )
-        return None
-
-    if existing is not None:
-        if isinstance(existing, PasskeyMfaAuthModule):
-            return existing
-        _LOGGER.error(
-            "Cannot register passkey MFA because module ID %s is already in use",
-            DOMAIN,
-        )
-        return None
-
-    try:
-        module = PasskeyMfaAuthModule(
-            hass,
-            {"type": DOMAIN, "name": "Passkey / WebAuthn"},
-            repository,
-            auth_provider,
-        )
-    except Exception:
-        _LOGGER.warning(
-            "This Home Assistant Core version cannot initialize native passkey "
-            "MFA; passwordless passkey login remains available",
-            exc_info=True,
-        )
-        return None
-    modules[DOMAIN] = module
-    _LOGGER.info("Registered native Home Assistant Passkey / WebAuthn MFA module")
-    return module
-
-
-def _unregister_dynamic_mfa_module(hass: HomeAssistant) -> None:
-    """Remove only the MFA module instance owned by this integration."""
-    from .const import DATA_MFA_MODULE, DOMAIN
-
-    domain_data = hass.data.get(DOMAIN, {})
-    module = domain_data.pop(DATA_MFA_MODULE, None)
-    modules = getattr(hass.auth, "_mfa_modules", None)
-    if isinstance(modules, dict) and modules.get(DOMAIN) is module:
-        modules.pop(DOMAIN, None)
-
-
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Passkey / WebAuthn Auth Provider from a ConfigEntry."""
-    import voluptuous as vol
+    """Offer passkeys on the sign-in page and add the panel to manage them."""
     from homeassistant.components import panel_custom
-    from homeassistant.exceptions import HomeAssistantError
-    from homeassistant.helpers import config_validation as cv
 
-    try:
-        from homeassistant.core import SupportsResponse
-    except ImportError:
-        SupportsResponse = None
-
-    from .const import (
-        ATTRIBUTION_TEXT,
-        CONF_ALLOWED_ORIGINS,
-        CONF_AUTHENTICATOR_MODE,
-        CONF_REQUIRE_USER_VERIFICATION,
-        CONF_RP_ID,
-        CONF_RP_NAME,
-        DATA_MFA_MODULE,
-        DATA_PROVIDER,
-        DATA_REPOSITORY,
-        DATA_STATIC_REGISTERED,
-        DATA_VIEWS_REGISTERED,
-        DATA_WEBAUTHN,
-        DEFAULT_AUTHENTICATOR_MODE,
-        DEFAULT_RP_NAME,
-        DOMAIN,
-        PANEL_NAME,
-        PANEL_URL_PATH,
-        STATIC_BASE_URL,
-    )
-    from .http_views import (
-        PasskeyAndroidAssetLinksView,
-        PasskeyCredentialsListView,
-        PasskeyFrontendAssetView,
-        PasskeyLoginOptionsView,
-        PasskeyLoginPageView,
-        PasskeyRegisterOptionsView,
-        PasskeyRegisterVerifyView,
-    )
+    from .auth_manager import attach_mfa_module, attach_provider
+    from .authorize_page import AuthorizePage
     from .infrastructure import CredentialRepository
+    from .runtime import PasskeyRuntime
 
     domain_data = hass.data.setdefault(DOMAIN, {})
-    cfg = {**entry.data, **entry.options}
-
-    rp_id = str(cfg[CONF_RP_ID]).strip()
-    rp_name = str(cfg.get(CONF_RP_NAME, DEFAULT_RP_NAME)).strip()
-    allowed_origins = [
-        o.strip() for o in str(cfg[CONF_ALLOWED_ORIGINS]).split(",") if o.strip()
-    ]
-    require_uv = bool(cfg.get(CONF_REQUIRE_USER_VERIFICATION, False))
-    authenticator_mode = str(
-        cfg.get(CONF_AUTHENTICATOR_MODE, DEFAULT_AUTHENTICATOR_MODE)
-    )
-
-    repository: CredentialRepository = domain_data.get(
-        DATA_REPOSITORY
-    ) or CredentialRepository(hass)
-    webauthn_service = LazyWebAuthnService(
-        hass=hass,
-        rp_id=rp_id,
-        rp_name=rp_name,
-        allowed_origins=allowed_origins,
-        require_user_verification=require_uv,
-        authenticator_mode=authenticator_mode,
-    )
-
-    provider = _register_dynamic_auth_provider(hass, repository, webauthn_service)
-    domain_data[DATA_MFA_MODULE] = _register_dynamic_mfa_module(
-        hass, repository, provider
-    )
+    # The repository outlives a reload, because it may still have to write.
+    repository = domain_data.get(DATA_REPOSITORY) or CredentialRepository(hass)
     domain_data[DATA_REPOSITORY] = repository
-    domain_data[DATA_WEBAUTHN] = webauthn_service
-    domain_data[DATA_PROVIDER] = provider
 
-    frontend_dir = Path(__file__).parent / "frontend"
-    if not domain_data.get(DATA_STATIC_REGISTERED):
-        if not await _async_register_static_frontend(hass, frontend_dir):
-            # Older Core has no async static-path API. Serve these fixed files
-            # through public integration views so sign-in works before auth.
-            hass.http.register_view(PasskeyFrontendAssetView(frontend_dir))
-        domain_data[DATA_STATIC_REGISTERED] = True
+    # Paths cannot be unregistered, so they are registered once per start.
+    assets_url = domain_data.get(DATA_ASSETS_URL)
+    if assets_url is None:
+        assets_url = await _async_register_http(hass)
+        domain_data[DATA_ASSETS_URL] = assets_url
+        domain_data[DATA_AUTHORIZE_PAGE] = AuthorizePage(hass, assets_url)
 
-    router = getattr(getattr(hass.http, "app", None), "router", None)
-    if not await _async_patch_authorize_route(
-        hass,
-        router,
-        f"{STATIC_BASE_URL}/passkey-auth-login.js",
-        f"{STATIC_BASE_URL}/passkey-auth-redirect.js",
-    ):
+    provider = attach_provider(hass, repository, _create_service(entry))
+    domain_data[DATA_RUNTIME] = PasskeyRuntime(
+        repository=repository,
+        provider=provider,
+        mfa_module=attach_mfa_module(hass, repository, provider),
+        stop_listening=entry.add_update_listener(_async_apply_options),
+    )
+    if not domain_data[DATA_AUTHORIZE_PAGE].attach():
         _LOGGER.warning(
-            "Core /auth/authorize route hook is unavailable; use /auth/%s directly",
-            DOMAIN,
+            "This Core does not allow passkeys on its own sign-in page; open %s",
+            LOGIN_PAGE_PATH,
         )
-
-    if not domain_data.get(DATA_VIEWS_REGISTERED):
-        hass.http.register_view(
-            PasskeyLoginPageView(frontend_dir / "passkey-login.html")
-        )
-        hass.http.register_view(PasskeyAndroidAssetLinksView())
-        hass.http.register_view(
-            PasskeyLoginOptionsView(hass, webauthn_service, repository)
-        )
-        hass.http.register_view(
-            PasskeyRegisterOptionsView(webauthn_service, repository)
-        )
-        hass.http.register_view(
-            PasskeyRegisterVerifyView(hass, webauthn_service, repository)
-        )
-        hass.http.register_view(
-            PasskeyCredentialsListView(repository, domain_data.get(DATA_MFA_MODULE))
-        )
-        domain_data[DATA_VIEWS_REGISTERED] = True
-
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path=PANEL_URL_PATH,
         webcomponent_name=PANEL_NAME,
-        module_url=f"{STATIC_BASE_URL}/passkey-manager-panel.js",
+        module_url=f"{assets_url}/passkey-manager-panel.js",
         sidebar_title="Passkeys",
         sidebar_icon="mdi:key-chain",
         require_admin=False,
     )
-
-    async def handle_list_credentials(call: ServiceCall) -> ServiceResponse:
-        await repository.async_load()
-        user_id = call.data.get("user_id")
-        creds = repository.list_for_user(user_id) if user_id else repository.list_all()
-        return {
-            "credentials": [c.to_public_dict() for c in creds],
-            "attribution": ATTRIBUTION_TEXT,
-        }
-
-    async def handle_revoke_credential(call: ServiceCall) -> None:
-        mfa_module = domain_data.get(DATA_MFA_MODULE)
-        if mfa_module is None:
-            await repository.async_remove(call.data["credential_id"])
-            return
-
-        result = await mfa_module.async_remove_credential(call.data["credential_id"])
-        if result == "protected":
-            raise HomeAssistantError(
-                "Disable Passkey / WebAuthn MFA or register another passkey before revoking this one."
-            )
-
-    if SupportsResponse is not None:
-        _async_register_admin_service(
-            hass,
-            "list_credentials",
-            handle_list_credentials,
-            vol.Schema({vol.Optional("user_id"): cv.string}),
-            supports_response=SupportsResponse.ONLY,
-        )
-
-    _async_register_admin_service(
-        hass,
-        "revoke_credential",
-        handle_revoke_credential,
-        vol.Schema({vol.Required("credential_id"): cv.string}),
-    )
-
-    entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
     return True
-
-
-async def _async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload Passkey / WebAuthn Auth Provider cleanly."""
+    """Remove passkeys from the sign-in page; the registered ones stay stored."""
     from homeassistant.components import frontend
 
-    from .const import DATA_MFA_MODULE, DOMAIN, PANEL_URL_PATH
+    from .auth_manager import detach
 
-    domain_data = hass.data.get(DOMAIN, {})
-    mfa_module = domain_data.get(DATA_MFA_MODULE)
-    if mfa_module is not None and await mfa_module.async_has_enabled_users():
+    domain_data = hass.data[DOMAIN]
+    runtime = domain_data[DATA_RUNTIME]
+    if runtime.mfa_module and await runtime.mfa_module.async_has_enabled_users():
+        # Core would silently accept the password alone from then on.
         _LOGGER.error(
-            "Passkey integration cannot be unloaded while users have Passkey MFA "
-            "enabled. Disable it in each user profile's Security settings first."
+            "Passkeys cannot be unloaded while users need them as a second factor. "
+            "Disable Passkey / WebAuthn in the security settings of their profiles"
         )
         return False
 
-    _restore_authorize_route(hass)
-    _unregister_dynamic_mfa_module(hass)
-    _unregister_dynamic_auth_provider(hass)
+    runtime.stop_listening()
+    detach(hass, runtime)
+    domain_data[DATA_AUTHORIZE_PAGE].detach()
+    del domain_data[DATA_RUNTIME]
     frontend.async_remove_panel(hass, PANEL_URL_PATH)
-    hass.services.async_remove(DOMAIN, "list_credentials")
-    hass.services.async_remove(DOMAIN, "revoke_credential")
     return True
+
+
+async def _async_apply_options(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Use changed options right away, without interrupting anything else."""
+    hass.data[DOMAIN][DATA_RUNTIME].apply(_create_service(entry))
+
+
+def _create_service(entry: ConfigEntry) -> WebAuthnService:
+    from .application import WebAuthnService
+    from .settings import PasskeySettings
+
+    return WebAuthnService(**PasskeySettings.from_entry(entry)._asdict())
+
+
+async def _async_register_http(hass: HomeAssistant) -> str:
+    """Register all pages and files and return the URL of the files."""
+    from . import http_views
+    from .web_assets import async_register_assets, read_login_page
+
+    assets_url = await async_register_assets(hass)
+    login_page = await hass.async_add_executor_job(read_login_page, assets_url)
+    hass.http.register_view(http_views.PasskeyLoginPageView(login_page))
+    hass.http.register_view(http_views.PasskeyAndroidAssetLinksView())
+    for view in (
+        http_views.PasskeyLoginOptionsView,
+        http_views.PasskeyRegisterOptionsView,
+        http_views.PasskeyRegisterVerifyView,
+        http_views.PasskeyCredentialsView,
+    ):
+        hass.http.register_view(view(hass))
+    return assets_url

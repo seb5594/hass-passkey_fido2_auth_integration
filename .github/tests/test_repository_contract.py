@@ -1,4 +1,4 @@
-"""Repository, translation, and credential serialization contracts."""
+"""Rules that hold the files of this repository together."""
 
 from __future__ import annotations
 
@@ -6,10 +6,9 @@ import json
 import re
 from pathlib import Path
 
-from custom_components.passkey_fido2_auth.domain import StoredPasskeyCredential
-
 ROOT = Path(__file__).resolve().parents[2]
 COMPONENT = ROOT / "custom_components" / "passkey_fido2_auth"
+FRONTEND = COMPONENT / "frontend"
 HOME_ASSISTANT_CORE_LOCALES = {
     "af",
     "ar",
@@ -108,16 +107,8 @@ def test_authenticator_mode_dropdown_is_translated_for_every_locale() -> None:
 
 def test_repository_has_all_published_translation_locales() -> None:
     locales = {path.stem for path in (COMPONENT / "translations").glob("*.json")}
-    panel_locales = set(
-        json.loads(
-            (COMPONENT / "frontend" / "passkey-panel-translations.json").read_text(
-                encoding="utf-8"
-            )
-        )
-    )
 
-    assert HOME_ASSISTANT_CORE_LOCALES <= panel_locales
-    assert locales == panel_locales
+    assert locales == HOME_ASSISTANT_CORE_LOCALES | {"ms"}
 
 
 def test_translations_preserve_webauthn_domains_and_urls() -> None:
@@ -131,100 +122,54 @@ def test_translations_preserve_webauthn_domains_and_urls() -> None:
         assert "ЗКСКЕЕП" not in text, path.name
 
 
-def test_companion_panel_translations_are_complete_and_consistent() -> None:
-    messages = json.loads(
-        (COMPONENT / "frontend" / "passkey-panel-translations.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    expected_locales = HOME_ASSISTANT_CORE_LOCALES | {"ms"}
-    english_keys = set(messages["en"])
-    required_keys = {"title", "add_passkey", "login_title", "login_action"}
+def test_page_texts_are_translated_completely() -> None:
+    script = (FRONTEND / "passkey-messages.js").read_text(encoding="utf-8")
+    english = _object_keys(script, "ENGLISH")
+    listed = re.search(r"const LOCALES = `(.*?)`", script, re.DOTALL)
+    files = {path.stem: path for path in (FRONTEND / "locales").glob("*.json")}
 
-    assert expected_locales == set(messages)
-    assert {"intro", "unsupported", "confirm_remove"} <= english_keys
-    for locale, translation in messages.items():
-        assert set(translation) == english_keys, locale
-        assert required_keys <= set(translation), locale
-        assert all(
-            isinstance(value, str) and value for value in translation.values()
-        ), locale
+    # English is built in, and British visitors see it as well.
+    assert set(files) == (HOME_ASSISTANT_CORE_LOCALES | {"ms"}) - {"en", "en-GB"}
+    assert listed and set(listed[1].split()) == set(files)
+    for locale, path in files.items():
+        texts = json.loads(path.read_text(encoding="utf-8"))
+        assert all(isinstance(text, str) and text for text in texts.values()), locale
+        assert set(texts) <= english, locale
+        # No translation service covers these texts in Thai yet; they appear in English.
+        assert locale == "th" or set(texts) == english, locale
 
 
-def test_companion_panel_is_registered_for_regular_users() -> None:
+def test_scripts_only_use_existing_texts() -> None:
+    script = (FRONTEND / "passkey-messages.js").read_text(encoding="utf-8")
+    english = _object_keys(script, "ENGLISH")
+    panel = (FRONTEND / "passkey-manager-panel.js").read_text(encoding="utf-8")
+    page = (FRONTEND / "passkey-login.html").read_text(encoding="utf-8")
+
+    used = set(re.findall(r"\b(?:t|this\._texts|texts)\.(\w+)", panel))
+    used |= set(re.findall(r'data-message="(\w+)"', page))
+    used |= set(re.findall(r'\bkey: "(\w+)"', panel))
+    assert {"title", "rename", "login_title"} <= used
+    assert used <= english
+
+
+def test_panel_is_registered_for_regular_users() -> None:
     manifest = json.loads((COMPONENT / "manifest.json").read_text(encoding="utf-8"))
     setup = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
-    panel = (COMPONENT / "frontend" / "passkey-manager-panel.js").read_text(
-        encoding="utf-8"
-    )
+    constants = (COMPONENT / "const.py").read_text(encoding="utf-8")
+    panel = (FRONTEND / "passkey-manager-panel.js").read_text(encoding="utf-8")
 
     assert "panel_custom" in manifest["dependencies"]
     assert "require_admin=False" in setup
-    assert "passkey-manager-panel.js" in setup
+    assert 'PANEL_NAME = "ha-passkey-fido2-auth-panel"' in constants
     assert 'customElements.define("ha-passkey-fido2-auth-panel"' in panel
-    assert '"/register/options"' in panel
-    assert '"/register/verify"' in panel
-    assert '"/credentials"' in panel
     assert "<ha-menu-button></ha-menu-button>" in panel
 
 
-def test_standalone_login_uses_the_home_assistant_auth_flow() -> None:
-    page = (COMPONENT / "frontend" / "passkey-login.html").read_text(encoding="utf-8")
-    script = (COMPONENT / "frontend" / "passkey-login-page.js").read_text(
-        encoding="utf-8"
-    )
-    setup = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
-    views = (COMPONENT / "http_views.py").read_text(encoding="utf-8")
-
-    constants = (COMPONENT / "const.py").read_text(encoding="utf-8")
-    assert 'LOGIN_PAGE_PATH = f"/auth/{DOMAIN}"' in constants
-    assert "PasskeyLoginPageView" in setup
-    assert "requires_auth = False" in views
-    assert 'url = "/.well-known/assetlinks.json"' in views
-    assert "passkey-auth-login.js" in page
-    assert "navigator.credentials?.get" in script
-    assert 'fetch("/auth/login_flow"' in script
-    assert "fetch(`/auth/login_flow/${encodeURIComponent(flow.flow_id)}`" in script
-    helpers = (COMPONENT / "frontend" / "passkey-auth-login.js").read_text(
-        encoding="utf-8"
-    )
-    assert "getAuthorizationContext" in script
-    assert "buildLoginFlowRequest" in script
-    assert "buildCallbackUrl" in script
-    assert 'params.get("redirect_uri") || `${origin}/?auth_callback=1`' in helpers
-    assert 'target.searchParams.set("storeToken", "true")' in helpers
-    assert "request.response_type" not in helpers
-    assert 'context.responseType !== "code"' in helpers
-
-
-def test_legacy_static_asset_fallback_uses_public_file_views() -> None:
-    setup = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
-    views = (COMPONENT / "http_views.py").read_text(encoding="utf-8")
-
-    assert "PasskeyFrontendAssetView(frontend_dir)" in setup
-    assert "requires_auth = False" in views
-    assert "if filename not in self._filenames" in views
-    # Listing the directory would block Home Assistant's event loop.
-    assert "iterdir(" not in views
-    assert ".is_file(" not in views
-
-
-def test_legacy_static_asset_allowlist_matches_shipped_files() -> None:
-    from custom_components.passkey_fido2_auth.const import FRONTEND_ASSET_FILENAMES
-
-    shipped = {path.name for path in (COMPONENT / "frontend").iterdir() if path.is_file()}
-    assert FRONTEND_ASSET_FILENAMES == shipped
-
-
-def test_credential_services_are_admin_only() -> None:
-    setup = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
-
-    assert "async_register_admin_service" in setup
-    # The only direct registration is the guarded fallback for older Core.
-    assert setup.count("hass.services.async_register(") == 1
-    assert "_admin_only(hass, handler)," in setup
-    assert "async_register_static_paths" in setup
-    assert "hass.http.register_static_path" not in setup
+def _object_keys(script: str, name: str) -> set[str]:
+    """Return the keys of a flat object literal in a script."""
+    body = re.search(rf"const {name} = {{\n(.*?)\n  }};", script, re.DOTALL)
+    assert body, name
+    return set(re.findall(r"^    (\w+):", body[1], re.MULTILINE))
 
 
 def _key_shape(value: object) -> object:
@@ -235,93 +180,42 @@ def _key_shape(value: object) -> object:
     return None
 
 
-def test_credential_round_trip_preserves_private_and_public_data() -> None:
-    credential = StoredPasskeyCredential(
-        credential_id="credential-id",
-        public_key="encoded-public-key",
-        user_id="user-1",
-        username="sebastian",
-        label="Security key",
-        sign_count=8,
-        transports=["usb", "nfc"],
-        aaguid="test-aaguid",
-        created_at="2026-01-02T03:04:05+00:00",
-        last_used_at="2026-02-03T04:05:06+00:00",
-    )
-
-    restored = StoredPasskeyCredential.from_dict(credential.to_dict())
-
-    assert restored == credential
-    assert restored.to_public_dict() == {
-        "credential_id": "credential-id",
-        "user_id": "user-1",
-        "username": "sebastian",
-        "label": "Security key",
-        "sign_count": 8,
-        "transports": ["usb", "nfc"],
-        "created_at": "2026-01-02T03:04:05+00:00",
-        "last_used_at": "2026-02-03T04:05:06+00:00",
-    }
-    assert "public_key" not in restored.to_public_dict()
-
-
 def test_manifest_and_hacs_metadata_describe_the_component() -> None:
     manifest = json.loads((COMPONENT / "manifest.json").read_text(encoding="utf-8"))
     hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))
     constants = (COMPONENT / "const.py").read_text(encoding="utf-8")
-    setup = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
+
+    assert manifest["domain"] == COMPONENT.name
+    assert f'DOMAIN = "{COMPONENT.name}"' in constants
+    assert manifest["config_flow"] is True
+    assert manifest["categories"] == ["security_safety"]
+    assert re.fullmatch(r"\d{4}\.\d{2}\.\d{2}(?:\.\d+)?", manifest["version"])
+    assert re.fullmatch(r"\d+\.\d+\.\d+", hacs["homeassistant"])
+    assert hacs["zip_release"] is True
+    assert hacs["filename"] == f"{COMPONENT.name}.zip"
+
+
+def test_one_requirement_covers_every_core_release() -> None:
+    manifest = json.loads((COMPONENT / "manifest.json").read_text(encoding="utf-8"))
     dev_requirements = (ROOT / ".github" / "dev" / "requirements-dev.txt").read_text(
         encoding="utf-8"
     )
+    (requirement,) = manifest["requirements"]
 
-    assert manifest["domain"] == COMPONENT.name
-    assert manifest["config_flow"] is True
-    assert manifest["categories"] == ["security_safety"]
-    assert manifest["requirements"] == [
-        "webauthn>=1.2.0,<2.0;python_version<'3.12'",
-        "pydantic<2;python_version<'3.12'",
-        "cbor2>=4.0.1,<6.0;python_version<'3.12'",
-        "cbor2>=5.4.6,<6.0;python_version>='3.12'and(python_version<'3.14')",
-        "webauthn>=2.1.0,<3.0;python_version>='3.12'and(python_version<'3.14')",
-        "cbor2>=5.6.5,<6.0;python_version>='3.14'",
-        "webauthn>=2.8.0,<4.0;python_version>='3.14'",
-    ]
-    assert all(" " not in requirement for requirement in manifest["requirements"])
-    assert f'DOMAIN = "{COMPONENT.name}"' in constants
-    assert f'PROVIDER_TYPE = "{COMPONENT.name}"' in constants
-    assert "add_extra_js_url(hass" not in setup
-    assert "LazyWebAuthnService" in setup
-    setup_entry = setup.split("async def async_setup_entry", maxsplit=1)[1]
-    setup_entry = setup_entry.split("async def handle_list_credentials", maxsplit=1)[0]
-    assert "await repository.async_load()" not in setup_entry
-    assert "_async_patch_authorize_route" in setup
-    assert "passkey-auth-login.js" in setup
-    assert "passkey-auth-redirect.js" in setup
-    assert '"/auth/authorize"' in setup
-    assert "webauthn>=2.1.0,<3.0" in dev_requirements
-    version = manifest["version"]
-    assert re.fullmatch(r"\d{4}\.\d{2}\.\d{2}(?:\.\d+)?", version)
-    assert hacs["homeassistant"]
-    assert hacs["homeassistant"] == "2021.10.6"
-    assert hacs["zip_release"] is True
-    assert hacs["filename"] == f"{COMPONENT.name}.zip"
+    # Lines for single Python versions made Core replace packages at its second start.
+    assert re.fullmatch(r"fido2[\w.<>=!,]+", requirement)
+    # This release needs a newer cryptography than its metadata says.
+    assert "!=1.2.0" in requirement
+    assert requirement in dev_requirements.splitlines()
 
 
 def test_readme_identifies_the_current_stable_release() -> None:
     english = (ROOT / "README.md").read_text(encoding="utf-8")
     german = (ROOT / "README.de.md").read_text(encoding="utf-8")
     manifest = json.loads((COMPONENT / "manifest.json").read_text(encoding="utf-8"))
-    version = manifest["version"]
 
-    for readme in (english, german):
-        assert version in readme
-    hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))
-    assert f"Stable release: `{version}`" in english
-    assert f"Stabile Version: `{version}`" in german
-    assert f"Home Assistant **{hacs['homeassistant']} or newer**" in english
-    assert f"Home Assistant **{hacs['homeassistant']} oder neuer**" in german
-    assert "Pre-release · dev build 33:" not in english
-    assert "Vorabversion · Dev-Build 33:" not in german
+    assert f"Stable release: `{manifest['version']}`" in english
+    assert f"Stabile Version: `{manifest['version']}`" in german
 
 
 def test_readmes_describe_the_fido2_ctap_boundary() -> None:
@@ -338,43 +232,6 @@ def test_readmes_describe_the_fido2_ctap_boundary() -> None:
         assert "FIDO certification" in readme or "FIDO-Zertifizierung" in readme
 
 
-def test_standard_provider_selection_uses_overlay_and_keeps_direct_page() -> None:
-    bridge = (COMPONENT / "frontend" / "passkey-auth-redirect.js").read_text(
-        encoding="utf-8"
-    )
-    page = (COMPONENT / "frontend" / "passkey-login-page.js").read_text(
-        encoding="utf-8"
-    )
-    login_page = (COMPONENT / "frontend" / "passkey-login.html").read_text(
-        encoding="utf-8"
-    )
-    constants = (COMPONENT / "const.py").read_text(encoding="utf-8")
-
-    assert '"pick-auth-provider"' in bridge
-    assert "completePasskeyLogin" in bridge
-    assert "takePreloadedPasskeyLoginOptions" in bridge
-    assert "preloadPasskeyLoginOptions" in bridge
-    assert "userActivation" not in bridge
-    assert "fallbackToDedicatedPage" not in bridge
-    assert "clearLoadingOverlay" in bridge
-    assert "backdrop-filter: blur(9px)" in bridge
-    assert "logo.png" in bridge
-    assert (COMPONENT / "frontend" / "logo.png").is_file()
-    assert '"passkey_error"' in page
-    assert 'LOGIN_PAGE_PATH = f"/auth/{DOMAIN}"' in constants
-    assert 'id="passkey-login"' in login_page
-
-
-def test_passkey_manager_panel_uses_sidebar_menu_without_login_card() -> None:
-    panel = (COMPONENT / "frontend" / "passkey-manager-panel.js").read_text(
-        encoding="utf-8"
-    )
-
-    assert "<ha-menu-button></ha-menu-button>" in panel
-    assert "/auth/passkey_fido2_auth" not in panel
-    assert 'aria-labelledby="register-heading"' in panel
-
-
 def test_compatibility_workflow_opts_into_five_year_and_backward_probes() -> None:
     settings = json.loads((ROOT / ".github" / "ha-compatibility.json").read_text())
     workflow = (ROOT / ".github" / "workflows" / "compat.yml").read_text()
@@ -385,33 +242,17 @@ def test_compatibility_workflow_opts_into_five_year_and_backward_probes() -> Non
     assert "CFLAGS: -Wno-error=incompatible-pointer-types" in probe_job_settings
 
 
-def test_native_mfa_wiring_and_user_documentation() -> None:
-    setup = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
-    mfa = (COMPONENT / "mfa_provider.py").read_text(encoding="utf-8")
-    bridge = (COMPONENT / "frontend" / "passkey-auth-redirect.js").read_text(
-        encoding="utf-8"
-    )
+def test_readmes_describe_the_second_factor() -> None:
     english = (ROOT / "README.md").read_text(encoding="utf-8")
     german = (ROOT / "README.de.md").read_text(encoding="utf-8")
-    native_mfa_tests = (ROOT / ".github" / "ha_tests" / "test_native_mfa.py").read_text(
-        encoding="utf-8"
-    )
-    authorize_tests = (ROOT / ".github" / "ha_tests" / "test_login_page.py").read_text(
-        encoding="utf-8"
-    )
 
-    assert "_mfa_modules" in setup
-    assert "async_is_user_setup" in mfa
-    assert "import probatio as _schema" in mfa
-    assert "import voluptuous as _schema" in mfa
-    assert "hmac.compare_digest(authenticated_user_id, user_id)" in mfa
-    assert "mfa_module_id === DOMAIN" in bridge
-    assert "passkey_response: JSON.stringify" in bridge
-    assert "/auth/login_flow/${encodeURIComponent(step.flow_id)}" in bridge
-    assert "pytest.skip(" not in native_mfa_tests
-    assert "pytest.skip(" not in authorize_tests
     assert "second factor (MFA)" in english
     assert "zweite Anmeldestufe (MFA)" in german
+
+
+def test_home_assistant_tests_are_never_skipped() -> None:
+    for path in (ROOT / ".github" / "ha_tests").glob("*.py"):
+        assert "pytest.skip(" not in path.read_text(encoding="utf-8"), path.name
 
 
 def test_test_helpers_live_under_github_and_trigger_compatibility_workflow() -> None:

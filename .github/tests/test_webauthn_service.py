@@ -1,501 +1,276 @@
-"""Unit tests for Passkey / WebAuthn domain & application layers."""
+"""Registration and sign-in as the browser sees them, with genuine signatures."""
 
 from __future__ import annotations
 
-import time
-from time import perf_counter
-from types import SimpleNamespace
+from typing import Any
 
 import pytest
-from tests_support.performance_reporting import report_performance_metric
+from tests_support.software_authenticator import SoftwareAuthenticator
 
-from custom_components.passkey_fido2_auth.application import webauthn_service
-from custom_components.passkey_fido2_auth.application.webauthn_service import (
-    ChallengeStore,
-    WebAuthnService,
-)
+from custom_components.passkey_fido2_auth.application import WebAuthnService
 from custom_components.passkey_fido2_auth.domain import (
     PasskeyDomainError,
     StoredPasskeyCredential,
 )
 
-
-def test_challenge_store_single_use_and_ttl() -> None:
-    store = ChallengeStore(ttl_seconds=60)
-    ch = store.issue(purpose="authentication")
-    consumed = store.consume(ch.challenge_id, expected_purpose="authentication")
-    assert consumed.challenge_bytes == ch.challenge_bytes
-
-    # Second consume must fail (replay protection)
-    with pytest.raises(PasskeyDomainError):
-        store.consume(ch.challenge_id, expected_purpose="authentication")
+RP_ID = "ha.example.com"
+ORIGIN = "https://ha.example.com"
 
 
-def test_challenge_store_expired_rejected() -> None:
-    store = ChallengeStore(ttl_seconds=-1)
-    ch = store.issue(purpose="registration", user_id="user-1")
-    assert ch.expires_at_monotonic < time.monotonic()
-    with pytest.raises(PasskeyDomainError):
-        store.consume(ch.challenge_id, expected_purpose="registration")
-
-
-def test_challenge_store_uses_unique_cryptographic_values() -> None:
-    store = ChallengeStore()
-    first = store.issue(purpose="authentication")
-    second = store.issue(purpose="authentication")
-
-    assert first.challenge_id != second.challenge_id
-    assert len(first.challenge_bytes) == 32
-    assert first.challenge_bytes != second.challenge_bytes
-
-
-def test_challenge_store_rejects_wrong_purpose_and_cannot_replay() -> None:
-    store = ChallengeStore()
-    challenge = store.issue(purpose="registration", user_id="user-1")
-
-    with pytest.raises(PasskeyDomainError, match="purpose mismatch"):
-        store.consume(challenge.challenge_id, expected_purpose="authentication")
-    with pytest.raises(PasskeyDomainError, match="not found or expired"):
-        store.consume(challenge.challenge_id, expected_purpose="registration")
-
-
-def test_challenge_store_bounds_pending_challenges() -> None:
-    store = ChallengeStore(max_pending=2)
-    first = store.issue(purpose="authentication")
-    store.issue(purpose="registration", user_id="user-1")
-
-    with pytest.raises(PasskeyDomainError, match="Too many active"):
-        store.issue(purpose="authentication")
-
-    store.consume(first.challenge_id, expected_purpose="authentication")
-    assert store.issue(purpose="authentication")
-
-
-def test_challenge_store_burst_performance_stays_below_event_loop_budget(
-    capsys,
-) -> None:
-    """A login-options burst must not turn active challenges into an O(n²) scan."""
-    durations_ms = []
-    for _ in range(3):
-        store = ChallengeStore(max_pending=5_000)
-        started = perf_counter()
-        for _ in range(4_000):
-            store.issue(purpose="authentication")
-        durations_ms.append((perf_counter() - started) * 1000)
-
-    p95_ms = max(durations_ms)
-    with capsys.disabled():
-        report_performance_metric(
-            "ChallengeStore burst: 4,000 pending challenges, 3 runs; "
-            f"p95 total={p95_ms:.2f} ms"
-        )
-    assert p95_ms < 100, f"4,000 challenge issue p95: {p95_ms:.2f} ms (limit 100 ms)"
-
-
-def test_registration_options_exclude_existing_credentials() -> None:
-    svc = WebAuthnService(
-        rp_id="ha.example.com",
-        rp_name="Home Assistant",
-        allowed_origins=["https://ha.example.com"],
-    )
-    existing = StoredPasskeyCredential(
-        credential_id="dGVzdC1jcmVkLWlk",
-        public_key="dGVzdC1wdWJrZXk",
-        user_id="ha-user-123",
-        username="sebastian",
-        label="Existing key",
+def _service(**settings: Any) -> WebAuthnService:
+    return WebAuthnService(
+        rp_id=RP_ID, rp_name="Home Assistant", allowed_origins=[ORIGIN], **settings
     )
 
-    _, options = svc.begin_registration(
-        user_id="ha-user-123",
-        username="sebastian",
-        display_name="Sebastian Schmidt",
-        existing_credentials=[existing],
+
+def _register(
+    service: WebAuthnService, key: SoftwareAuthenticator, user_id: str = "user-1"
+) -> StoredPasskeyCredential:
+    challenge_id, options = service.begin_registration(user_id, "Anna", [])
+    return service.complete_registration(
+        challenge_id, user_id, "Anna", key.create(options)
     )
 
-    assert options["excludeCredentials"][0]["id"] == existing.credential_id
 
-
-def test_legacy_webauthn_receives_a_text_user_id(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    calls: list[dict[str, object]] = []
-
-    def generate(**kwargs: object) -> object:
-        calls.append(kwargs)
-        return object()
-
-    monkeypatch.setattr(webauthn_service, "_WEBAUTHN_MAJOR_VERSION", 1)
-    monkeypatch.setattr(webauthn_service, "generate_registration_options", generate)
-    monkeypatch.setattr(webauthn_service, "options_to_json", lambda _: "{}")
-
-    webauthn_service.WebAuthnService(
-        "ha.example.com", "Home Assistant", ["https://ha.example.com"]
-    ).begin_registration("legacy-user", "user", "User", [])
-
-    assert calls[0]["user_id"] == "legacy-user"
-
-
-@pytest.mark.parametrize("major_version", [2, 3])
-def test_modern_webauthn_receives_a_bytes_user_id(
-    monkeypatch: pytest.MonkeyPatch, major_version: int
-) -> None:
-    calls: list[dict[str, object]] = []
-
-    def generate(**kwargs: object) -> object:
-        calls.append(kwargs)
-        return object()
-
-    monkeypatch.setattr(webauthn_service, "_WEBAUTHN_MAJOR_VERSION", major_version)
-    monkeypatch.setattr(webauthn_service, "generate_registration_options", generate)
-    monkeypatch.setattr(webauthn_service, "options_to_json", lambda _: "{}")
-
-    webauthn_service.WebAuthnService(
-        "ha.example.com", "Home Assistant", ["https://ha.example.com"]
-    ).begin_registration("modern-user", "user", "User", [])
-
-    assert calls[0]["user_id"] == b"modern-user"
-
-
-def test_required_user_verification_is_reflected_in_options() -> None:
-    svc = WebAuthnService(
-        rp_id="ha.example.com",
-        rp_name="Home Assistant",
-        allowed_origins=["https://ha.example.com"],
-        require_user_verification=True,
-    )
-
-    _, registration = svc.begin_registration("user-1", "user", "User", [])
-    _, authentication = svc.begin_authentication([])
-
-    assert registration["authenticatorSelection"]["userVerification"] == "required"
-    assert authentication["userVerification"] == "required"
-
-
-def test_registration_verification_stores_public_credential(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    svc = WebAuthnService(
-        "ha.example.com", "Home Assistant", ["https://ha.example.com"]
-    )
-    challenge_id, _ = svc.begin_registration("user-1", "user", "User", [])
-    monkeypatch.setattr(
-        "custom_components.passkey_fido2_auth.application.webauthn_service.verify_registration_response",
-        lambda **_: SimpleNamespace(
-            credential_id=b"credential-id",
-            credential_public_key=b"public-key",
-            sign_count=2,
-            aaguid="test-aaguid",
-        ),
-    )
-
-    credential = svc.complete_registration(
-        challenge_id,
+def _stored(transports: tuple[str, ...] = ("usb", "nfc")) -> StoredPasskeyCredential:
+    return StoredPasskeyCredential(
+        credential_id="eXViaWtleQ",
+        public_key="a2V5",
         user_id="user-1",
-        username="user",
-        label="  Office key  ",
-        credential_json={"response": {"transports": ["usb", "nfc"]}},
+        username="Anna",
+        label="YubiKey",
+        transports=list(transports),
     )
 
-    assert credential.credential_id == "Y3JlZGVudGlhbC1pZA"
-    assert credential.public_key == "cHVibGljLWtleQ"
-    assert credential.label == "Office key"
-    assert credential.transports == ["usb", "nfc"]
-    assert credential.sign_count == 2
-    assert credential.aaguid == "test-aaguid"
+
+# --- Requests -------------------------------------------------------------------
 
 
-def test_registration_rejects_user_mismatch_before_verification() -> None:
-    svc = WebAuthnService(
-        "ha.example.com", "Home Assistant", ["https://ha.example.com"]
-    )
-    challenge_id, _ = svc.begin_registration("user-1", "user", "User", [])
+def test_registration_asks_for_a_passkey_every_provider_can_show() -> None:
+    """Only discoverable passkeys appear in password managers and key apps."""
+    _, options = _service().begin_registration("user-1", "Anna", [])
 
-    with pytest.raises(PasskeyDomainError, match="user mismatch"):
-        svc.complete_registration(challenge_id, "user-2", "user", "Key", {})
+    assert options["rp"] == {"id": RP_ID, "name": "Home Assistant"}
+    assert options["user"]["name"] == "Anna"
+    assert options["authenticatorSelection"] == {
+        "residentKey": "required",
+        "requireResidentKey": True,
+        "userVerification": "preferred",
+    }
+    assert options["extensions"] == {"credProps": True}
+    assert options["attestation"] == "none"
+    assert "hints" not in options
 
 
-def test_authentication_verification_returns_updated_sign_count(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    svc = WebAuthnService(
-        "ha.example.com", "Home Assistant", ["https://ha.example.com"]
-    )
-    credential = StoredPasskeyCredential(
-        credential_id="Y3JlZGVudGlhbC1pZA",
-        public_key="cHVibGljLWtleQ",
-        user_id="user-1",
-        username="user",
-        label="Key",
-        sign_count=4,
-    )
-    challenge_id, _ = svc.begin_authentication([credential])
-    calls: list[dict[str, object]] = []
+def test_requests_stay_within_what_ctap_2_0_keys_understand() -> None:
+    """ES256 is mandatory for every key, RS256 is what Windows Hello brings."""
+    _, options = _service().begin_registration("user-1", "Anna", [])
 
-    def verify(**kwargs: object) -> SimpleNamespace:
-        calls.append(kwargs)
-        return SimpleNamespace(new_sign_count=5)
+    offered = [item["alg"] for item in options["pubKeyCredParams"]]
+    assert offered[0] == -7
+    assert -257 in offered
 
-    monkeypatch.setattr(
-        "custom_components.passkey_fido2_auth.application.webauthn_service.verify_authentication_response",
-        verify,
+
+def test_security_key_can_be_requested_explicitly() -> None:
+    """This keeps the password manager of the device out of the way."""
+    _, options = _service().begin_registration(
+        "user-1", "Anna", [], security_key=True
     )
 
-    new_count = svc.complete_authentication(
-        challenge_id, {"id": "credential"}, credential
+    selection = options["authenticatorSelection"]
+    assert selection["authenticatorAttachment"] == "cross-platform"
+    assert selection["residentKey"] == "required"
+    assert options["hints"] == ["security-key"]
+    assert options["attestation"] == "direct"
+
+
+def test_keys_without_storage_need_external_key_mode() -> None:
+    """Otherwise the sign-in page could never find the passkey again."""
+    _, regular = _service().begin_registration("user-1", "Anna", [], discoverable=False)
+    _, external = _service(authenticator_mode="external_keys").begin_registration(
+        "user-1", "Anna", [], discoverable=False
     )
 
-    assert new_count == 5
-    assert calls[0]["credential_current_sign_count"] == 4
-    assert calls[0]["expected_rp_id"] == "ha.example.com"
-    assert calls[0]["expected_origin"] == ["https://ha.example.com"]
+    assert regular["authenticatorSelection"]["residentKey"] == "required"
+    assert external["authenticatorSelection"]["residentKey"] == "discouraged"
+    assert external["authenticatorSelection"]["requireResidentKey"] is False
 
 
-def test_authentication_verification_errors_are_normalized(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    svc = WebAuthnService(
-        "ha.example.com", "Home Assistant", ["https://ha.example.com"]
-    )
-    credential = StoredPasskeyCredential(
-        credential_id="Y3JlZGVudGlhbC1pZA",
-        public_key="cHVibGljLWtleQ",
-        user_id="user-1",
-        username="user",
-        label="Key",
-    )
-    challenge_id, _ = svc.begin_authentication([credential])
+def test_registered_passkeys_are_excluded_without_transports() -> None:
+    """Transports would steer the browser away from password managers."""
+    stored = _stored()
+    _, options = _service().begin_registration("user-1", "Anna", [stored])
 
-    def reject(**_: object) -> None:
-        raise ValueError("bad signature")
-
-    monkeypatch.setattr(
-        "custom_components.passkey_fido2_auth.application.webauthn_service.verify_authentication_response",
-        reject,
-    )
-
-    with pytest.raises(PasskeyDomainError, match="Passkey authentication failed"):
-        svc.complete_authentication(challenge_id, {}, credential)
-
-
-def test_begin_registration_and_authentication_options() -> None:
-    svc = WebAuthnService(
-        rp_id="ha.example.com",
-        rp_name="Home Assistant",
-        allowed_origins=["https://ha.example.com"],
-        require_user_verification=False,
-    )
-    reg_cid, reg_opts = svc.begin_registration(
-        user_id="ha-user-123",
-        username="sebastian",
-        display_name="Sebastian Schmidt",
-        existing_credentials=[],
-    )
-    assert reg_cid
-    assert reg_opts["rp"]["id"] == "ha.example.com"
-    assert reg_opts["authenticatorSelection"]["residentKey"] == "required"
-    assert reg_opts["authenticatorSelection"]["userVerification"] == "preferred"
-
-    dummy_cred = StoredPasskeyCredential(
-        credential_id="dGVzdC1jcmVkLWlk",
-        public_key="dGVzdC1wdWJrZXk",
-        user_id="ha-user-123",
-        username="sebastian",
-        label="YubiKey Security Key NFC",
-        transports=["usb", "nfc"],
-    )
-    auth_cid, auth_opts = svc.begin_authentication([dummy_cred])
-    assert auth_cid
-    assert auth_opts["rpId"] == "ha.example.com"
-    # A discoverable request lets the browser and OS offer Bitwarden and other
-    # passkey providers. The server still checks the returned ID against storage.
-    assert "allowCredentials" not in auth_opts
-    assert "hints" not in auth_opts
-
-
-def test_default_options_stay_within_ctap_2_0_webauthn_baseline() -> None:
-    """Use WebAuthn fields available to CTAP2.0 and CTAP2.1 authenticators."""
-    svc = WebAuthnService(
-        rp_id="ha.example.com",
-        rp_name="Home Assistant",
-        allowed_origins=["https://ha.example.com"],
-    )
-
-    _, registration = svc.begin_registration("user-1", "user", "User", [])
-    _, authentication = svc.begin_authentication([])
-
-    assert registration["attestation"] == "none"
-    assert registration["authenticatorSelection"]["residentKey"] == "required"
-    assert registration["authenticatorSelection"]["userVerification"] == "preferred"
-    # ES256 and RS256 provide interoperable algorithms alongside newer options.
-    assert {-7, -257} <= {item["alg"] for item in registration["pubKeyCredParams"]}
-    assert "extensions" not in registration
-    assert authentication["userVerification"] == "preferred"
-    assert "allowCredentials" not in authentication
-    assert "extensions" not in authentication
-    assert "hints" not in authentication
-
-
-def test_default_authentication_options_enable_discoverable_passkeys() -> None:
-    """The default request leaves provider discovery to the browser."""
-    svc = WebAuthnService(
-        rp_id="ha.example.com",
-        rp_name="Home Assistant",
-        allowed_origins=["https://ha.example.com"],
-    )
-    credentials = [
-        StoredPasskeyCredential(
-            credential_id="eXViaWtleS1jcmVk",
-            public_key="eXViaWtleS1wdWJrZXk",
-            user_id="ha-user-123",
-            username="sebastian",
-            label="YubiKey",
-            transports=["usb", "nfc"],
-        ),
-        StoredPasskeyCredential(
-            credential_id="Yml0d2FyZGVuLWNyZWQ",
-            public_key="Yml0d2FyZGVuLXB1YmtleQ",
-            user_id="ha-user-123",
-            username="sebastian",
-            label="Bitwarden",
-            transports=["internal"],
-        ),
+    assert options["excludeCredentials"] == [
+        {"type": "public-key", "id": stored.credential_id}
     ]
 
-    _, options = svc.begin_authentication(credentials)
 
+def test_sign_in_never_lists_passkeys_by_default() -> None:
+    """Everybody may open the sign-in page, so it must not reveal any IDs."""
+    _, options = _service().begin_authentication([_stored()])
+
+    assert options["rpId"] == RP_ID
+    assert options["userVerification"] == "preferred"
     assert "allowCredentials" not in options
     assert "hints" not in options
 
 
-def test_registration_exclusion_options_do_not_hint_security_key_transport() -> None:
-    """Existing USB/NFC keys must not steer a new registration away from Bitwarden."""
-    svc = WebAuthnService(
-        rp_id="ha.example.com",
-        rp_name="Home Assistant",
-        allowed_origins=["https://ha.example.com"],
-    )
-    existing = StoredPasskeyCredential(
-        credential_id="eXViaWtleS1jcmVk",
-        public_key="eXViaWtleS1wdWJrZXk",
-        user_id="ha-user-123",
-        username="sebastian",
-        label="YubiKey",
-        transports=["usb", "nfc"],
-    )
+def test_external_key_mode_lists_passkeys_of_a_named_account_only() -> None:
+    service = _service(authenticator_mode="external_keys")
 
-    _, options = svc.begin_registration(
-        user_id="ha-user-123",
-        username="sebastian",
-        display_name="Sebastian Schmidt",
-        existing_credentials=[existing],
-    )
+    _, anonymous = service.begin_authentication()
+    _, named = service.begin_authentication([_stored()])
 
-    assert len(options["excludeCredentials"]) == 1
-    assert options["excludeCredentials"][0]["id"] == existing.credential_id
-    assert "transports" not in options["excludeCredentials"][0]
+    assert anonymous["hints"] == named["hints"] == ["security-key"]
+    assert "allowCredentials" not in anonymous
+    assert named["allowCredentials"] == [{"type": "public-key", "id": "eXViaWtleQ"}]
 
 
-def test_external_security_key_mode_guides_registration_and_authentication() -> None:
-    svc = WebAuthnService(
-        rp_id="ha.example.com",
-        rp_name="Home Assistant",
-        allowed_origins=["https://ha.example.com"],
-        authenticator_mode="external_keys",
-    )
-    credential = StoredPasskeyCredential(
-        credential_id="eXViaWtleS1jcmVk",
-        public_key="eXViaWtleS1wdWJrZXk",
-        user_id="ha-user-123",
-        username="sebastian",
-        label="YubiKey",
-        transports=["usb", "nfc"],
+def test_required_user_verification_reaches_the_browser() -> None:
+    service = _service(require_user_verification=True)
+
+    _, registration = service.begin_registration("user-1", "Anna", [])
+    _, sign_in = service.begin_authentication()
+
+    assert registration["authenticatorSelection"]["userVerification"] == "required"
+    assert sign_in["userVerification"] == "required"
+
+
+# --- Answers --------------------------------------------------------------------
+
+
+def test_registration_remembers_where_the_passkey_is() -> None:
+    bitwarden = SoftwareAuthenticator(
+        RP_ID,
+        ORIGIN,
+        aaguid="d548826e-79b4-db40-a3d8-11116f7e8349",
+        synced=True,
+        attachment="platform",
+        transports=("internal", "hybrid"),
     )
 
-    _, registration = svc.begin_registration(
-        "ha-user-123", "sebastian", "Sebastian", []
-    )
-    _, authentication = svc.begin_authentication([credential])
+    credential = _register(_service(), bitwarden)
 
-    selection = registration["authenticatorSelection"]
-    assert selection["authenticatorAttachment"] == "cross-platform"
-    assert selection["residentKey"] == "preferred"
-    assert authentication["hints"] == ["security-key"]
-    assert authentication["allowCredentials"][0]["id"] == credential.credential_id
-    assert "transports" not in authentication["allowCredentials"][0]
+    assert credential.storage == ("password_manager", "Bitwarden")
+    assert credential.synced is True
+    assert credential.discoverable is True
+    assert credential.user_id == "user-1"
 
 
-def test_external_security_key_mode_stays_discoverable_without_named_account() -> None:
-    svc = WebAuthnService(
-        rp_id="ha.example.com",
-        rp_name="Home Assistant",
-        allowed_origins=["https://ha.example.com"],
-        authenticator_mode="external_keys",
+def test_registered_passkey_signs_in() -> None:
+    service, key = _service(), SoftwareAuthenticator(RP_ID, ORIGIN)
+    credential = _register(service, key)
+
+    challenge_id, options = service.begin_authentication()
+    sign_in = service.complete_authentication(
+        challenge_id, key.get(options), credential
     )
 
-    _, authentication = svc.begin_authentication([])
-
-    assert authentication["hints"] == ["security-key"]
-    assert "allowCredentials" not in authentication
+    assert sign_in.sign_count == 1
+    assert sign_in.discoverable is True
 
 
-def test_discoverable_mode_never_lists_credential_ids() -> None:
-    svc = WebAuthnService(
-        rp_id="ha.example.com",
-        rp_name="Home Assistant",
-        allowed_origins=["https://ha.example.com"],
-    )
-    credential = StoredPasskeyCredential(
-        credential_id="cGFzc2tleS1jcmVk",
-        public_key="cGFzc2tleS1wdWJrZXk",
-        user_id="ha-user-123",
-        username="sebastian",
-        label="Phone",
-    )
+def test_answers_cannot_be_sent_twice() -> None:
+    service, key = _service(), SoftwareAuthenticator(RP_ID, ORIGIN)
+    credential = _register(service, key)
+    challenge_id, options = service.begin_authentication()
+    answer = key.get(options)
+    service.complete_authentication(challenge_id, answer, credential)
 
-    _, authentication = svc.begin_authentication([credential])
+    with pytest.raises(PasskeyDomainError) as refusal:
+        service.complete_authentication(challenge_id, answer, credential)
 
-    assert "allowCredentials" not in authentication
+    assert refusal.value.code == "challenge_expired"
 
 
-def test_external_security_key_mode_rejects_platform_authenticator_report() -> None:
-    svc = WebAuthnService(
-        "ha.example.com",
-        "Home Assistant",
-        ["https://ha.example.com"],
-        authenticator_mode="external_keys",
-    )
-    credential = StoredPasskeyCredential(
-        credential_id="Y3JlZGVudGlhbC1pZA",
-        public_key="cHVibGljLWtleQ",
-        user_id="user-1",
-        username="user",
-        label="Key",
-    )
-    challenge_id, _ = svc.begin_authentication([credential])
+def test_refused_answers_use_up_the_challenge_too() -> None:
+    service, key = _service(), SoftwareAuthenticator(RP_ID, ORIGIN)
+    credential = _register(service, key)
+    challenge_id, options = service.begin_authentication()
 
-    with pytest.raises(PasskeyDomainError, match="external security keys"):
-        svc.complete_authentication(
-            challenge_id,
-            {"id": "credential", "authenticatorAttachment": "platform"},
-            credential,
+    with pytest.raises(PasskeyDomainError):
+        service.complete_authentication(
+            challenge_id, key.get(options, signature=b"wrong"), credential
         )
+    with pytest.raises(PasskeyDomainError) as refusal:
+        service.complete_authentication(challenge_id, key.get(options), credential)
+
+    assert refusal.value.code == "challenge_expired"
 
 
-def test_external_security_key_mode_rejects_platform_registration_report() -> None:
-    svc = WebAuthnService(
-        "ha.example.com",
-        "Home Assistant",
-        ["https://ha.example.com"],
-        authenticator_mode="external_keys",
+def test_registration_cannot_be_finished_by_another_user() -> None:
+    service, key = _service(), SoftwareAuthenticator(RP_ID, ORIGIN)
+    challenge_id, options = service.begin_registration("user-1", "Anna", [])
+
+    with pytest.raises(PasskeyDomainError, match="another user"):
+        service.complete_registration(challenge_id, "user-2", "Ben", key.create(options))
+
+
+def test_challenges_belong_to_one_kind_of_ceremony() -> None:
+    service, key = _service(), SoftwareAuthenticator(RP_ID, ORIGIN)
+    credential = _register(service, key)
+    registration_id, registration = service.begin_registration("user-1", "Anna", [])
+    sign_in_id, sign_in = service.begin_authentication()
+
+    with pytest.raises(PasskeyDomainError):
+        service.complete_authentication(registration_id, key.get(registration), credential)
+    with pytest.raises(PasskeyDomainError):
+        service.complete_registration(sign_in_id, "user-1", "Anna", key.create(sign_in))
+
+
+def test_external_key_mode_refuses_everything_else() -> None:
+    service = _service(authenticator_mode="external_keys")
+    manager = SoftwareAuthenticator(RP_ID, ORIGIN, attachment="platform")
+    credential = _register(_service(), manager)
+
+    with pytest.raises(PasskeyDomainError) as registration:
+        _register(service, manager)
+    challenge_id, options = service.begin_authentication()
+    with pytest.raises(PasskeyDomainError) as sign_in:
+        service.complete_authentication(challenge_id, manager.get(options), credential)
+
+    assert registration.value.code == "external_key_required"
+    assert sign_in.value.code == "external_key_required"
+
+
+def test_named_passkeys_say_nothing_about_being_discoverable() -> None:
+    service = _service(authenticator_mode="external_keys")
+    key = SoftwareAuthenticator(RP_ID, ORIGIN)
+    challenge_id, options = service.begin_registration(
+        "user-1", "Anna", [], discoverable=False
     )
-    challenge_id, _ = svc.begin_registration("user-1", "user", "User", [])
+    credential = service.complete_registration(
+        challenge_id, "user-1", "Anna", key.create(options)
+    )
+    challenge_id, options = service.begin_authentication([credential])
+    sign_in = service.complete_authentication(
+        challenge_id, key.get(options), credential
+    )
 
-    with pytest.raises(PasskeyDomainError, match="external security keys"):
-        svc.complete_registration(
-            challenge_id,
-            "user-1",
-            "user",
-            "Platform passkey",
-            {"authenticatorAttachment": "platform"},
-        )
+    assert credential.discoverable is False
+    assert sign_in.discoverable is None
+
+
+@pytest.mark.parametrize(
+    "reported",
+    [
+        {"clientExtensionResults": None, "authenticatorAttachment": 5},
+        {"clientExtensionResults": {"credProps": "yes"}},
+        {"clientExtensionResults": {"credProps": {"rk": "true"}}},
+        {"clientExtensionResults": []},
+    ],
+)
+def test_strange_browser_reports_do_not_break_a_registration(
+    reported: dict[str, Any],
+) -> None:
+    """Browsers without the newer fields are fine; nonsense is treated alike."""
+    service, key = _service(), SoftwareAuthenticator(RP_ID, ORIGIN)
+    challenge_id, options = service.begin_registration("user-1", "Anna", [])
+    answer = {**key.create(options), **reported}
+    answer["response"]["transports"] = {"usb": True}
+
+    credential = service.complete_registration(challenge_id, "user-1", "Anna", answer)
+
+    assert credential.discoverable is None
+    assert credential.transports == []

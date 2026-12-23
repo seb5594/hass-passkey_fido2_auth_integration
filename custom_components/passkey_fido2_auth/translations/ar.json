@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "أدخل اسم مجال صالحًا بدون مخطط أو مسار أو منفذ.",
+      "invalid_origin": "يجب أن تستخدم الأصول https:// (أو http://localhost للاختبار المحلي).",
+      "rp_id_in_use": "يحتاج بعض المستخدمين إلى مفاتيح المرور الخاصة بهم كعامل ثانٍ للتوثيق. تتوقف مفاتيح المرور عن العمل عند تغيير النطاق، لذا يجب أولاً تعطيل ميزة المصادقة متعددة العوامل (MFA) باستخدام مفاتيح المرور لهؤلاء المستخدمين."
     }
   },
   "services": {

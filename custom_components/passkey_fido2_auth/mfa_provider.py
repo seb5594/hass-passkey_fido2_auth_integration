@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import hmac
 import json
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 try:
     # Home Assistant replaced voluptuous with probatio in newer Core releases.
@@ -15,14 +15,17 @@ try:
 except ImportError:
     import voluptuous as _schema
 from homeassistant.auth.mfa_modules import MultiFactorAuthModule, SetupFlow
-from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResult
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 
-from .auth_provider import PasskeyAuthProvider
 from .domain import PasskeyDomainError
-from .infrastructure import CredentialRepository
+
+if TYPE_CHECKING:
+    from homeassistant.core import HomeAssistant
+    from homeassistant.data_entry_flow import FlowResult
+
+    from .auth_provider import PasskeyAuthProvider
+    from .infrastructure import CredentialRepository
 
 _STORAGE_VERSION = 1
 _STORAGE_KEY = "auth_module.passkey_fido2_auth"
@@ -128,7 +131,7 @@ class PasskeyMfaAuthModule(MultiFactorAuthModule):
                 challenge_id,
                 json.dumps(assertion, separators=(",", ":")),
             )
-        except (KeyError, TypeError, ValueError, PasskeyDomainError):
+        except (KeyError, TypeError, ValueError, RecursionError, PasskeyDomainError):
             return False
 
         if not isinstance(authenticated_user_id, str):
@@ -207,7 +210,7 @@ class PasskeyMfaSetupFlow(SetupFlow):
                         "message": "Register a passkey in the Passkeys panel first."
                     },
                 )
-            return self.async_create_entry(data={"result": self._user_id})
+            return self.async_create_entry(title="", data={"result": self._user_id})
 
         return self.async_show_form(
             step_id="init",

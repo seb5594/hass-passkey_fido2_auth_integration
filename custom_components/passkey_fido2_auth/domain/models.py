@@ -1,39 +1,79 @@
-"""Pure-Python domain models for FIDO2 / WebAuthn Passkey credentials."""
+"""Domain models for registered passkeys and the ceremonies around them."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any
 
+from .passkey_storage import PasskeyStorage, recognise_storage
+
 
 class PasskeyDomainError(Exception):
-    """Base domain exception for WebAuthn / Passkey operations."""
+    """A passkey operation was refused.
+
+    ``code`` tells a client what to explain to the user; the message is for logs.
+    """
+
+    def __init__(self, message: str, code: str = "verification_failed") -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 
 @dataclass
 class StoredPasskeyCredential:
-    """Represents a registered FIDO2/WebAuthn authenticator (e.g. YubiKey NFC)."""
+    """A registered passkey, for example on a YubiKey or in a password manager.
 
-    credential_id: str  # base64url encoded
-    public_key: str  # base64url encoded COSE public key
+    ``discoverable`` and ``synced`` stay ``None`` until an authenticator reports
+    them. Passkeys from older releases catch up on their next sign-in.
+    """
+
+    credential_id: str  # base64url
+    public_key: str  # COSE key, base64url
     user_id: str  # Home Assistant user.id
-    username: str  # Home Assistant username / display name
-    label: str  # Human-friendly device label (e.g. 'YubiKey 5 NFC')
+    username: str
+    label: str
     sign_count: int = 0
     transports: list[str] = field(default_factory=list)
     aaguid: str = ""
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    attachment: str = ""  # "platform" or "cross-platform", as the browser reports it
+    discoverable: bool | None = None  # the authenticator can list it on its own
+    synced: bool | None = None  # its provider copies it to other devices
+    created_at: str = field(default_factory=_now)
     last_used_at: str | None = None
 
+    @property
+    def storage(self) -> PasskeyStorage:
+        """Return where this passkey is kept, as far as it can be told."""
+        return recognise_storage(self.aaguid, self.transports, self.attachment)
+
+    def record_use(self, sign_in: VerifiedSignIn) -> None:
+        """Keep what a successful sign-in revealed about the authenticator."""
+        self.sign_count = sign_in.sign_count
+        self.synced = sign_in.synced
+        self.discoverable = sign_in.discoverable or self.discoverable
+        self.last_used_at = _now()
+
     def to_dict(self) -> dict[str, Any]:
-        """Serialize credential for persistent JSON storage."""
+        """Serialize for Home Assistant's storage."""
+        return asdict(self)
+
+    def to_public_dict(self) -> dict[str, Any]:
+        """Serialize for clients, without key material."""
+        storage = self.storage
         return {
             "credential_id": self.credential_id,
-            "public_key": self.public_key,
             "user_id": self.user_id,
             "username": self.username,
             "label": self.label,
+            "provider": storage.provider,
+            "storage": storage.kind,
+            "discoverable": self.discoverable,
+            "synced": self.synced,
             "sign_count": self.sign_count,
             "transports": list(self.transports),
             "aaguid": self.aaguid,
@@ -41,44 +81,45 @@ class StoredPasskeyCredential:
             "last_used_at": self.last_used_at,
         }
 
-    def to_public_dict(self) -> dict[str, Any]:
-        """Serialize safe metadata without sensitive key bytes."""
-        return {
-            "credential_id": self.credential_id,
-            "user_id": self.user_id,
-            "username": self.username,
-            "label": self.label,
-            "sign_count": self.sign_count,
-            "transports": list(self.transports),
-            "created_at": self.created_at,
-            "last_used_at": self.last_used_at,
-        }
-
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> StoredPasskeyCredential:
-        """Rehydrate credential from stored dictionary."""
+        """Restore from storage and ignore fields of other releases."""
+        known = {item.name for item in fields(cls)}
         return cls(
-            credential_id=str(data["credential_id"]),
-            public_key=str(data["public_key"]),
-            user_id=str(data["user_id"]),
-            username=str(data.get("username", "")),
-            label=str(data.get("label", "Security Key")),
-            sign_count=int(data.get("sign_count", 0)),
-            transports=list(data.get("transports", [])),
-            aaguid=str(data.get("aaguid", "")),
-            created_at=str(
-                data.get("created_at", datetime.now(timezone.utc).isoformat())
-            ),
-            last_used_at=data.get("last_used_at"),
+            **{
+                "username": "",
+                "label": "Security Key",
+                **{name: value for name, value in data.items() if name in known},
+            }
         )
 
 
 @dataclass(frozen=True)
+class VerifiedRegistration:
+    """A new key whose registration passed every check."""
+
+    credential_id: bytes
+    public_key: bytes  # COSE key
+    sign_count: int
+    aaguid: str
+    synced: bool
+
+
+@dataclass(frozen=True)
+class VerifiedSignIn:
+    """What a genuine authenticator reported during a sign-in."""
+
+    sign_count: int
+    synced: bool
+    discoverable: bool | None = None
+
+
+@dataclass(frozen=True)
 class AuthChallenge:
-    """Single-use cryptographic challenge bound to a registration or login ceremony."""
+    """Single-use challenge bound to one registration or sign-in."""
 
     challenge_id: str
     challenge_bytes: bytes
-    purpose: str  # "registration" or "authentication"
     expires_at_monotonic: float
     user_id: str | None = None
+    names_credentials: bool = False  # the browser was told which passkeys to use

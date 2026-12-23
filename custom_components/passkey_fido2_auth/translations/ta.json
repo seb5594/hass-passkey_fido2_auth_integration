@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "திட்டம், பாதை அல்லது போர்ட் இல்லாமல் சரியான டொமைன் பெயரை உள்ளிடவும்.",
+      "invalid_origin": "மூலங்கள் https:// (அல்லது உள்ளூர் சோதனைக்கு http://localhost) பயன்படுத்த வேண்டும்.",
+      "rp_id_in_use": "சில பயனர்களுக்கு அவர்களின் பாஸ்கீகள் இரண்டாம் காரணி தேவைப்படுகிறது. டொமைன் மாற்றப்படும்போது பாஸ்கீகள் வேலை செய்வதை நிறுத்திவிடும், எனவே இந்தப் பயனர்களுக்கான பாஸ்கீ MFA-வை முதலில் முடக்குங்கள்."
     }
   },
   "services": {

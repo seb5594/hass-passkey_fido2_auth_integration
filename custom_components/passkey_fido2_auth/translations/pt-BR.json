@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "Informe um domínio válido sem esquema, caminho ou porta.",
+      "invalid_origin": "As origens devem usar https:// (ou http://localhost para testes locais).",
+      "rp_id_in_use": "Alguns usuários precisam de suas chaves de acesso como segundo fator de autenticação. As chaves de acesso deixam de funcionar quando o domínio é alterado; portanto, desative primeiro a autenticação multifatorial (MFA) por chave de acesso para esses usuários."
     }
   },
   "services": {

@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "Cuir isteach ainm fearainn bailí gan scéim, cosán nó port.",
+      "invalid_origin": "Caithfidh bunús https:// (nó http://localhost a úsáid le haghaidh tástála áitiúil).",
+      "rp_id_in_use": "Teastaíonn a gcuid eochracha pas ó roinnt úsáideoirí mar dhara fachtóir. Stopann eochracha pas ag obair nuair a athraíonn an fearann, mar sin díchumasaigh MFA eochrach pas do na húsáideoirí seo ar dtús."
     }
   },
   "services": {

@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "పథకం, మార్గం లేదా పోర్ట్ లేకుండా చెల్లుబాటు అయ్యే డొమైన్ పేరును నమోదు చేయండి.",
+      "invalid_origin": "మూలాలు తప్పనిసరిగా https:// (లేదా స్థానిక పరీక్ష కోసం http://localhost) ఉపయోగించాలి.",
+      "rp_id_in_use": "కొంతమంది వినియోగదారులకు వారి పాస్‌కీలు రెండవ కారకంగా అవసరం. డొమైన్ మారినప్పుడు పాస్‌కీలు పనిచేయడం ఆగిపోతాయి, కాబట్టి ఈ వినియోగదారుల కోసం ముందుగా పాస్‌కీ MFAను నిలిపివేయండి."
     }
   },
   "services": {

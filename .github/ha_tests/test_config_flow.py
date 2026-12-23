@@ -8,6 +8,7 @@ import pytest
 import voluptuous as vol
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.helpers import selector
+from tests_support.passkey_integration import SETTINGS
 
 from custom_components.passkey_fido2_auth.const import (
     AUTHENTICATOR_MODE_ALL,
@@ -24,12 +25,7 @@ async def test_user_flow_creates_entry_with_valid_rp_configuration(hass) -> None
     result = await hass.config_entries.flow.async_init(
         DOMAIN,
         context={"source": SOURCE_USER},
-        data={
-            "rp_id": "ha.example.com",
-            "rp_name": "Home Assistant",
-            "allowed_origins": "https://ha.example.com",
-            "require_user_verification": False,
-        },
+        data=SETTINGS,
     )
 
     assert result["type"] == "create_entry"
@@ -43,12 +39,7 @@ async def test_options_flow_saves_external_security_key_policy(hass) -> None:
     created = await hass.config_entries.flow.async_init(
         DOMAIN,
         context={"source": SOURCE_USER},
-        data={
-            "rp_id": "ha.example.com",
-            "rp_name": "Home Assistant",
-            "allowed_origins": "https://ha.example.com",
-            "require_user_verification": False,
-        },
+        data=SETTINGS,
     )
     entry = created["result"]
 
@@ -58,10 +49,7 @@ async def test_options_flow_saves_external_security_key_policy(hass) -> None:
     saved = await hass.config_entries.options.async_configure(
         options["flow_id"],
         user_input={
-            "rp_id": "ha.example.com",
-            "rp_name": "Home Assistant",
-            "allowed_origins": "https://ha.example.com",
-            "require_user_verification": False,
+            **SETTINGS,
             CONF_AUTHENTICATOR_MODE: AUTHENTICATOR_MODE_EXTERNAL_KEYS,
         },
     )
@@ -108,20 +96,56 @@ def test_authenticator_selector_falls_back_when_translations_are_unsupported(
     ]
 
 
-async def test_user_flow_rejects_origin_without_secure_context(hass) -> None:
+@pytest.mark.parametrize(
+    "field, value, error",
+    [
+        ("allowed_origins", "http://ha.example.com", "invalid_origin"),
+        ("allowed_origins", "https://ha.example.com, ha.example.com", "invalid_origin"),
+        ("allowed_origins", " , ", "invalid_origin"),
+        ("rp_id", "192.168.1.10", "invalid_rp_id"),
+        ("rp_id", "https://ha.example.com", "invalid_rp_id"),
+    ],
+)
+async def test_settings_no_browser_accepts_are_explained(
+    hass, field: str, value: str, error: str
+) -> None:
     result = await hass.config_entries.flow.async_init(
-        DOMAIN,
-        context={"source": SOURCE_USER},
-        data={
-            "rp_id": "ha.example.com",
-            "rp_name": "Home Assistant",
-            "allowed_origins": "http://ha.example.com",
-            "require_user_verification": False,
-        },
+        DOMAIN, context={"source": SOURCE_USER}, data={**SETTINGS, field: value}
     )
 
     assert result["type"] == "form"
-    assert result["errors"]["allowed_origins"] == "invalid_origin"
+    assert result["errors"] == {field: error}
+
+
+async def test_dialog_suggests_the_public_address_and_a_pin(hass) -> None:
+    """A lost security key must not be enough to sign in on new installations."""
+    await _async_set_external_url(hass, "https://Home.Example.org:443")
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+
+    assert result["data_schema"]({}) == {
+        **SETTINGS,
+        "rp_id": "home.example.org",
+        "allowed_origins": "https://home.example.org",
+        "require_user_verification": True,
+    }
+
+
+async def _async_set_external_url(hass, url: str) -> None:
+    if hasattr(hass.config, "async_update"):
+        await hass.config.async_update(external_url=url)
+    else:
+        hass.config.external_url = url
+
+
+async def test_only_one_configuration_is_possible(hass) -> None:
+    for expected in ("create_entry", "abort"):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_USER}, data=SETTINGS
+        )
+        assert result["type"] == expected
 
 
 async def test_repository_imports_credentials_from_legacy_domain_store(

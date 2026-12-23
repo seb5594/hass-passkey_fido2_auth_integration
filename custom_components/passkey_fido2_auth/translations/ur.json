@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "اسکیم، راستے یا پورٹ کے بغیر ایک درست ڈومین نام درج کریں۔",
+      "invalid_origin": "اصل کو https:// (یا مقامی جانچ کے لیے http://localhost) کا استعمال کرنا چاہیے۔",
+      "rp_id_in_use": "کچھ صارفین کو اپنی پاس کیز بطور ثانوی عنصر درکار ہیں۔ جب ڈومین تبدیل ہوتا ہے تو پاس کیز کام کرنا بند کر دیتی ہیں، لہٰذا پہلے ان صارفین کے لیے پاس کی MFA کو غیر فعال کریں۔"
     }
   },
   "services": {

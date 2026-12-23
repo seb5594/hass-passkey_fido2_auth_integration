@@ -1,32 +1,79 @@
-"""HTTP API views for WebAuthn login challenges & YubiKey / Passkey registration."""
+"""HTTP API for registering, managing, and signing in with passkeys."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 
-from .const import (
-    API_BASE_PATH,
-    ATTRIBUTION_TEXT,
-    ATTRIBUTION_URL,
-    FRONTEND_ASSET_FILENAMES,
-    LOGIN_PAGE_PATH,
-    STATIC_BASE_URL,
+from .const import API_BASE_PATH, ATTRIBUTION_TEXT, ATTRIBUTION_URL, LOGIN_PAGE_PATH
+from .domain import (
+    PasskeyDomainError,
+    StoredPasskeyCredential,
+    automatic_label,
+    clean_label,
 )
-from .domain import PasskeyDomainError, StoredPasskeyCredential
-from .infrastructure import CredentialRepository
+from .runtime import get_runtime
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
-    from .webauthn_loader import LazyWebAuthnService
+    from .runtime import PasskeyRuntime
 
 # Longest account hint accepted by the public options endpoint.
 MAX_HINT_LENGTH = 128
+
+
+async def _async_json_body(request: web.Request) -> dict[str, Any]:
+    """Return the JSON object of a request; anything else counts as empty."""
+    if not request.can_read_body:
+        return {}
+    try:
+        body = await request.json()
+    except (ValueError, RecursionError):
+        return {}
+    return body if isinstance(body, dict) else {}
+
+
+def _error(code: str, message: str, status: int) -> web.Response:
+    return web.json_response(
+        {"error": code, "message": message, "attribution": ATTRIBUTION_TEXT},
+        status=status,
+    )
+
+
+def _choose_label(
+    body: dict[str, Any],
+    credential: StoredPasskeyCredential,
+    own_credentials: list[StoredPasskeyCredential],
+) -> str:
+    """Use the name the user typed, or name the passkey after its provider."""
+    return clean_label(body.get("label")) or automatic_label(
+        credential.storage,
+        taken=[item.label for item in own_credentials if item is not credential],
+        fallback=body.get("fallback_label"),
+    )
+
+
+class PasskeyView(HomeAssistantView):
+    """Base for views that need the loaded config entry.
+
+    Home Assistant cannot unregister views. They outlive a reloaded or removed
+    entry and therefore look up its current state for every request.
+    """
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        self._hass = hass
+
+    async def _async_runtime(self) -> PasskeyRuntime:
+        runtime = get_runtime(self._hass)
+        if runtime is None:
+            raise web.HTTPNotFound()
+        await runtime.repository.async_load()
+        return runtime
+
 
 @dataclass(frozen=True)
 class LoginOptionsScope:
@@ -42,14 +89,8 @@ class LoginOptionsScope:
 
     @classmethod
     async def async_from_request(cls, request: web.Request) -> LoginOptionsScope:
-        if not request.can_read_body:
-            return cls()
-        try:
-            body = await request.json()
-        except ValueError:
-            return cls()
-        if not isinstance(body, dict):
-            return cls()
+        """Read the hints and ignore everything malformed."""
+        body = await _async_json_body(request)
         return cls(
             username=_bounded_text(body.get("username")),
             flow_id=_bounded_text(body.get("flow_id")),
@@ -103,8 +144,8 @@ async def _async_user_ids_for_login_name(
     return user_ids
 
 
-class PasskeyLoginOptionsView(HomeAssistantView):
-    """Unauthenticated endpoint issuing WebAuthn assertion options for the login screen.
+class PasskeyLoginOptionsView(PasskeyView):
+    """Unauthenticated endpoint issuing the request for a sign-in.
 
     Options never list credential IDs of other accounts. Only in external key
     mode, and only when the visitor names an account (by username or by its
@@ -116,51 +157,28 @@ class PasskeyLoginOptionsView(HomeAssistantView):
     name = "api:passkey_fido2_auth:login_options"
     requires_auth = False
 
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        webauthn_service: LazyWebAuthnService,
-        repository: CredentialRepository,
-    ) -> None:
-        self._hass = hass
-        self._webauthn = webauthn_service
-        self._repo = repository
-
     async def post(self, request: web.Request) -> web.Response:
-        await self._repo.async_load()
-        if not self._repo.list_all():
-            return web.json_response(
-                {
-                    "error": "no_credentials_registered",
-                    "message": "No Passkeys or YubiKeys are registered yet. Log in with username & password first.",
-                    "attribution": ATTRIBUTION_TEXT,
-                    "attribution_url": ATTRIBUTION_URL,
-                },
+        """Return options for navigator.credentials.get()."""
+        runtime = await self._async_runtime()
+        if not runtime.repository.list_all():
+            return _error(
+                "no_credentials_registered",
+                "No passkeys are registered yet. Sign in with your password first.",
                 status=404,
             )
 
-        username_lookup = self._webauthn.external_keys_only
+        username_lookup = runtime.webauthn.external_keys_only
         allowed_credentials = (
             await self._async_credentials_for_scope(
-                await LoginOptionsScope.async_from_request(request)
+                runtime, await LoginOptionsScope.async_from_request(request)
             )
             if username_lookup
             else []
         )
-
-        try:
-            webauthn = await self._webauthn.async_get()
-            challenge_id, options = webauthn.begin_authentication(allowed_credentials)
-        except PasskeyDomainError:
-            return web.json_response(
-                {
-                    "error": "too_many_active_challenges",
-                    "message": "Too many active sign-in attempts. Wait briefly and try again.",
-                    "attribution": ATTRIBUTION_TEXT,
-                    "attribution_url": ATTRIBUTION_URL,
-                },
-                status=429,
-            )
+        challenge_id, options = runtime.webauthn.begin_authentication(
+            allowed_credentials
+        )
+        runtime.prepare_verification(self._hass)
         return web.json_response(
             {
                 "challenge_id": challenge_id,
@@ -172,7 +190,7 @@ class PasskeyLoginOptionsView(HomeAssistantView):
         )
 
     async def _async_credentials_for_scope(
-        self, scope: LoginOptionsScope
+        self, runtime: PasskeyRuntime, scope: LoginOptionsScope
     ) -> list[StoredPasskeyCredential]:
         """Return the credentials of the named account, or none if unknown."""
         mfa_user_id = _user_id_waiting_for_mfa(self._hass, scope.flow_id)
@@ -184,41 +202,27 @@ class PasskeyLoginOptionsView(HomeAssistantView):
         return [
             credential
             for user_id in sorted(user_ids)
-            for credential in self._repo.list_for_user(user_id)
+            for credential in runtime.repository.list_for_user(user_id)
         ]
 
 
 class PasskeyLoginPageView(HomeAssistantView):
-    """Serve the standalone passkey login UI outside HA's fixed auth page."""
+    """Serve the standalone passkey sign-in page outside Core's fixed one."""
 
     url = LOGIN_PAGE_PATH
     name = "api:passkey_fido2_auth:login_page"
     requires_auth = False
 
-    def __init__(self, path: Path) -> None:
-        self._path = path
+    def __init__(self, document: str) -> None:
+        self._document = document
 
     async def get(self, request: web.Request) -> web.Response:
-        """Return the same-origin login page for registered passkeys."""
-        return web.FileResponse(self._path)
-
-
-class PasskeyFrontendAssetView(HomeAssistantView):
-    """Serve panel and login assets on Core versions without async static paths."""
-
-    url = f"{STATIC_BASE_URL}/{{filename}}"
-    name = "api:passkey_fido2_auth:frontend_asset"
-    requires_auth = False
-
-    def __init__(self, frontend_dir: Path) -> None:
-        self._frontend_dir = frontend_dir
-        self._filenames = FRONTEND_ASSET_FILENAMES
-
-    async def get(self, request: web.Request, filename: str) -> web.Response:
-        """Return a known frontend file without exposing other filesystem paths."""
-        if filename not in self._filenames:
-            raise web.HTTPNotFound()
-        return web.FileResponse(self._frontend_dir / filename)
+        """Return the page. It links to versioned assets, so it is not cached."""
+        return web.Response(
+            text=self._document,
+            content_type="text/html",
+            headers={"Cache-Control": "no-cache"},
+        )
 
 
 class PasskeyAndroidAssetLinksView(HomeAssistantView):
@@ -259,43 +263,26 @@ class PasskeyAndroidAssetLinksView(HomeAssistantView):
         )
 
 
-class PasskeyRegisterOptionsView(HomeAssistantView):
-    """Authenticated endpoint starting YubiKey / Passkey enrollment for current HA user."""
+class PasskeyRegisterOptionsView(PasskeyView):
+    """Start registering a passkey for the signed-in user."""
 
     url = f"{API_BASE_PATH}/register/options"
     name = "api:passkey_fido2_auth:register_options"
     requires_auth = True
 
-    def __init__(
-        self,
-        webauthn_service: LazyWebAuthnService,
-        repository: CredentialRepository,
-    ) -> None:
-        self._webauthn = webauthn_service
-        self._repo = repository
-
     async def post(self, request: web.Request) -> web.Response:
+        """Return options for navigator.credentials.create()."""
         user = request["hass_user"]
-        await self._repo.async_load()
-        existing = self._repo.list_for_user(user.id)
-        username = user.name or user.id
-        try:
-            webauthn = await self._webauthn.async_get()
-            challenge_id, options = webauthn.begin_registration(
-                user_id=user.id,
-                username=username,
-                display_name=username,
-                existing_credentials=existing,
-            )
-        except PasskeyDomainError:
-            return web.json_response(
-                {
-                    "error": "too_many_active_challenges",
-                    "message": "Too many active sign-in attempts. Wait briefly and try again.",
-                    "attribution": ATTRIBUTION_TEXT,
-                },
-                status=429,
-            )
+        runtime = await self._async_runtime()
+        body = await _async_json_body(request)
+        challenge_id, options = runtime.webauthn.begin_registration(
+            user_id=user.id,
+            username=user.name or user.id,
+            existing_credentials=runtime.repository.list_for_user(user.id),
+            security_key=body.get("security_key") is True,
+            discoverable=body.get("discoverable") is not False,
+        )
+        runtime.prepare_verification(self._hass)
         return web.json_response(
             {
                 "challenge_id": challenge_id,
@@ -305,102 +292,113 @@ class PasskeyRegisterOptionsView(HomeAssistantView):
         )
 
 
-class PasskeyRegisterVerifyView(HomeAssistantView):
-    """Authenticated endpoint verifying YubiKey / Passkey attestation and saving it."""
+class PasskeyRegisterVerifyView(PasskeyView):
+    """Verify a new passkey, name it, and save it."""
 
     url = f"{API_BASE_PATH}/register/verify"
     name = "api:passkey_fido2_auth:register_verify"
     requires_auth = True
 
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        webauthn_service: LazyWebAuthnService,
-        repository: CredentialRepository,
-    ) -> None:
-        self._hass = hass
-        self._webauthn = webauthn_service
-        self._repo = repository
-
     async def post(self, request: web.Request) -> web.Response:
+        """Store the passkey if every check passes."""
         user = request["hass_user"]
-        body: dict[str, Any] = await request.json()
-        challenge_id = str(body.get("challenge_id", ""))
-        label = str(body.get("label", "Passkey")).strip()[:80] or "Passkey"
-        credential_json = body.get("credential")
-
-        if not isinstance(credential_json, dict):
-            return web.json_response(
-                {"error": "Missing credential payload"}, status=400
-            )
+        runtime = await self._async_runtime()
+        body = await _async_json_body(request)
+        response = body.get("credential")
+        if not isinstance(response, dict):
+            return _error("invalid_request", "The passkey response is missing.", 400)
 
         try:
-            webauthn = await self._webauthn.async_get()
-            stored = await self._hass.async_add_executor_job(
-                webauthn.complete_registration,
-                challenge_id,
+            credential = await self._hass.async_add_executor_job(
+                runtime.webauthn.complete_registration,
+                str(body.get("challenge_id", "")),
                 user.id,
                 user.name or user.id,
-                label,
-                credential_json,
+                response,
             )
+            credential.label = _choose_label(
+                body, credential, runtime.repository.list_for_user(user.id)
+            )
+            await runtime.repository.async_add(credential)
         except PasskeyDomainError as err:
-            return web.json_response({"error": str(err)}, status=400)
+            return _error(err.code, str(err), 400)
 
-        await self._repo.async_add(stored)
         return web.json_response(
             {
                 "status": "registered",
-                "credential": stored.to_public_dict(),
+                "credential": credential.to_public_dict(),
                 "attribution": ATTRIBUTION_TEXT,
             }
         )
 
 
-class PasskeyCredentialsListView(HomeAssistantView):
-    """Authenticated endpoint listing and deleting current user's registered keys."""
+class PasskeyCredentialsView(PasskeyView):
+    """List, rename, and remove the passkeys of the signed-in user."""
 
     url = f"{API_BASE_PATH}/credentials"
     name = "api:passkey_fido2_auth:credentials"
     requires_auth = True
 
-    def __init__(
-        self, repository: CredentialRepository, mfa_module: Any | None = None
-    ) -> None:
-        self._repo = repository
-        self._mfa_module = mfa_module
-
     async def get(self, request: web.Request) -> web.Response:
+        """Return public details of the user's own passkeys."""
         user = request["hass_user"]
-        await self._repo.async_load()
-        creds = [c.to_public_dict() for c in self._repo.list_for_user(user.id)]
+        runtime = await self._async_runtime()
         return web.json_response(
             {
-                "credentials": creds,
+                "credentials": [
+                    credential.to_public_dict()
+                    for credential in runtime.repository.list_for_user(user.id)
+                ],
+                "external_keys_only": runtime.webauthn.external_keys_only,
                 "attribution": ATTRIBUTION_TEXT,
                 "attribution_url": ATTRIBUTION_URL,
             }
         )
 
-    async def delete(self, request: web.Request) -> web.Response:
+    async def patch(self, request: web.Request) -> web.Response:
+        """Rename a passkey; an empty name restores the detected one."""
         user = request["hass_user"]
-        body: dict[str, Any] = await request.json()
+        runtime = await self._async_runtime()
+        body = await _async_json_body(request)
+        own_credentials = runtime.repository.list_for_user(user.id)
+        credential = next(
+            (
+                item
+                for item in own_credentials
+                if item.credential_id == body.get("credential_id")
+            ),
+            None,
+        )
+        if credential is None:
+            return _error("not_found", "This passkey does not exist.", 404)
+
+        await runtime.repository.async_rename(
+            credential, _choose_label(body, credential, own_credentials)
+        )
+        return web.json_response({"credential": credential.to_public_dict()})
+
+    async def delete(self, request: web.Request) -> web.Response:
+        """Remove a passkey, unless the user still needs it for MFA."""
+        user = request["hass_user"]
+        runtime = await self._async_runtime()
+        body = await _async_json_body(request)
         credential_id = str(body.get("credential_id", ""))
-        if self._mfa_module is not None:
-            result = await self._mfa_module.async_remove_credential(
+        if runtime.mfa_module is None:
+            removed = await runtime.repository.async_remove(
+                credential_id, user_id=user.id
+            )
+        else:
+            result = await runtime.mfa_module.async_remove_credential(
                 credential_id, user_id=user.id
             )
             if result == "protected":
-                return web.json_response(
-                    {
-                        "error": "last_passkey_required_for_mfa",
-                        "message": "Disable Passkey / WebAuthn MFA or register another passkey before removing this one.",
-                    },
+                return _error(
+                    "last_passkey_required_for_mfa",
+                    "Disable Passkey / WebAuthn MFA or register another passkey "
+                    "before removing this one.",
                     status=409,
                 )
             removed = result == "removed"
-        else:
-            removed = await self._repo.async_remove(credential_id, user_id=user.id)
         if not removed:
-            return web.json_response({"error": "Credential not found"}, status=404)
+            return _error("not_found", "This passkey does not exist.", 404)
         return web.json_response({"status": "deleted"})

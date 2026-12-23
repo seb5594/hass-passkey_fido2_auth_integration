@@ -7,48 +7,11 @@ from unittest.mock import AsyncMock
 
 import pytest
 from homeassistant.exceptions import HomeAssistantError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from tests_support.passkey_integration import async_setup_passkeys
 
-from custom_components.passkey_fido2_auth.const import (
-    DATA_MFA_MODULE,
-    DATA_REPOSITORY,
-    DOMAIN,
-)
+from custom_components.passkey_fido2_auth.const import DOMAIN
 from custom_components.passkey_fido2_auth.domain import StoredPasskeyCredential
-
-
-def _entry(hass) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        title="Passkey Auth (ha.example.com)",
-        data={
-            "rp_id": "ha.example.com",
-            "rp_name": "Home Assistant",
-            "allowed_origins": "https://ha.example.com",
-            "require_user_verification": False,
-        },
-    )
-    entry.add_to_hass(hass)
-    return entry
-
-
-async def _setup_integration(hass) -> None:
-    from homeassistant.setup import async_setup_component
-
-    for component in ("http", "auth"):
-        components = hass.config.components
-        for attr in ("_all_components", "_top_level_components"):
-            tracked = getattr(components, attr, None)
-            if isinstance(tracked, set):
-                set.discard(tracked, component)
-        if isinstance(components, set):
-            set.discard(components, component)
-        else:
-            components.discard(component)
-        assert await async_setup_component(hass, component, {})
-
-    entry = _entry(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
+from custom_components.passkey_fido2_auth.runtime import get_runtime
 
 
 def _stored_credential(
@@ -64,15 +27,15 @@ def _stored_credential(
 
 
 async def test_native_mfa_module_is_registered_and_can_be_enabled(hass) -> None:
-    await _setup_integration(hass)
+    await async_setup_passkeys(hass)
 
-    module = hass.data[DOMAIN][DATA_MFA_MODULE]
+    module = get_runtime(hass).mfa_module
     assert module is not None, "Native MFA must load on every supported Core release"
     assert module is hass.auth.get_auth_mfa_module(DOMAIN)
     assert module in hass.auth.auth_mfa_modules
 
     user = await hass.auth.async_create_user("Passkey MFA user")
-    repository = hass.data[DOMAIN][DATA_REPOSITORY]
+    repository = get_runtime(hass).repository
     await repository.async_add(_stored_credential(user))
 
     await hass.auth.async_enable_user_mfa(user, DOMAIN, {})
@@ -103,10 +66,10 @@ async def test_native_mfa_module_is_registered_and_can_be_enabled(hass) -> None:
 async def test_homeassistant_password_login_uses_passkey_as_native_second_factor(
     hass, monkeypatch
 ) -> None:
-    await _setup_integration(hass)
+    await async_setup_passkeys(hass)
 
     user = await hass.auth.async_create_user("Passkey MFA flow user")
-    repository = hass.data[DOMAIN][DATA_REPOSITORY]
+    repository = get_runtime(hass).repository
     await repository.async_add(_stored_credential(user))
 
     module = hass.auth.get_auth_mfa_module(DOMAIN)
@@ -174,8 +137,8 @@ async def test_native_mfa_rejects_malformed_assertions_and_wrong_users(
     hass, monkeypatch
 ) -> None:
     """Malformed and cross-account assertions fail closed before MFA succeeds."""
-    await _setup_integration(hass)
-    module = hass.data[DOMAIN][DATA_MFA_MODULE]
+    await async_setup_passkeys(hass)
+    module = get_runtime(hass).mfa_module
     assert module is not None
     user = await hass.auth.async_create_user("Passkey MFA boundary user")
 
@@ -192,6 +155,7 @@ async def test_native_mfa_rejects_malformed_assertions_and_wrong_users(
         json.dumps({"challenge_id": "challenge", "assertion": []}),
         json.dumps({"challenge_id": "challenge", "assertion": {}}),
         json.dumps({"challenge_id": " ", "assertion": {"id": "credential"}}),
+        "[" * 100_000,
     ]
 
     assert not await module.async_validate(user.id, {})
@@ -217,8 +181,8 @@ async def test_native_mfa_rejects_malformed_assertions_and_wrong_users(
 
 async def test_native_mfa_setup_requires_a_registered_passkey(hass) -> None:
     """Users cannot enable passkey MFA until a credential is present."""
-    await _setup_integration(hass)
-    module = hass.data[DOMAIN][DATA_MFA_MODULE]
+    await async_setup_passkeys(hass)
+    module = get_runtime(hass).mfa_module
     assert module is not None
     user = await hass.auth.async_create_user("Passkey MFA setup boundary")
 
@@ -230,11 +194,11 @@ async def test_native_mfa_setup_requires_a_registered_passkey(hass) -> None:
 
 async def test_native_mfa_state_survives_module_recreation(hass) -> None:
     """Enabled users remain enabled after reloading the integration module."""
-    await _setup_integration(hass)
-    module = hass.data[DOMAIN][DATA_MFA_MODULE]
+    await async_setup_passkeys(hass)
+    module = get_runtime(hass).mfa_module
     assert module is not None
     user = await hass.auth.async_create_user("Passkey MFA persistent user")
-    repository = hass.data[DOMAIN][DATA_REPOSITORY]
+    repository = get_runtime(hass).repository
     await repository.async_add(_stored_credential(user))
     await module.async_setup_user(user.id, {})
 
@@ -255,8 +219,8 @@ async def test_native_mfa_ignores_corrupted_persisted_user_data(
     hass, monkeypatch
 ) -> None:
     """Unexpected persisted shapes do not enable bogus or empty user IDs."""
-    await _setup_integration(hass)
-    module = hass.data[DOMAIN][DATA_MFA_MODULE]
+    await async_setup_passkeys(hass)
+    module = get_runtime(hass).mfa_module
     assert module is not None
     monkeypatch.setattr(
         module._store,
@@ -265,3 +229,18 @@ async def test_native_mfa_ignores_corrupted_persisted_user_data(
     )
     assert await module.async_is_user_setup("valid-user")
     assert not await module.async_is_user_setup("42")
+
+
+async def test_passkeys_cannot_be_unloaded_while_they_protect_a_login(hass) -> None:
+    """Core would fall back to the password alone without a warning."""
+    entry = await async_setup_passkeys(hass)
+    runtime = get_runtime(hass)
+    user = await hass.auth.async_create_user("Passkey MFA user")
+    await runtime.repository.async_add(_stored_credential(user))
+    await hass.auth.async_enable_user_mfa(user, DOMAIN, {})
+
+    assert not await hass.config_entries.async_unload(entry.entry_id)
+    assert hass.auth.get_auth_mfa_module(DOMAIN) is runtime.mfa_module
+    assert get_runtime(hass) is runtime
+
+    await hass.auth.async_disable_user_mfa(user, DOMAIN)

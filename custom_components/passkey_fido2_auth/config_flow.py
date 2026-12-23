@@ -1,20 +1,13 @@
-"""ConfigFlow and OptionsFlow for Passkey / WebAuthn Auth Provider."""
+"""Setup and options dialog of the passkey integration."""
 
 from __future__ import annotations
 
-from typing import Any
-from urllib.parse import urlparse
+from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit
 
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
-from homeassistant.data_entry_flow import FlowResult
-from homeassistant.helpers.network import get_url
-
-try:
-    from homeassistant.helpers import selector
-except ImportError:  # Older Core versions retain the same enum dropdown via vol.In.
-    selector = None
 
 from .const import (
     AUTHENTICATOR_MODE_ALL,
@@ -24,24 +17,56 @@ from .const import (
     CONF_REQUIRE_USER_VERIFICATION,
     CONF_RP_ID,
     CONF_RP_NAME,
-    DEFAULT_AUTHENTICATOR_MODE,
     DEFAULT_RP_NAME,
     DOMAIN,
 )
+from .domain import is_domain, is_secure_origin
+from .runtime import get_runtime
+from .settings import PasskeySettings
+
+try:
+    from homeassistant.helpers import selector
+except ImportError:  # Older Core versions retain the same enum dropdown via vol.In.
+    selector = None
+
+if TYPE_CHECKING:
+    from homeassistant.core import HomeAssistant
+    from homeassistant.data_entry_flow import FlowResult
+
+_FALLBACK_URL = "https://homeassistant.local"
 
 
-def _infer_defaults(hass: Any) -> tuple[str, str]:
+def _instance_url(hass: HomeAssistant) -> str:
+    """Return the address of this instance, preferably the public one."""
     try:
-        url = get_url(hass, allow_internal=False, allow_external=True)
-    except Exception:  # noqa: BLE001 - try the internal URL fallback if lookup fails
+        from homeassistant.helpers.network import NoURLAvailableError, get_url
+    except ImportError:  # Core before 0.110 knows only one address
+        return getattr(hass.config.api, "base_url", _FALLBACK_URL)
+
+    for wanted in ({"allow_internal": False}, {}):
         try:
-            url = get_url(hass, allow_internal=True, allow_external=True)
-        except Exception:  # noqa: BLE001 - retain a safe local default on any failure
-            url = "https://homeassistant.local:8123"
-    parsed = urlparse(url)
-    rp_id = parsed.hostname or "homeassistant.local"
-    origin = f"{parsed.scheme}://{parsed.netloc}" if parsed.netloc else url
-    return rp_id, origin
+            return get_url(hass, **wanted)
+        except NoURLAvailableError:
+            continue
+    return _FALLBACK_URL
+
+
+def _suggested_settings(hass: HomeAssistant) -> PasskeySettings:
+    """Derive the settings of a new setup from the address of this instance.
+
+    User verification is on: without it, a security key signs in whoever found it.
+    """
+    url = _instance_url(hass)
+    if not is_domain(urlsplit(url).hostname or ""):
+        url = _FALLBACK_URL
+    return PasskeySettings.from_dict(
+        {
+            CONF_RP_ID: urlsplit(url).hostname,
+            CONF_RP_NAME: DEFAULT_RP_NAME,
+            CONF_ALLOWED_ORIGINS: url,
+            CONF_REQUIRE_USER_VERIFICATION: True,
+        }
+    )
 
 
 def _authenticator_selector() -> Any:
@@ -80,91 +105,63 @@ def _authenticator_selector() -> Any:
         return selector.SelectSelector(selector.SelectSelectorConfig(**legacy_config))
 
 
-def _build_schema(defaults: dict[str, Any]) -> vol.Schema:
-    authenticator_mode = _authenticator_selector()
+def _build_schema(values: dict[str, Any]) -> vol.Schema:
+    """Build the form with the given values filled in."""
     return vol.Schema(
         {
-            vol.Required(CONF_RP_ID, default=defaults.get(CONF_RP_ID, "")): str,
+            vol.Required(CONF_RP_ID, default=values[CONF_RP_ID]): str,
+            vol.Required(CONF_RP_NAME, default=values[CONF_RP_NAME]): str,
             vol.Required(
-                CONF_RP_NAME, default=defaults.get(CONF_RP_NAME, DEFAULT_RP_NAME)
-            ): str,
-            vol.Required(
-                CONF_ALLOWED_ORIGINS, default=defaults.get(CONF_ALLOWED_ORIGINS, "")
+                CONF_ALLOWED_ORIGINS, default=values[CONF_ALLOWED_ORIGINS]
             ): str,
             vol.Optional(
                 CONF_REQUIRE_USER_VERIFICATION,
-                default=defaults.get(CONF_REQUIRE_USER_VERIFICATION, False),
+                default=values[CONF_REQUIRE_USER_VERIFICATION],
             ): bool,
             vol.Optional(
-                CONF_AUTHENTICATOR_MODE,
-                default=defaults.get(
-                    CONF_AUTHENTICATOR_MODE, DEFAULT_AUTHENTICATOR_MODE
-                ),
-            ): authenticator_mode,
+                CONF_AUTHENTICATOR_MODE, default=values[CONF_AUTHENTICATOR_MODE]
+            ): _authenticator_selector(),
         }
     )
 
 
-def _validate_inputs(user_input: dict[str, Any]) -> dict[str, str]:
+def _find_errors(settings: PasskeySettings) -> dict[str, str]:
+    """Return an error code for every field a browser would not accept."""
     errors: dict[str, str] = {}
-    rp_id = user_input[CONF_RP_ID].strip()
-    if not rp_id or "://" in rp_id or "/" in rp_id or ":" in rp_id:
+    if not is_domain(settings.rp_id):
         errors[CONF_RP_ID] = "invalid_rp_id"
-
-    origins = [
-        o.strip() for o in user_input[CONF_ALLOWED_ORIGINS].split(",") if o.strip()
-    ]
-    if not origins or not all(
-        o.startswith(("https://", "http://localhost")) for o in origins
+    if not settings.allowed_origins or not all(
+        is_secure_origin(origin) for origin in settings.allowed_origins
     ):
         errors[CONF_ALLOWED_ORIGINS] = "invalid_origin"
     return errors
 
 
 class PasskeyAuthConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle initial setup of Passkey / WebAuthn Auth Provider."""
+    """Set up the integration. One entry serves all users."""
 
     VERSION = 1
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
+        """Ask for the domain passkeys are bound to."""
         if self._async_current_entries():
             return self.async_abort(reason="single_instance_allowed")
 
-        default_rp_id, default_origin = _infer_defaults(self.hass)
-        defaults = {
-            CONF_RP_ID: default_rp_id,
-            CONF_RP_NAME: DEFAULT_RP_NAME,
-            CONF_ALLOWED_ORIGINS: default_origin,
-            CONF_REQUIRE_USER_VERIFICATION: False,
-            CONF_AUTHENTICATOR_MODE: DEFAULT_AUTHENTICATOR_MODE,
-        }
-
+        values = _suggested_settings(self.hass).to_dict()
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors = _validate_inputs(user_input)
+            values.update(user_input)
+            settings = PasskeySettings.from_dict(values)
+            errors = _find_errors(settings)
             if not errors:
                 return self.async_create_entry(
-                    title=f"Passkey Auth ({user_input[CONF_RP_ID].strip()})",
-                    data={
-                        CONF_RP_ID: user_input[CONF_RP_ID].strip(),
-                        CONF_RP_NAME: user_input[CONF_RP_NAME].strip(),
-                        CONF_ALLOWED_ORIGINS: user_input[CONF_ALLOWED_ORIGINS].strip(),
-                        CONF_REQUIRE_USER_VERIFICATION: bool(
-                            user_input.get(CONF_REQUIRE_USER_VERIFICATION, False)
-                        ),
-                        CONF_AUTHENTICATOR_MODE: user_input.get(
-                            CONF_AUTHENTICATOR_MODE, DEFAULT_AUTHENTICATOR_MODE
-                        ),
-                    },
+                    title=f"Passkey Auth ({settings.rp_id})", data=settings.to_dict()
                 )
-            defaults.update(user_input)
 
         return self.async_show_form(
-            step_id="user",
-            data_schema=_build_schema(defaults),
-            errors=errors,
+            step_id="user", data_schema=_build_schema(values), errors=errors
         )
 
     @staticmethod
@@ -172,11 +169,12 @@ class PasskeyAuthConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(
         config_entry: config_entries.ConfigEntry,
     ) -> PasskeyAuthOptionsFlow:
+        """Return the dialog for changing the settings later."""
         return PasskeyAuthOptionsFlow(config_entry)
 
 
 class PasskeyAuthOptionsFlow(config_entries.OptionsFlow):
-    """Allow editing Relying Party ID, origins, or UV requirement after setup."""
+    """Change the settings after setup."""
 
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         self._entry = config_entry
@@ -184,16 +182,32 @@ class PasskeyAuthOptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
-        defaults = {**self._entry.data, **self._entry.options}
+        """Show the current settings and check the new ones."""
+        current = PasskeySettings.from_entry(self._entry)
+        values = current.to_dict()
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors = _validate_inputs(user_input)
+            values.update(user_input)
+            settings = PasskeySettings.from_dict(values)
+            errors = _find_errors(settings)
+            if (
+                not errors
+                and settings.rp_id != current.rp_id
+                and await self._async_passkeys_required_for_login()
+            ):
+                errors[CONF_RP_ID] = "rp_id_in_use"
             if not errors:
-                return self.async_create_entry(title="", data=user_input)
-            defaults.update(user_input)
+                return self.async_create_entry(title="", data=settings.to_dict())
 
         return self.async_show_form(
-            step_id="init",
-            data_schema=_build_schema(defaults),
-            errors=errors,
+            step_id="init", data_schema=_build_schema(values), errors=errors
+        )
+
+    async def _async_passkeys_required_for_login(self) -> bool:
+        """Whether users would be locked out if their passkeys stopped working."""
+        runtime = get_runtime(self.hass)
+        return bool(
+            runtime
+            and runtime.mfa_module
+            and await runtime.mfa_module.async_has_enabled_users()
         )

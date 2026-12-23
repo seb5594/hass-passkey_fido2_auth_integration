@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "Masukkan nama domain yang valid tanpa skema, jalur, atau port.",
+      "invalid_origin": "Asal harus menggunakan https:// (atau http://localhost untuk pengujian lokal).",
+      "rp_id_in_use": "Beberapa pengguna memerlukan passkey sebagai faktor otentikasi kedua. Passkey tidak akan berfungsi lagi jika domain berubah, jadi nonaktifkan terlebih dahulu otentikasi dua faktor (MFA) berbasis passkey untuk pengguna-pengguna tersebut."
     }
   },
   "services": {

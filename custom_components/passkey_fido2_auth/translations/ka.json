@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "შეიყვანეთ სწორი დომენის სახელი სქემის, ბილიკის ან პორტის გარეშე.",
+      "invalid_origin": "Origins-მა უნდა გამოიყენოს https:// (ან http://localhost ადგილობრივი ტესტირებისთვის).",
+      "rp_id_in_use": "ზოგიერთ მომხმარებელს საჭიროა გასაღები-პაროლები, როგორც ავთენტიფიკაციის მეორე ფაქტორი. დომენის შეცვლისას გასაღები-პაროლები მუშაობას წყვეტს, ამიტომ ამ მომხმარებლებისთვის ჯერ გათიშეთ გასაღები-პაროლებზე დაფუძნებული MFA."
     }
   },
   "services": {

@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "Nhập tên miền hợp lệ không có sơ đồ, đường dẫn hoặc cổng.",
+      "invalid_origin": "Nguồn gốc phải sử dụng https:// (hoặc http://localhost để thử nghiệm cục bộ).",
+      "rp_id_in_use": "Một số người dùng cần sử dụng khóa truy cập làm yếu tố xác thực thứ hai. Khóa truy cập sẽ ngừng hoạt động khi tên miền thay đổi, vì vậy hãy tắt tính năng xác thực hai yếu tố (MFA) bằng khóa truy cập cho những người dùng này trước tiên."
     }
   },
   "services": {

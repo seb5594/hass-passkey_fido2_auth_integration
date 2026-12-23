@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "הזן שם דומיין חוקי ללא סכמה, נתיב או יציאה.",
+      "invalid_origin": "Origins חייב להשתמש ב-https:// (או ב-http://localhost לבדיקה מקומית).",
+      "rp_id_in_use": "יש משתמשים הזקוקים למפתחות הגישה שלהם כגורם אימות שני. מפתחות הגישה מפסיקים לפעול כאשר הדומיין משתנה, ולכן יש להשבית תחילה את האימות הדו-שלבי באמצעות מפתחות הגישה עבור משתמשים אלה."
     }
   },
   "services": {

@@ -1,5 +1,6 @@
-"""Application layer for WebAuthn ceremonies and challenge lifecycle."""
+"""Application layer: WebAuthn ceremonies and the lifecycle of their challenges."""
 
-from .webauthn_service import ChallengeStore, WebAuthnService
+from .challenge_store import ChallengeStore
+from .webauthn_service import WebAuthnService
 
 __all__ = ["ChallengeStore", "WebAuthnService"]

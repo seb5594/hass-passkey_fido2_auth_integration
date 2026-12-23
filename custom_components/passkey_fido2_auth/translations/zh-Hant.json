@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "輸入有效的域名，不含方案、路徑或連接埠。",
+      "invalid_origin": "來源必須使用 https://（或 http://localhost 用於本地測試）。",
+      "rp_id_in_use": "部分使用者需要將通行金鑰作為第二項驗證因素。當網域變更時，通行金鑰將無法繼續使用，因此請先為這些使用者停用通行金鑰的多重驗證功能。"
     }
   },
   "services": {

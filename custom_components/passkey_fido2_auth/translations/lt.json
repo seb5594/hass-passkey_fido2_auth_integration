@@ -39,6 +39,11 @@
           "authenticator_mode": "All passkeys are recommended. External-key mode asks the browser for cross-platform authenticators and rejects responses reported as platform authenticators. A phone using a QR handoff may also count as cross-platform. This is not cryptographic hardware attestation."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "Įveskite galiojantį domeno pavadinimą be schemos, kelio ar prievado.",
+      "invalid_origin": "Kilmės turi naudoti https:// (arba http://localhost vietiniams bandymams).",
+      "rp_id_in_use": "Kai kuriems vartotojams raktiniai kodai reikalingi kaip antrasis autentifikavimo veiksnys. Raktiniai kodai nustoja veikti, kai pasikeičia domenas, todėl pirmiausia šiems vartotojams išjunkite daugiafaktorių autentifikavimą naudojant raktinius kodus."
     }
   },
   "services": {

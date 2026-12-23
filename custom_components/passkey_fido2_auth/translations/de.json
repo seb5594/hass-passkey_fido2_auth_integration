@@ -39,6 +39,11 @@
           "authenticator_mode": "Empfohlen: alle Passkeys. Der Modus für externe Sicherheitsschlüssel fordert plattformübergreifende Authenticatoren an und lehnt Antworten ab, die der Browser als Plattform-Authenticator meldet. Ein Smartphone mit QR-Übergabe kann ebenfalls als plattformübergreifend gelten. Das ist keine kryptografische Hardwareattestierung."
         }
       }
+    },
+    "error": {
+      "invalid_rp_id": "Gib eine gültige Domain ohne Schema, Pfad oder Port ein.",
+      "invalid_origin": "Origins müssen https:// verwenden (oder http://localhost für lokale Tests).",
+      "rp_id_in_use": "Einige Benutzer benötigen ihre Passkeys als zweiten Faktor. Passkeys funktionieren nicht mehr, wenn sich die Domain ändert. Deaktiviere daher zuerst die Passkey-MFA für diese Benutzer."
     }
   },
   "selector": {
